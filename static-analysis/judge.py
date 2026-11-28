@@ -180,6 +180,37 @@ def write_csv(path: Path, rows: list[dict]) -> None:
         w.writerows(rows)
 
 
+def check_inputs_not_empty(cases: dict, status: list, judged: dict) -> None:
+    """입력이 비거나 어긋나 판정이 오류 없이 0건이 되는 것을 막는다(13주차 강의 56쪽 사례).
+
+    - 고른 케이스가 없음, 고른 케이스 중 실행 기록(status.csv)이 없는 것이 있음
+    - 도구 하나의 실행 기록이 없음
+    - 도구가 실행 때 지적을 냈다고 적혔는데(status.csv findings) 읽어 낸 지적이 0건(파서가 출력을 못 읽음)
+    하나라도 걸리면 결과 파일을 쓰기 전에 종료 코드 1로 멈춘다.
+    """
+    problems = []
+    if not cases:
+        problems.append("juliet_cases.csv에 selected=1인 케이스가 없음")
+    ran = {s["case_id"] for s in status}
+    missing = sorted(set(cases) - ran)
+    if missing:
+        problems.append(f"고른 케이스 {len(missing)}개에 실행 기록이 없음(예: {missing[0]})")
+    for tool in TOOLS:
+        rows = [s for s in status if s["tool"] == tool and s["case_id"] in cases]
+        if not rows:
+            problems.append(f"{tool}: 실행 기록이 없음")
+            continue
+        reported = sum(int(s["findings"] or 0) for s in rows)
+        parsed = sum(j["findings"] for (_, t), j in judged.items() if t == tool)
+        if reported > 0 and parsed == 0:
+            problems.append(f"{tool}: 실행 기록에는 지적 {reported}건인데 읽어 낸 지적이 0건")
+    if problems:
+        print("[멈춤] 판정 입력 점검 실패. 결과 파일을 쓰지 않았습니다.", file=sys.stderr)
+        for p in problems:
+            print(f"  - {p}", file=sys.stderr)
+        sys.exit(1)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
@@ -240,6 +271,8 @@ def main() -> None:
                 fp_rows.append({"case_id": case["case_id"], "cwe_id": case["cwe_id"], "match": case["match"],
                                 "tool": tool, "file": s["file"], "line": fd["line"], "rule": fd["rule"],
                                 "finding_cwes": ";".join(map(str, sorted(fd["cwes"]))), "message": fd["message"]})
+
+    check_inputs_not_empty(cases, status, judged)
 
     # 케이스별 표
     case_rows = []
