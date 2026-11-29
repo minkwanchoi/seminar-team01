@@ -18,6 +18,8 @@
 
 MDS인텔리전스. (2026, 2월 20일). *[CodeSonar] 무기체계 소프트웨어 개발 매뉴얼 內 보안 약점 대응 방안* [기술노트]. https://www.mdsit.co.kr/mdsit/ko/support/tech-notes/0phmk817fr5rr
 
+minkwanchoi. (2026). *무기체계 소프트웨어 보안약점(CWE) 예방 참고 가이드* (v1.0.0) [웹 문서·데이터]. GitHub. https://github.com/minkwanchoi/ws-cwe-guide (커밋 f70e708, 2026. 11. 29. 확인. 검토를 마친 판)
+
 The MITRE Corporation. (2025). *2025 CWE Top 25 most dangerous software weaknesses*. https://cwe.mitre.org/top25/archive/2025/2025_cwe_top25.html
 
 The MITRE Corporation. (2023). *Common Weakness Enumeration (CWE) list* (Version 4.10) [Data set]. https://cwe.mitre.org/data/xml/cwec_v4.10.xml.zip
@@ -72,7 +74,7 @@ data/cwe/v4.10/ … v5.0/         아래 표의 파일과 그 버전의 겹침 �
 - **CWE-1400은 4.12부터 있습니다.** 그래서 4.10에는 4.20의 성격별 범주를 적용했습니다(`versions.csv`의 `category_source`).
 - **Top 25는 연도별 목록이라 버전 폴더 밖에 둡니다.** `data/cwe_top25_2025.csv`(뷰 CWE-1435, 25개)를 모든 버전에서 같이 씁니다.
 - **(탐색) MITRE 매핑 권고:** `v5.0/cwe_mapping_usage.csv`(`cwe_id`, `kind`, `abstraction`, `usage`)는 CWE 5.0 XML의 `Mapping_Notes/Usage` 값입니다(`analysis/mapping_usage.py`, `docs/B_판정기록.md` J19). 겹침 계산에는 쓰지 않습니다.
-- **다른 계산 경로 대조:** `analysis/cross_check_ws_guide.py --guide <ws-cwe-guide 폴더>`가 따로 만든 가이드의 데이터와 매뉴얼 44 번호, 4.10·4.20·5.0 언어별 뷰 구성원, 매핑 권고를 대조합니다(J18). 가이드 저장소가 있어야 돌아가므로 위 필수 검산 순서에는 넣지 않습니다.
+- **다른 계산 경로 대조:** `analysis/cross_check_ws_guide.py --guide <ws-cwe-guide 폴더>`가 따로 만든 가이드(minkwanchoi, 2026)의 데이터와 매뉴얼 44 번호, 4.10·4.20·5.0 언어별 뷰 구성원, 매핑 권고를 대조합니다(J18). 가이드 저장소가 있어야 돌아가므로 위 필수 검산 순서에는 넣지 않습니다.
 
 ### 열
 

@@ -44,7 +44,7 @@
 - **덧붙여 확인한 것:**
   - 보안성 시험은 "행정안전부 「소프트웨어 개발보안 가이드」를 적용하여 개발하였는지 확인하는 시험"이며 "전장관리정보체계를 대상으로 수행"함(본문 용어 정의, 부록 7 용어설명).
   - 부록 7 별지2 시험확인서 예시 양식(인쇄 7-27쪽, 부록 PDF 132쪽)에 취약점 점검 기준이 "CWE-658(V4.10)"으로 적혀 있음.
-  - 쪽 번호는 2026-11-29에 에이전트가 부록 PDF를 열어 확인함. ws-cwe-guide가 적은 쪽(7-27)과 같음.
+  - 쪽 번호는 2026-11-29에 에이전트가 부록 PDF를 열어 확인함. ws-cwe-guide(minkwanchoi, 2026)가 적은 쪽(7-27)과 같음.
 - **분석에 준 영향** (`analysis/overlap.py`):
   - 매뉴얼 44 ∩ 행안부 49 = 33개, Jaccard 0.46. 44개 목록의 상당 부분이 행안부 목록과 같음.
   - 매뉴얼 보안약점 점검 목록이 "중복"으로 표시한 25개 가운데 언어별 뷰에 없는 번호는 CWE 버전에 따라 다릅니다. MITRE 아카이브의 32개 버전(2.9~4.20)을 훑어 보니 2.9~3.4.1은 11개, 4.0~4.16은 10개(CWE-209가 뷰에 들어옴), 4.17 이후는 9개(CWE-190이 들어옴)였습니다(`data/cwe/version_scan.csv`). 매뉴얼이 어느 버전을 기준으로 표시했는지는 원문에 없습니다. 다만 367·369·390·400·404·489·497·628·755의 9개는 조사한 모든 버전에서 언어별 뷰에 없으므로 버전 차이로 설명되지 않고, 원문 주석("코딩규칙점검 및 취약점점검 항목과 중복되는 규칙")대로 코딩규칙 점검과 겹친다는 표시로 봅니다. 제언 ③(기준 버전 현행화)의 근거는 버전에 따른 뷰 크기 변화(4.10의 합집합 142개 → 4.20의 169개)임.
@@ -184,10 +184,16 @@
 | 10 | 조현석·차성용·김승주, 「국내 무기체계에 대한 RMF 적용 실 사례 연구」, 정보보호학회논문지 29(6), 2019 | 국방·국가안보용 가이드가 비공개라 일반 가이드로 대신함 | 공개 자료 한계의 선례 | [확인] |
 | 11 | 이진구·손태식, 「K-RMF 조기정착을 위한 방위사업제도 발전방향」, Journal of the KNST 8(1), 2025 | K-RMF 공개 자료가 거의 없고 통제항목은 항목 수 말고 비공개 | 공개 자료 한계의 선례 | [확인] |
 | 11-1 | 최민관, 「CWE 분석 및 무기체계 소프트웨어 분야 적용 현황」, 국방과학기술 플러스 244호, 국방과학연구소, 2019 | 무기체계 SW 분야의 CWE 준용 시험 네 가지(신뢰성 시험, 보안성 시험, 상호운용성 정보보호 시험, 보안성 검증)를 정리함. 취약점 점검과 시큐어코딩 가이드의 공통 CWE를 9개로 계산하고 중복 시험을 지적함. CWE-699 범주로 묶어 분석함 | **가장 가까운 선행연구.** 국방 시험 네 가지의 출처(2.10). 2019년 공통 CWE 수는 당시 가이드 기준이라 이 연구 결과와 직접 견주지 않음 | [확인] |
+| 11-2 | minkwanchoi, 「무기체계 소프트웨어 보안약점(CWE) 예방 참고 가이드」 v1.0.0, GitHub, 2026(커밋 `f70e708`) | 매뉴얼 44개와 CWE-658·659·660을 합친 197개(CWE 5.0)의 수명주기 예방 지침. 매뉴얼 쪽 근거, CWE 버전 비교, MITRE 매핑 권고 데이터 | 이 연구의 사전 조사이자 B의 기준 가이드라인. 매뉴얼 쪽 번호·버전 비교의 근거, 폐기 CWE 처리(J20), 다른 계산 경로 대조(J18)와 매핑 권고 탐색(J19)의 비교 자료 | [확인] 검토를 마친 판. 같은 사용자가 만든 자료라 독립 확인은 아님 |
 | 12 | Goseva-Popstojanova & Perhinschi, "On the capability of static code analysis to detect security vulnerabilities", IST, 2015 | Juliet 기준 상용 도구 3종의 CWE별 재현율이 대체로 50% 이하 | "도구 지원 항목만 적용" 규정의 위험, RQ3 | [초록] |
 | 13 | Lipp, Banescu, Pretschner, "An Empirical Study on the Effectiveness of Static C Code Analyzers for Vulnerability Detection", ISSTA 2022 | 실제 CVE에서 도구 미탐지율 47~80% | RQ3 해석 참고 | [초록] |
 
 **연구 공백:** 취약점 점검(658·659·660)과 행안부 목록을 CWE 번호로 대조한 선행 자료는 최민관(2019)이 있습니다. 그러나 2022년에 추가된 매뉴얼 44개까지 넣어 대조하고 해외 목록과 견준 자료는 조사 범위에서 찾지 못했습니다. 이 연구의 차별점으로 쓸 수 있지만, 학위논문 DB(RISS 등)는 충분히 확인하지 못했으므로 "조사 범위 내에서"라는 단서를 붙여야 합니다.
+
+- 사전 조사(minkwanchoi, 2026)와의 관계
+  - 사전 조사는 매뉴얼 44개와 언어별 뷰를 합친 197개를 예방 지침으로 정리함
+  - 행안부 49·해외 목록과의 겹침은 재지 않았음
+  - 이 연구는 그 197개의 출처 목록을 행안부 49·해외 목록과 겹침으로 비교하고, 정적 분석으로 실증함
 
 ## 5. 정량 비교 범위에 주는 의미
 
@@ -260,6 +266,8 @@ Defense Information Systems Agency. (2025, September 9). *Application security a
 Goseva-Popstojanova, K., & Perhinschi, A. (2015). On the capability of static code analysis to detect security vulnerabilities. *Information and Software Technology, 68*, 18–33. https://doi.org/10.1016/j.infsof.2015.08.002
 
 Lipp, S., Banescu, S., & Pretschner, A. (2022). An empirical study on the effectiveness of static C code analyzers for vulnerability detection. In *Proceedings of the 31st ACM SIGSOFT International Symposium on Software Testing and Analysis* (pp. 544–555). https://doi.org/10.1145/3533767.3534380
+
+minkwanchoi. (2026). *무기체계 소프트웨어 보안약점(CWE) 예방 참고 가이드* (v1.0.0) [웹 문서·데이터]. GitHub. https://github.com/minkwanchoi/ws-cwe-guide (커밋 f70e708, 2026. 11. 29. 확인. 검토를 마친 판)
 
 National Institute of Standards and Technology. (2020). *Security and privacy controls for information systems and organizations* (NIST Special Publication 800-53, Rev. 5). https://doi.org/10.6028/NIST.SP.800-53r5
 
