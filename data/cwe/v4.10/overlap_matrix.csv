@@ -74,7 +74,7 @@ cwe_id,cwe,name,abstraction,pillar,pillar_name,category,category_ko,매뉴얼·C
 244,CWE-244,Improper Clearing of Heap Memory Before Release ('Heap Inspection'),Variant,CWE-664,Improper Control of a Resource Through its Lifetime,Memory Safety,메모리 안전,1,1,0,0,0,0,1,0,2
 245,CWE-245,J2EE Bad Practices: Direct Management of Connections,Variant,CWE-710,Improper Adherence to Coding Standards,Poor Coding Practices,부적절한 코딩 관행,0,0,1,0,0,0,0,0,1
 246,CWE-246,J2EE Bad Practices: Direct Use of Sockets,Variant,CWE-710,Improper Adherence to Coding Standards,Poor Coding Practices,부적절한 코딩 관행,0,0,1,0,1,0,0,0,2
-247,CWE-247,DEPRECATED: Reliance on DNS Lookups in a Security Decision,Deprecated,폐기,CWE 4.10에서 폐기된 번호,Deprecated,폐기·없는 번호,0,0,0,0,1,0,0,0,1
+247,CWE-247,DEPRECATED: Reliance on DNS Lookups in a Security Decision,Deprecated,폐기,CWE 4.10 기준 폐기 번호,Deprecated,폐기·없는 번호,0,0,0,0,1,0,0,0,1
 248,CWE-248,Uncaught Exception,Base,CWE-691,Insufficient Control Flow Management,Insufficient Control Flow Management,제어 흐름 관리,0,1,1,0,0,0,0,1,2
 252,CWE-252,Unchecked Return Value,Base,CWE-703,Improper Check or Handling of Exceptional Conditions,Improper Check or Handling of Exceptional Conditions,예외 상황 처리,0,0,0,0,0,0,1,1,0
 253,CWE-253,Incorrect Check of Function Return Value,Base,CWE-710,Improper Adherence to Coding Standards,Poor Coding Practices,부적절한 코딩 관행,0,0,0,0,0,0,1,0,0

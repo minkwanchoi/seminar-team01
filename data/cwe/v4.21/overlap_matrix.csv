@@ -77,7 +77,7 @@ cwe_id,cwe,name,abstraction,pillar,pillar_name,category,category_ko,매뉴얼·C
 244,CWE-244,Improper Clearing of Heap Memory Before Release,Variant,CWE-664,Improper Control of a Resource Through its Lifetime,Memory Safety,메모리 안전,1,1,0,0,0,0,1,0,2
 245,CWE-245,J2EE Bad Practices: Direct Management of Connections,Variant,CWE-710,Improper Adherence to Coding Standards,Poor Coding Practices,부적절한 코딩 관행,0,0,1,0,0,0,0,0,1
 246,CWE-246,J2EE Bad Practices: Direct Use of Sockets,Variant,CWE-710,Improper Adherence to Coding Standards,Poor Coding Practices,부적절한 코딩 관행,0,0,1,0,1,0,0,0,2
-247,CWE-247,DEPRECATED: Reliance on DNS Lookups in a Security Decision,Deprecated,폐기,CWE 4.21에서 폐기된 번호,Deprecated,폐기·없는 번호,0,0,0,0,1,0,0,0,1
+247,CWE-247,DEPRECATED: Reliance on DNS Lookups in a Security Decision,Deprecated,폐기,CWE 4.21 기준 폐기 번호,Deprecated,폐기·없는 번호,0,0,0,0,1,0,0,0,1
 248,CWE-248,Uncaught Exception,Base,CWE-691,Insufficient Control Flow Management,Insufficient Control Flow Management,제어 흐름 관리,0,1,1,0,0,0,0,1,2
 252,CWE-252,Unchecked Return Value,Base,CWE-703,Improper Check or Handling of Exceptional Conditions,Improper Check or Handling of Exceptional Conditions,예외 상황 처리,0,0,0,0,0,0,1,1,0
 253,CWE-253,Incorrect Check of Function Return Value,Base,CWE-710,Improper Adherence to Coding Standards,Poor Coding Practices,부적절한 코딩 관행,0,0,0,0,0,0,1,0,0
@@ -109,12 +109,12 @@ cwe_id,cwe,name,abstraction,pillar,pillar_name,category,category_ko,매뉴얼·C
 369,CWE-369,Divide By Zero,Base,CWE-682,Incorrect Calculation,Incorrect Calculation,잘못된 계산,0,0,0,1,0,0,1,1,1
 374,CWE-374,Passing Mutable Objects to an Untrusted Method,Base,CWE-664,Improper Control of a Resource Through its Lifetime,Exposed Resource,노출된 자원,1,1,1,0,0,0,0,0,3
 375,CWE-375,Returning a Mutable Object to an Untrusted Caller,Base,CWE-664,Improper Control of a Resource Through its Lifetime,Exposed Resource,노출된 자원,1,1,1,0,0,0,0,0,3
-377,CWE-377,DEPRECATED: Insecure Temporary File,Deprecated,폐기,CWE 4.21에서 폐기된 번호,Exposed Resource,노출된 자원,0,0,0,0,0,0,1,0,0
+377,CWE-377,DEPRECATED: Insecure Temporary File,Deprecated,폐기,CWE 4.21 기준 폐기 번호,Exposed Resource,노출된 자원,0,0,0,0,0,0,1,0,0
 379,CWE-379,Creation of Temporary File in Directory with Insecure Permissions,Base,CWE-377,(상위 CWE-377가 폐기되어 Pillar를 따라갈 수 없음),Exposed Resource,노출된 자원,0,0,0,0,0,0,1,0,0
 382,CWE-382,J2EE Bad Practices: Use of System.exit(),Variant,CWE-691,Insufficient Control Flow Management,Insufficient Control Flow Management,제어 흐름 관리,0,0,1,0,1,0,0,0,2
 383,CWE-383,J2EE Bad Practices: Direct Use of Threads,Variant,CWE-710,Improper Adherence to Coding Standards,Poor Coding Practices,부적절한 코딩 관행,0,0,1,0,0,0,0,0,1
 390,CWE-390,Detection of Error Condition Without Action,Base,CWE-703,Improper Check or Handling of Exceptional Conditions,Improper Check or Handling of Exceptional Conditions,예외 상황 처리,0,0,0,1,1,0,1,1,2
-391,CWE-391,DEPRECATED: Unchecked Error Condition,Deprecated,폐기,CWE 4.21에서 폐기된 번호,Improper Check or Handling of Exceptional Conditions,예외 상황 처리,0,0,0,0,0,0,1,0,0
+391,CWE-391,DEPRECATED: Unchecked Error Condition,Deprecated,폐기,CWE 4.21 기준 폐기 번호,Improper Check or Handling of Exceptional Conditions,예외 상황 처리,0,0,0,0,0,0,1,0,0
 392,CWE-392,Missing Report of Error Condition,Base,CWE-703,Improper Check or Handling of Exceptional Conditions,Poor Coding Practices,부적절한 코딩 관행,0,0,0,0,0,0,0,1,0
 394,CWE-394,Unexpected Status Code or Return Value,Base,CWE-703,Improper Check or Handling of Exceptional Conditions,Improper Check or Handling of Exceptional Conditions,예외 상황 처리,0,0,0,0,0,0,0,1,0
 395,CWE-395,Use of NullPointerException Catch to Detect NULL Pointer Dereference,Variant,CWE-691,Insufficient Control Flow Management,Insufficient Control Flow Management,제어 흐름 관리,0,0,1,0,0,0,0,0,1

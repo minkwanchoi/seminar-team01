@@ -15,7 +15,7 @@ B2~B4는 2026-10-22에 결과가 나왔고, 아래 판단은 이 문서를 만�
 | J3 | 36·43·48번은 개발보안 가이드(2021a)를 따름 | `data/mapping_mois49.csv`의 `decision_reason` | 교차 대조 때 | 본 분석 |
 | J4 | 겹침은 국내 목록 다섯 개끼리만 세고, 해외 목록은 국내가 덮는 비율만 봄 | 해외 목록은 국내 시험 기준이 아님 | 결과 본 뒤(2026-10-22) | 본 분석. 바꾼 이유를 보고서에 적음 |
 | J5 | Java 뷰(CWE-660)도 기본으로 넣음 | 매뉴얼 취약점 점검이 세 뷰를 모두 씀 | 결과 본 뒤 | 본 분석. `--exclude-java` 결과는 '탐색' |
-| J6 | "중복" 표시 25개 중 언어별 뷰 밖 9개를 코딩규칙과의 겹침으로 해석 | 32개 버전 모두에서 뷰 밖. 원문 주석과 맞음 | 결과 본 뒤 | '탐색'(해석) |
+| J6 | "중복" 표시 25개 중 언어별 뷰 밖 9개를 코딩규칙과의 겹침으로 해석 | 32개 버전 모두에서 뷰 밖. 원문 주석과 맞음. 4.21·5.0을 더한 34개 버전에서도 같음(`data/cwe/version_scan.csv`, 2026-11-29) | 결과 본 뒤 | '탐색'(해석) |
 
 ## 2. B6: 판정 규칙
 
@@ -100,7 +100,13 @@ B2~B4는 2026-10-22에 결과가 나왔고, 아래 판단은 이 문서를 만�
 | Pillar가 바뀐 국내 CWE(4.20 → 4.21·5.0, 국내 합집합 219개 전수 대조) | 493·500·582·583·608(664 → 284) | `data/cwe/v4.20/cwe_pillar.csv`와 `v4.21`·`v5.0/cwe_pillar.csv`의 `pillar_id` | 같음 |
 | ws-cwe-guide 대조 항목(J18) | 24개 중 24개 같음(B6 2개 포함) | `analysis/cross_check_ws_guide.py` 화면 출력(가이드 커밋 `f70e708`) | `analysis/cross_check_ws_guide.py --guide ../ws-cwe-guide` |
 | B6 하위 케이스 847개의 기준 가이드라인 대조(CWE 5.0) | B2 번호에 닿음 559, 어긋남 0, 확인 못 함 288(케이스 CWE가 가이드 197개 밖 202, 가이드 밖 상위를 거침 86) | `analysis/cross_check_ws_guide.py` 화면 출력(가이드 `cwe_197.json`의 `parents`, `static-analysis/juliet_cases.csv`의 `b2_cwe`) | `analysis/cross_check_ws_guide.py --guide ../ws-cwe-guide` |
-| 조사 문서 출처 검증(fact-verify, 2026-11-29) | 주장 150건: VERIFIED 59 / NEEDS_REVIEW 89 / REJECT 0 / NO_SOURCE 2. [필수] 0, [권고] 109 (CWE 버전과 무관) | `local/fv/국방시험제도_조사_출처검증보고서.md` 머리말, `local/fv/check_final.txt` 끝줄(둘 다 비공개) | `fv.py report`·`fv.py check --final`(원장 `local/fv/survey.fv.json`) |
+| 조사 문서 출처 검증(fact-verify, 2026-11-29) | 수정본: 주장 150건: VERIFIED 58 / NEEDS_REVIEW 90 / REJECT 0 / NO_SOURCE 2. [필수] 0, [권고] 201. 첫 판정 59 / 89 / 0 / 2, [권고] 109 (CWE 버전과 무관) | `local/fv/국방시험제도_조사_출처검증보고서.md` 머리말, `local/fv/survey/check_final.txt` 끝줄(둘 다 비공개) | `fv.py report`·`fv.py check --final`(원장 `local/fv/survey/survey.fv.json`) |
+| 한계 문서 출처 검증(fact-verify, 2026-11-29) | 수정본: 주장 57건: VERIFIED 41 / NEEDS_REVIEW 16 / REJECT 0 / NO_SOURCE 0. [필수] 0, [권고] 98. 첫 판정 47건: 26 / 20 / 1 / 0 (CWE 버전과 무관) | `local/fv/한계_출처검증보고서.md` 머리말, `local/fv/limits/check_final.txt` 끝줄(비공개) | `fv.py report`·`fv.py check --final`(원장 `local/fv/limits/limits.fv.json`) |
+| data/README 출처 검증(fact-verify, 2026-11-29) | 수정본: 주장 100건: VERIFIED 86 / NEEDS_REVIEW 14 / REJECT 0 / NO_SOURCE 0. [필수] 0, [권고] 248. 첫 판정 93건: 77 / 15 / 0 / 1 (CWE 버전과 무관) | `local/fv/data_README_출처검증보고서.md` 머리말, `local/fv/datareadme/check_final.txt` 끝줄(비공개) | `fv.py report`·`fv.py check --final`(원장 `local/fv/datareadme/datareadme.fv.json`) |
+| 행안부 49의 CWE 61개 추상화 수준(CWE 4.20) | Base 35 · Variant 15 · Class 10 · Compound 1 | `data/cwe/v4.20/cwe_all.csv`의 `abstraction`(번호는 `data/mapping_mois49.csv`의 `cwe_ids`) | 두 파일을 번호로 이어 셈(2026-11-29, 화면 출력) |
+| Top 25(2025)의 CWE 25개 추상화 수준(CWE 4.20) | Base 15 · Class 5 · Variant 3 · Pillar 1 · Compound 1 | `data/cwe/v4.20/overlap_matrix.csv`의 `CWE Top 25 (2025)`=1 행의 `abstraction` | 같은 파일을 걸러 셈(2026-11-29, 화면 출력) |
+| CWE-1400 뷰가 처음 있는 판 | 4.11(2023-04-27, 범주 22개). 4.10에는 없음 | MITRE `cwec_v4.10.xml.zip`·`cwec_v4.11.xml.zip`의 `View ID="1400"` 유무(저장소 밖 사본, 2026-11-28 받음) | 두 XML을 열어 찾음(2026-11-29). ws-cwe-guide 범위 밖, 가이드로는 확인 못 함 |
+| 버전 조사 범위 | 34개 버전(2.9~5.0). 매뉴얼 '중복' 표시 25개 중 뷰 밖 번호 11 → 10 → 9(4.17~5.0) | `data/cwe/version_scan.csv` 행 수와 `manual44_flagged_outside_views` | `analysis/scan_versions.py` |
 | (탐색) 매뉴얼 44의 MITRE 매핑 권고(5.0, J19) | Allowed 34, Allowed-with-Review 5, Discouraged 5(119·285·330·400·755) | `data/cwe/v5.0/cwe_mapping_usage.csv`의 `usage`를 `data/mapping_manual44.csv`의 `cwe_ids`에 붙임 | `analysis/mapping_usage.py <cwec_v5.0.xml.zip> 5.0` |
 | (탐색) 행안부 49의 MITRE 매핑 권고(5.0, J19) | 번호 61개: Allowed 48, Allowed-with-Review 9, Discouraged 3(119·285·330), Prohibited 1(247, 4.20부터 폐기) | 같은 파일의 `usage`를 `data/mapping_mois49.csv`의 `cwe_ids`에 붙임 | 같음 |
 | 4.21·5.0에서 폐기된 CWE 중 B5에 쓰인 것 | CWE-391의 Juliet 하위 케이스 3개(행안부 49의 754 아래, 매뉴얼 44에는 없음) | `static-analysis/juliet_cases.csv`의 `cwe_id`=391 행(`match`=하위, `b2_cwe`=754, `in_mois49`=1, `in_manual44`=0). 5.0 판정에서는 J20으로 252에 대응해 같은 '하위' 분류를 유지함. 폐기 여부는 `data/cwe/v5.0/cwe_all.csv`의 `status` | `static-analysis/select_cases.py`(J17·J20, 5.0에서는 `CASE_MAP`으로 252 대응) |

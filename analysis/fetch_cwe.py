@@ -46,7 +46,7 @@ REQUIRED_VIEWS = {658, 659, 660, 1154, 868, 1305}
 # 상위 범주(Pillar)를 찾을 때 쓰는 연구 관점 뷰
 RESEARCH_VIEW = 1000
 
-# 성격별 묶음에 쓰는 뷰. 모든 약점을 22개 범주 중 정확히 하나에 넣는다(CWE 4.12부터 있음)
+# 성격별 묶음에 쓰는 뷰. 모든 약점을 22개 범주 중 정확히 하나에 넣는다(CWE 4.11부터 있음, 4.10에는 없음)
 CATEGORY_VIEW = 1400
 CATEGORY_KO = {
     1396: "접근 제어", 1397: "비교", 1398: "구성요소 상호작용", 1399: "메모리 안전",
@@ -150,7 +150,7 @@ def build_version(version: str, url: str) -> dict:
         known = known_versions().set_index("version")
         donors = [v for v in sort_versions(known.index) if v != version and known.loc[v, "category_source"] == v]
         if not donors:
-            raise SystemExit(f"CWE {version}의 CWE-{CATEGORY_VIEW}를 계산할 수 없습니다. 4.12 이후 버전을 먼저 수집하세요")
+            raise SystemExit(f"CWE {version}의 CWE-{CATEGORY_VIEW}를 계산할 수 없습니다. 4.11 이후 버전을 먼저 수집하세요")
         key = lambda v: tuple(int(x) for x in v.split("."))
         lower = [v for v in donors if key(v) < key(version)]
         category_source = lower[-1] if lower else donors[0]

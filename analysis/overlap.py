@@ -100,14 +100,14 @@ def build_matrix(sets: dict[str, set[int]]) -> pd.DataFrame:
                 on="cwe_id", how="left")
     categories = pd.read_csv(VDIR / "cwe_category.csv")
     m = m.merge(categories[["cwe_id", "category", "category_ko"]], on="cwe_id", how="left")
-    # 원문이 인용했지만 이 버전에서 폐기되었거나 아직 없는 번호(예: 4.20의 247)는 연구 관점 뷰에 없다
+    # 원문이 인용했지만 이 버전 기준으로 폐기 상태이거나 아직 없는 번호(예: 4.20의 247)는 연구 관점 뷰에 없다
     version = VDIR.name.removeprefix("v")
     catalog = pd.read_csv(VDIR / "cwe_all.csv").set_index("cwe_id")
     for i in m.index[m["pillar"].isna()]:
         cid = m.at[i, "cwe_id"]
         if cid in catalog.index:
             m.at[i, "name"] = catalog.at[cid, "name"]  # MITRE 이름이 "DEPRECATED: …"로 시작함
-            label, note = "폐기", f"CWE {version}에서 폐기된 번호"
+            label, note = "폐기", f"CWE {version} 기준 폐기 번호"
         else:
             m.at[i, "name"] = f"(CWE {version}에 없는 번호)"
             label, note = "없음", f"CWE {version}에 없는 번호"
