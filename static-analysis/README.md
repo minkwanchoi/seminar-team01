@@ -64,7 +64,7 @@ unzip -q juliet-1.3.zip    # → _juliet/C/ (testcases, testcasesupport, manifes
 ## 3. 케이스 고르기
 
 ```bash
-python static-analysis/select_cases.py            # 하위 관계는 CWE 4.20 기준(B6_CWE_VERSION, docs/B_판정기록.md J17)
+python static-analysis/select_cases.py            # 하위 관계는 CWE 5.0 기준(B6_CWE_VERSION, docs/B_판정기록.md J17·J20)
 python static-analysis/select_cases.py --cwe-version 4.10
 ```
 
@@ -77,15 +77,17 @@ python static-analysis/select_cases.py --cwe-version 4.10
 2. **흐름 변형:** 기본형 `01`만 고릅니다. 01은 제어·데이터 흐름이 가장 단순한 형태라서 "도구가 그 약점 자체를 아는가"를 봅니다. 02~84 변형의 규모는 `juliet_summary.csv`의 `all_cases`에 남깁니다.
 3. **Windows 전용 케이스**(파일 이름에 `w32`)는 빼지 않고 `platform=windows`로 표시합니다. 리눅스의 clang-tidy는 `windows.h`가 없어 이 케이스를 끝까지 분석하지 못할 수 있으며, 그 경우 실행 기록에 "컴파일 오류"로 남습니다.
 
-CWE 4.20 기준 결과(2026. 11. 21.):
+CWE 5.0 기준 결과(2026. 11. 29.). 4.20(2026. 11. 21.)과 다른 칸은 괄호에 4.20 값을 적음:
 
 | 구분 | 값 |
 |---|---|
 | B2 매핑 CWE(44 ∪ 49) | 72개 |
 | 그중 Juliet에 같은 번호가 있는 CWE | 27개 |
-| B2 번호의 하위로 이어지는 Juliet CWE | 34개 |
-| 고른 케이스(흐름 변형 01) | 1,285개 = 정확 439 + 하위 846 |
+| B2 번호의 하위로 이어지는 Juliet CWE | 35개(4.20: 34개. CWE-500이 285·732 아래로 들어옴) |
+| 고른 케이스(흐름 변형 01) | 1,286개 = 정확 439 + 하위 847(4.20: 1,285개, 하위 846) |
 | 그중 Windows 전용 | 158개 |
+
+- 출처: B2 72개는 `data/mapping_manual44.csv`·`mapping_mois49.csv`의 `cwe_ids` 합집합. 27·35개는 `juliet_summary.csv`의 match별 CWE 수, 1,286·439·847은 `juliet_cases.csv`의 행 수와 `match` 열, 158은 `platform`=windows 행 수
 
 B2의 나머지 45개 CWE(예: 89 SQL 삽입, 79 XSS, 352 CSRF, 502 역직렬화)는 Juliet C/C++에 케이스가 없습니다. 웹·자바 성격의 약점이 많아서이며, 이 실증으로는 그 항목의 충족도를 말할 수 없습니다.
 

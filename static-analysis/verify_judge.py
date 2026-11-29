@@ -93,11 +93,16 @@ def stage1(rel: "judge.Relations") -> None:
             where, targets = inp.split("|")
             tool, line = where.split(":")
             cw = cwes_at(tool, int(line))
-            if not any(rel.related(x, ids(targets)) for x in cw):
+            if not any(rel.related(rel.finding(x), {rel.case(t) for t in ids(targets)}) for x in cw):
                 got = "무관"
             else:
                 got = {"bad": "TP", "good": "FP"}.get(reg.get(int(line), "other"), "기타")
             c.eq(name, got, want)
+        elif t in ("remap_case", "remap_finding"):  # J20: 폐기 번호 대응. 입력 '버전:번호'
+            ver, num = inp.split(":")
+            r = rel if ver == judge.B6_CWE_VERSION else judge.Relations(ver)
+            f = r.case if t == "remap_case" else r.finding
+            c.eq(name, f(int(num)), int(want))
         else:
             c.eq(name, "알 수 없는 test", t)
     c.report("1단계 규칙 예시")

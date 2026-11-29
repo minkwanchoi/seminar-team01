@@ -44,7 +44,8 @@ TOOLS = ["cppcheck", "clang-tidy", "flawfinder"]
 UNION = "세 도구 합집합"
 
 sys.path.insert(0, str(HERE))
-from select_cases import B6_CWE_VERSION, latest_cwe_version, load_catalog, mapping_ids  # noqa: E402
+from select_cases import (B6_CWE_VERSION, CASE_MAP, FINDING_MAP, deprecated_ids, latest_cwe_version,  # noqa: E402
+                          load_catalog, mapping_ids, remap)
 from cwe_xml import _local  # noqa: E402
 
 
@@ -75,7 +76,16 @@ class Relations:
                         and rel.get("View_ID") == "1000"):
                     parents[i].add(int(rel.get("CWE_ID")))
         self.parents = parents
+        self.deprecated = deprecated_ids(cat)
         self._anc = {}
+
+    def case(self, c: int) -> int:
+        """케이스 쪽 폐기 번호를 J20 대응 번호로(이 버전에서 폐기된 것만)."""
+        return remap(c, self.deprecated, CASE_MAP)
+
+    def finding(self, c: int) -> int:
+        """도구가 붙인 폐기 번호를 J20 대응 번호로(이 버전에서 폐기된 것만)."""
+        return remap(c, self.deprecated, FINDING_MAP)
 
     def ancestors(self, c: int) -> set[int]:
         if c not in self._anc:
@@ -249,8 +259,8 @@ def main() -> None:
         text = read(ROOT / s["output"], encoding="utf-8")
         parser = {"cppcheck": parse_cppcheck, "clang-tidy": lambda t: parse_clang_tidy(t, ct_map),
                   "flawfinder": parse_flawfinder}[tool]
-        targets = ({int(case["cwe_id"])} | {int(x) for x in case["flaw_cwes"].split(";") if x}
-                   | {int(x) for x in case["b2_cwe"].split(";")})
+        targets = {rel.case(t) for t in ({int(case["cwe_id"])} | {int(x) for x in case["flaw_cwes"].split(";") if x}
+                                      | {int(x) for x in case["b2_cwe"].split(";")})}
         flaw_lines = {int(x.rsplit(":", 1)[1]) for x in case["flaw_lines"].split(";")
                       if x.rsplit(":", 1)[0] == s["file"]}
         for fd in parser(text):
@@ -259,7 +269,7 @@ def main() -> None:
             j["findings"] += 1
             if tool == "clang-tidy" and fd["rule"] not in ct_map:
                 unmapped[fd["rule"]] += 1
-            if not any(rel.related(c, targets) for c in fd["cwes"]):
+            if not any(rel.related(rel.finding(c), targets) for c in fd["cwes"]):
                 continue
             where = reg.get(fd["line"], "other")
             if where == "bad":

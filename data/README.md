@@ -43,7 +43,7 @@ MITRE CWE에서 받은 기준 목록입니다. **CWE 버전마다 폴더를 따�
 > - 5.0 XML(스키마 8)은 범주 요소의 이름이 `Category`에서 `Grouping`으로 바뀌어, `analysis/cwe_xml.py`가 두 이름을 모두 읽습니다.
 > - 4.21과 5.0은 같은 날 나왔습니다(`data/cwe/versions.csv`의 `release_date`). 두 판의 CWE 목록 파일 10개(`cwe_*.csv`)는 내용이 같습니다(파일마다 행 단위 비교).
 >
-> B5·B6(정적 분석 실증)은 CWE 4.20으로 고정합니다(`static-analysis/select_cases.py`의 `B6_CWE_VERSION`, `docs/B_판정기록.md` J17).
+> B5·B6(정적 분석 실증)은 `static-analysis/select_cases.py`의 `B6_CWE_VERSION`으로 버전을 고정합니다. 2026. 11. 29.에 4.20에서 5.0으로 바꿔 다시 판정했습니다(`docs/B_판정기록.md` J17·J20).
 
 ```
 data/cwe/versions.csv          수집한 버전, 발표일, 원본 링크, 수집일, 성격별 범주 출처

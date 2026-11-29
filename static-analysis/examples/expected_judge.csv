@@ -25,7 +25,7 @@ ct_map,clang-analyzer-cplusplus.NewDelete|Attempt to delete released memory,415,
 ct_map,clang-analyzer-cplusplus.NewDelete|Use of memory after it is freed,416,대응표 메시지 조건
 ct_map,bugprone-reserved-identifier|declaration uses identifier,,대응표: CWE 없음
 related,476|476,True,J9: 같은 번호
-related,120|121;119,True,"J9: 120은 B2 번호 119의 하위(CWE 4.20)"
+related,120|121;119,True,"J9: 120은 B2 번호 119의 하위(CWE 4.20·5.0 모두)"
 related,119|121,True,J9: 119는 121의 상위
 related,563|476,False,J9: 상하위 관계 없음
 related,664|121,False,J9: Pillar는 관련으로 보지 않음
@@ -35,3 +35,10 @@ classify,flawfinder:14|121;119,FP,"J11: 정상 구역 + 관련 CWE(120은 119의
 classify,flawfinder:13|476,무관,J11: 119·120은 476과 관련 없음
 classify,clang-tidy:7|476,TP,J8
 classify,clang-tidy:14|121;119,FP,J11
+remap_case,5.0:391,252,J20 ②: 5.0에서 폐기된 Juliet 391 케이스는 252로
+remap_case,5.0:377,377,J20 ①은 지적 쪽만: Juliet CWE-377 케이스 번호는 바꾸지 않음
+remap_finding,5.0:377,59,J20 ①: 도구가 붙인 377은 어느 도구든 59로
+remap_finding,5.0:391,391,J20 ②는 케이스 쪽만: 지적 번호 391은 바꾸지 않음
+remap_finding,5.0:476,476,J20: 폐기되지 않은 번호는 그대로
+remap_case,4.20:391,391,J20: 4.20에서는 391이 폐기 전이라 그대로(4.20 결과 재현)
+remap_finding,4.20:377,377,J20: 4.20에서는 377이 폐기 전이라 그대로

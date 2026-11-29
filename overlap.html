@@ -456,8 +456,8 @@
 
   <section aria-labelledby="t-sa">
     <h2 id="t-sa">정적 분석 실증: 한 번의 분석이 두 제도를 얼마나 채우나</h2>
-    <p class="lead">NIST SARD의 시험 코드 Juliet C/C++ 1.3에서 국내 두 목록(매뉴얼 보안약점 44, 행안부 49)의 CWE에 해당하는 기본형 케이스 1,285개를 골라 공개 정적 분석 도구 세 개(cppcheck, clang-tidy, flawfinder)를 한 번 돌렸습니다.
-      그 결과가 각 제도의 항목을 몇 개 채우는지 셉니다. 이 절의 수치는 <strong>CWE 4.20</strong> 기준으로 고정되어 있어 위의 버전 선택을 따르지 않습니다.</p>
+    <p class="lead">NIST SARD의 시험 코드 Juliet C/C++ 1.3에서 국내 두 목록(매뉴얼 보안약점 44, 행안부 49)의 CWE에 해당하는 기본형 케이스 1,286개를 골라 공개 정적 분석 도구 세 개(cppcheck, clang-tidy, flawfinder)를 한 번 돌렸습니다.
+      그 결과가 각 제도의 항목을 몇 개 채우는지 셉니다. 이 절의 수치는 <strong>CWE 5.0</strong> 기준으로 고정되어 있어 위의 버전 선택을 따르지 않습니다. 5.0이 폐기한 번호는 기준 가이드라인 ws-cwe-guide에 따라 대응했고, 4.20으로 판정했을 때와 같은 번호 기준 수치는 같습니다.</p>
     <div class="note" role="note"><strong>읽기 전에:</strong> 이 결과는 도구 성능 평가가 아니라 '복수 제도 충족도 예시'입니다. 인공 시험 코드의 가장 단순한 형태와 공개 도구 세 개만 썼으므로, 상용 도구나 실제 무기체계 코드의 결과를 대신하지 않습니다.</div>
     <h3 class="sub-h">1회 분석 → 제도별 충족 항목 수 (세 도구 합집합)</h3>
     <p class="lead">대표 수치는 목록에 적힌 CWE와 <strong>같은 번호</strong>의 Juliet 케이스로만 셉니다. 회색 열은 하위 CWE 케이스(예: 119 아래의 121·122)까지 넣은 탐색 결과입니다.</p>
@@ -1346,7 +1346,7 @@
     }
   })();
 
-  // ── 정적 분석 실증(B6). static-analysis/results/의 CSV를 읽어 표를 그린다. CWE 4.20 고정 ──
+  // ── 정적 분석 실증(B6). static-analysis/results/의 CSV를 읽어 표를 그린다. CWE 5.0 고정(J17·J20) ──
   async function renderStatic() {
     const get = async n => { const r = await fetch(`static-analysis/results/${n}`); if (!r.ok) throw new Error(n); return parseCSV(await r.text()); };
     const UNION = "세 도구 합집합", TOOLS = ["cppcheck", "clang-tidy", "flawfinder"];

@@ -2792,6 +2792,9 @@ CWE476_NULL_Pointer_Dereference__struct_01,476,정확,476,any,c,flawfinder,1,0,0
 CWE476_NULL_Pointer_Dereference__wchar_t_01,476,정확,476,any,c,clang-tidy,1,1,1,0,1,clang-analyzer-core.NullDereference
 CWE476_NULL_Pointer_Dereference__wchar_t_01,476,정확,476,any,c,cppcheck,1,1,1,0,5,nullPointer
 CWE476_NULL_Pointer_Dereference__wchar_t_01,476,정확,476,any,c,flawfinder,1,0,0,0,1,
+CWE500_Public_Static_Field_Not_Final__int_01,500,하위,285;732,any,cpp,clang-tidy,1,0,0,0,6,
+CWE500_Public_Static_Field_Not_Final__int_01,500,하위,285;732,any,cpp,cppcheck,1,0,0,0,0,
+CWE500_Public_Static_Field_Not_Final__int_01,500,하위,285;732,any,cpp,flawfinder,1,0,0,0,2,
 CWE526_Info_Exposure_Environment_Variables__basic_01,526,하위,312,any,c,clang-tidy,1,0,0,0,0,
 CWE526_Info_Exposure_Environment_Variables__basic_01,526,하위,312,any,c,cppcheck,1,0,0,0,0,
 CWE526_Info_Exposure_Environment_Variables__basic_01,526,하위,312,any,c,flawfinder,1,0,0,0,2,
@@ -4785,6 +4788,7 @@ CWE476_NULL_Pointer_Dereference__long_01,476,정확,476,any,c,세 도구 합집�
 CWE476_NULL_Pointer_Dereference__null_check_after_deref_01,476,정확,476,any,c,세 도구 합집합,1,1,0,0,8,
 CWE476_NULL_Pointer_Dereference__struct_01,476,정확,476,any,c,세 도구 합집합,1,1,1,0,7,
 CWE476_NULL_Pointer_Dereference__wchar_t_01,476,정확,476,any,c,세 도구 합집합,1,1,1,0,7,
+CWE500_Public_Static_Field_Not_Final__int_01,500,하위,285;732,any,cpp,세 도구 합집합,1,0,0,0,8,
 CWE526_Info_Exposure_Environment_Variables__basic_01,526,하위,312,any,c,세 도구 합집합,1,0,0,0,2,
 CWE535_Info_Exposure_Shell_Error__w32_char_01,535,하위,209;755,windows,c,세 도구 합집합,1,0,0,0,7,
 CWE535_Info_Exposure_Shell_Error__w32_wchar_t_01,535,하위,209;755,windows,c,세 도구 합집합,1,0,0,0,7,

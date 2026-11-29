@@ -53,10 +53,25 @@ def mapping_ids(path: Path) -> set[int]:
     return ids
 
 
-# B5·B6는 CWE 4.20으로 고정한다(2026-11-21 본 실행 기준). 이후 버전이 들어와도 기본값이 바뀌지 않게 한다.
-# CWE 4.21·5.0(2026-10-28)은 CWE-391(Juliet 하위 케이스 3개)과 CWE-377(clang-tidy 대응표)을 폐기했다.
+# B5·B6는 한 버전으로 고정한다(J17). 새 버전이 들어와도 기본값이 저절로 바뀌지 않게 한다.
+# 2026-11-21 본 실행과 2026-11-28 고정은 4.20, 2026-11-29부터 5.0(J20의 폐기 번호 대응을 함께 씀).
 # 다른 버전으로 보려면 --cwe-version을 주고, 그 결과는 '탐색'으로 따로 적는다(docs/B_판정기록.md).
-B6_CWE_VERSION = "4.20"
+B6_CWE_VERSION = "5.0"
+
+# 폐기 CWE 대응(docs/B_판정기록.md J20, 기준 가이드라인 ws-cwe-guide). 읽은 버전에서 폐기된 번호만 바꾼다.
+# 4.20에서는 둘 다 폐기 전이라 아무것도 바뀌지 않는다.
+# 케이스 쪽(Juliet 케이스 번호·결함 번호)과 지적 쪽(도구가 붙인 번호)을 따로 둔다. J20이 정한 범위가 다르기 때문이다.
+CASE_MAP = {391: 252}      # J20 ②: Juliet CWE-391 케이스 3개
+FINDING_MAP = {377: 59}    # J20 ①: 도구가 붙인 CWE-377(clang-tidy 대응표, flawfinder). Juliet의 CWE-377 케이스는 바꾸지 않음
+
+
+def deprecated_ids(cat: Catalog) -> set[int]:
+    return {i for i, w in cat.weaknesses.items() if w.get("Status") == "Deprecated"}
+
+
+def remap(cwe: int, deprecated: set[int], table: dict[int, int]) -> int:
+    """폐기된 번호면 J20의 대응 번호(table)로, 아니면 그대로."""
+    return table.get(cwe, cwe) if cwe in deprecated else cwe
 
 
 def latest_cwe_version() -> str:
@@ -119,6 +134,7 @@ def main() -> None:
     b2 = m44 | m49
     cat = load_catalog(version)
     anc = ancestors_in(cat, b2)
+    dep = deprecated_ids(cat)
     paths = file_index()
 
     cases, summary = [], defaultdict(lambda: {"all_cases": 0, "windows_cases": 0, "v01_cases": 0})
@@ -128,10 +144,11 @@ def main() -> None:
         if not m:
             raise SystemExit(f"케이스 이름을 해석하지 못했습니다: {files[0]}")
         case_id, cwe, flow = m.group(1), int(m.group(2)), m.group(3)
-        if cwe in b2:
-            match, hit = "정확", {cwe}
-        elif anc.get(cwe):
-            match, hit = "하위", anc[cwe]
+        eff = remap(cwe, dep, CASE_MAP)  # 폐기 번호는 J20 대응 번호로 맞춘다(cwe_id 열에는 Juliet 번호를 그대로 남김)
+        if eff in b2:
+            match, hit = "정확", {eff}
+        elif anc.get(eff):
+            match, hit = "하위", anc[eff]
         else:
             continue
         windows = any("w32" in f for f in files)

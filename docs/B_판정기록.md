@@ -33,19 +33,19 @@ B2~B4는 2026-10-22에 결과가 나왔고, 아래 판단은 이 문서를 만�
 |---|---|---|---|
 | J7 | **구역:** `#ifndef OMITBAD … #endif` 안을 결함 구역, `#ifndef OMITGOOD … #endif` 안을 정상 구역으로 봄. `main`(INCLUDEMAIN) 등 나머지는 판정에 쓰지 않음 | R1·R3은 'bad/good 함수 안'. Juliet은 bad 쪽 보조 함수(badSink 등)도 OMITBAD 안에 두므로, 함수 이름 대신 구역으로 나눔. R1의 '결함 줄과 같은 함수'보다 넓음 | 결과 보기 전 |
 | J8 | **탐지:** 결함 구역 안에 관련 CWE(J9) 지적이 하나라도 있으면 탐지. 매니페스트 결함 줄과 같은 줄은 '정확한 줄'로 따로 셈 | R1보다 넓음(같은 구역이면 결함 줄과 다른 함수여도 탐지). 결함 줄 기준은 `exact_line` 열로 함께 남김 | 결과 보기 전 |
-| J9 | **관련 CWE:** 지적 CWE가 케이스 CWE, 매니페스트의 결함 CWE, 케이스를 맞춘 B2 번호 가운데 하나와 같거나, CWE-1000의 ChildOf 상위·하위(Pillar 제외)이면 관련으로 봄. CWE 4.20 기준 | R2와 같은 방향. 다만 B2 번호의 상위·하위도 넣음(예: CWE-121 케이스에서 flawfinder의 CWE-120). 형제 CWE를 B2 번호로 묶는 판단이 더해짐 | 결과 보기 전(시험 실행 3개 뒤) |
+| J9 | **관련 CWE:** 지적 CWE가 케이스 CWE, 매니페스트의 결함 CWE, 케이스를 맞춘 B2 번호 가운데 하나와 같거나, CWE-1000의 ChildOf 상위·하위(Pillar 제외)이면 관련으로 봄. J17의 버전 기준(2026-11-21~28은 4.20, 2026-11-29부터 5.0) | R2와 같은 방향. 다만 B2 번호의 상위·하위도 넣음(예: CWE-121 케이스에서 flawfinder의 CWE-120). 형제 CWE를 B2 번호로 묶는 판단이 더해짐 | 결과 보기 전(시험 실행 3개 뒤) |
 | J10 | **CWE 붙이기:** cppcheck·flawfinder는 도구가 붙인 CWE를 씀. clang-tidy만 대응표 `static-analysis/clang_tidy_cwe.csv`(검사 49개, 메시지 조건 포함)를 씀 | R2는 cppcheck도 대응표를 쓰자고 했으나, cppcheck 2.13.0은 XML에 `cwe`를 붙임 | 대응표 초안은 본 실행 도중 나온 출력의 검사 이름으로, 검사 4개와 `alloca` 메시지 조건은 본 실행이 끝난 뒤 판정 전에 더함 |
 | J11 | **오탐:** 정상 구역의 관련 CWE 지적. 관련 없는 지적은 세지 않음 | R3과 같음(관련 CWE 조건이 더해짐) | 결과 보기 전 |
 | J12 | **분석 불가:** clang-tidy가 컴파일 오류를 낸 파일은 그 도구의 분모에서 뺌(169개: Windows 전용 145, MSVC 확장을 쓰는 CWE-23·36 C++ 24) | R4와 같음 | 결과 보기 전 |
 | J13 | **집계:** 정확·하위를 나누어 세고, 대표 수치는 '같은 번호'(정확 케이스만) 기준으로 씀. 정확·하위를 합친 '충족(느슨)'은 '탐색'으로 표시 | R5와 같음 | **결과 본 뒤** 바꿈(변경 이력) |
 | J14 | **충족 문턱:** 같은 번호 케이스를 한 건이라도 탐지(주), 절반 이상 탐지(엄격). 제도 항목은 문서 항목 단위로 세고, 항목에 CWE가 여럿이면 하나라도 충족하면 충족 | 초안에 없음 | 결과 보기 전(문턱값). 항목 단위로 센 것은 시험 실행 3개 판정 뒤 |
 | J15 | **도구 버전:** cppcheck 2.13.0, clang-tidy(LLVM) 18.1.3, flawfinder 2.0.19 | R6과 같음 | 결과 보기 전 |
-| J17 | **CWE 버전 고정:** B5·B6(케이스 선택의 하위 관계, 판정의 관련 CWE)은 CWE 4.20으로 고정. 다른 버전으로 본 결과는 '탐색' | 초안에 없음 | 결과 본 뒤(2026-11-28). 4.21·5.0이 2026-10-28에 나와, 기본값이 '최신'이면 다시 돌릴 때 결과가 말없이 바뀌므로 고정함. 본 실행 결과는 바뀌지 않음 |
+| J17 | **CWE 버전 고정:** B5·B6(케이스 선택의 하위 관계, 판정의 관련 CWE)은 `B6_CWE_VERSION` 한 버전으로 고정. 2026-11-28에 4.20으로 고정했고, 2026-11-29에 5.0으로 바꿔 다시 판정함(J20). 다른 버전으로 본 결과는 '탐색' | 초안에 없음 | 결과 본 뒤(2026-11-28). 4.21·5.0이 2026-10-28에 나와, 기본값이 '최신'이면 다시 돌릴 때 결과가 말없이 바뀌므로 고정함. 본 실행 결과는 바뀌지 않음 |
 | J18 | **외부 자료 대조:** ws-cwe-guide(커밋 `f70e708`)의 데이터와 매뉴얼 44 번호, CWE 4.10·4.20·5.0 언어별 뷰 구성원, Weakness 수, 5.0의 '매뉴얼 44 ∪ 언어별 뷰'를 `analysis/cross_check_ws_guide.py`로 대조함. 같은 사용자와 AI가 만든 자료이므로 '다른 계산 경로'로만 보고 사람의 독립 확인으로 세지 않음. 가이드는 검토를 마친 자료임(B 확인, 2026-11-29) | 초안에 없음 | 결과 보기 전(2026-11-29). 대조 항목을 정하고 스크립트를 쓴 뒤 처음 돌림. 다만 매뉴얼 44 번호가 같다는 것은 2026-11-27 가이드 검토 때 이미 봤음 |
 | J19 | **(탐색) MITRE 매핑 권고:** CWE 5.0 XML의 `Mapping_Notes/Usage` 값을 B2 번호(매뉴얼 44, 행안부 49)마다 붙여 목록별로 셈. `Discouraged`·`Prohibited` 번호는 "MITRE가 취약점 원인 매핑에 쓰지 말라고 한 번호"로만 적음. 겹침 수치와 B6 판정은 바꾸지 않음. 이 저장소 코드(`analysis/mapping_usage.py`)로 뽑고 가이드의 `cwe_mapping.json`과 대조함 | 초안에 없음 | 결과 보기 전(2026-11-29) 이 규칙을 먼저 적음. 분석 방법을 새로 고른 것이라 결과는 '탐색' |
-| J20 | **(예정) B5·B6을 CWE 5.0으로 다시 돌릴 때 폐기 CWE 처리:** B의 기준 가이드라인 ws-cwe-guide(커밋 `f70e708`)를 따름. CWE-377(clang-tidy `insecureAPI.mktemp`)은 가이드의 `source/data/bandit_rules.json`과 같이 CWE-59로 대응. 가이드에 처리가 없는 CWE-391(Juliet 하위 케이스 3개, 행안부 49의 754 아래)은 가이드의 '약점의 결과 기준 대응' 원칙(5장 각주)으로 CWE-252 또는 754 중에서 정함. 어느 쪽인지는 케이스 코드를 읽고 재실행 전에 이 행에 적음 | 초안에 없음 | 결과 보기 전(2026-11-29). 재실행 전까지 J17(4.20 고정)이 유효함 |
+| J20 | **B5·B6을 CWE 5.0으로 다시 돌릴 때 폐기 CWE 처리:** B의 기준 가이드라인 ws-cwe-guide(커밋 `f70e708`)를 따름. ① 도구가 붙인 CWE-377은 어느 도구든(clang-tidy 대응표의 `insecureAPI.mktemp`, flawfinder의 tmpfile·mktemp 지적 2건: `static-analysis/_runs/all-20261121/flawfinder/`의 CWE-459 케이스 2개 출력 CSV에서 `CWEs`=CWE-377인 행(char_01 34행 mkstemp, wchar_t_01 26행 mktemp), 커밋하지 않는 파일) 가이드의 `source/data/bandit_rules.json`과 같이 CWE-59로 대응. ② 가이드에 처리가 없는 CWE-391 케이스 3개(sqrt·strtol·wcstombs, errno 미확인)는 CWE-252로 대응. MITRE 5.0 폐기 설명이 '확인 자체가 없음'의 짝으로 252를 들고, 252가 754의 하위라 4.20과 같은 '하위' 분류가 유지됨. 754로 대응하면 '정확' 케이스가 새로 생겨 버전 변경과 분류 변경이 섞이므로 택하지 않음. ③ 5.0 선택 차이(결과 보기 전 계산): 391 케이스 3개가 관계를 잃고, CWE-500 케이스 1개가 285·732 아래로 새로 들어옴. ④ ②를 정할 때 4.20 판정 결과(391 케이스 3개는 세 도구 모두 미탐지)는 이미 공개돼 있었음. 252를 고른 이유는 분류 유지이며 탐지 결과가 아님(754였어도 미탐지라 충족 수는 같고, 같은 번호로 시험 가능 수만 달라짐) | 초안에 없음 | 결과 보기 전(2026-11-29). ①의 범위를 clang-tidy에서 모든 도구로 넓히고 ②를 B가 정함(같은 날, 판정 결과를 보기 전). 재실행 전까지 J17(4.20 고정)이 유효함 |
 
-- 시험 실행 케이스 3개는 본 결과(1,285개)에도 들어 있습니다. 규칙을 정할 때 이 3개의 출력을 봤습니다.
+- 시험 실행 케이스 3개는 본 결과(4.20 1,285개, 5.0 1,286개)에도 들어 있습니다. 규칙을 정할 때 이 3개의 출력을 봤습니다.
 - 초안 R1~R6 확정: 위 J7~J15로 대신합니다(2026-11-21, B 확인).
 
 ### 2.3 오탐 유형 검증 계획 (J16, 결과 보기 전 · 2026-11-26)
@@ -66,6 +66,7 @@ B2~B4는 2026-10-22에 결과가 나왔고, 아래 판단은 이 문서를 만�
 
 | 날짜 | 바꾼 규칙 | 이유 | 영향받는 결과 |
 |---|---|---|---|
+| 2026-11-29 | J17: B5·B6의 기준 버전을 4.20에서 5.0으로 바꿈. J20: 폐기 번호 대응(Juliet CWE-391 케이스 → 252, 도구가 붙인 CWE-377 → 59) | B가 B 작업 전체를 5.0에 맞추기로 정함(2026-11-29). 폐기 번호 처리는 B의 기준 가이드라인 ws-cwe-guide를 따름. J20은 판정 전에 적음 | 같은 번호 기준 대표 수치(정확 164/439, 매뉴얼 10/22, 행안부 7/17, 공통 6/15)와 기존 케이스 1,285개의 판정은 바뀌지 않음. 하위 케이스가 CWE-500 1개 늘어 563/846 → 563/847, clang-tidy 하위 탐지율 29.3% → 29.2%, (탐색) 하위 포함 시험 가능 항목이 매뉴얼 29 → 31, 행안부 23 → 25, 공통 20 → 22. 관련 CWE 오탐 889건 그대로. 4.20 결과는 커밋 `fa496a9` |
 | 2026-11-28 | J17: B5·B6의 CWE 버전 기본값을 '최신'에서 4.20으로 고정 | 4.21·5.0(2026-10-28)이 CWE-391과 CWE-377을 폐기함(`data/cwe/v5.0/cwe_all.csv`의 `status`=Deprecated). 391은 행안부 49의 CWE-754에 '하위'로 맞춘 Juliet 케이스 3개(`static-analysis/juliet_cases.csv`의 `cwe_id`=391 행, `match`=하위, `b2_cwe`=754, `in_mois49`=1, `in_manual44`=0), 377은 clang-tidy 대응표의 mktemp(`static-analysis/clang_tidy_cwe.csv`)에 쓰임. 기본값이 '최신'이면 다시 돌릴 때 결과가 말없이 바뀜 | 없음. 본 실행은 4.20으로 했고, 고정 뒤 다시 돌려 결과 파일이 같음을 확인함. 5.0으로 다시 판정한 결과는 없음(확인 못 함) |
 | 2026-11-21 | J13: 대표 수치를 '충족(느슨)'(정확+하위)에서 '같은 번호'(정확만)로 바꿈 | 결과 문서를 처음 쓴 뒤 이 절의 R5를 확인함. R5를 따름 | `docs/정적분석_결과.md` 4·6절. 숫자는 그대로이고 어느 것을 대표로 보느냐만 바뀜. 느슨 기준 수치는 '탐색' |
 
@@ -76,11 +77,11 @@ B2~B4는 2026-10-22에 결과가 나왔고, 아래 판단은 이 문서를 만�
 - 두 버전의 기준값은 근거와 함께 `data/expected_counts.csv`에 추가함.
 - 보고 수치 가운데 달라진 것은 해외 참고 사례 CISQ의 크기(138 → 137)뿐임(`data/cwe/version_summary.csv`의 `cisq_size`).
 - 보고 수치가 아닌 분류 정보(폐기 CWE, Pillar)도 바뀜. 아래 표에 행을 둠.
-- B5·B6 수치는 4.20 기준임(J17).
+- B5·B6 수치는 2026-11-29부터 5.0 기준임(J17·J20). 4.20과 다른 값은 괄호에 4.20 값을 적음.
 
 보고서·README·발표에 쓰는 숫자마다 어느 파일의 어느 값인지, 어떤 명령으로 만들었는지 적습니다. B2~B4 수치는 `analysis/verify_overlap.py`가 다시 계산해 대조합니다(기준값: `data/expected_counts.csv`). '고른 Juliet 케이스'부터 아래의 B5·B6 수치는 `static-analysis/verify_judge.py`가 판정 결과(`detection_by_case.csv`)에서 다른 경로로 다시 세어 대조합니다(기준값: `static-analysis/expected_b6.csv`, 2026-11-26부터). 다만 도구 출력에서 케이스별 판정을 내리는 단계 자체는 다시 하지 않고, 판정 규칙은 작은 예시로만 시험합니다. 'clang-tidy 분석 불가'는 파일 169개이며, 모두 파일 하나짜리 케이스라 케이스 수로도 169개입니다.
 
-| 수치 | 값(4.10 / 4.20) | 파일과 위치 | 만든 명령 |
+| 수치 | 값(버전은 칸 안에 적음. 따로 없으면 4.10 / 4.20) | 파일과 위치 | 만든 명령 |
 |---|---|---|---|
 | 행안부 49가 참조한 고유 CWE | 61 | `data/mapping_mois49.csv`의 `cwe_ids`를 펼친 수 | `analysis/check_inputs.py` |
 | 매뉴얼 44 "중복" 표시 | 25 | `data/mapping_manual44.csv`의 `overlap_flag`=O | `analysis/check_inputs.py` |
@@ -91,7 +92,7 @@ B2~B4는 2026-10-22에 결과가 나왔고, 아래 판단은 이 문서를 만�
 | 언어별 뷰 합집합 | 142 / 169 | 버전 폴더의 `cwe_658·659·660.csv` 합집합 | `analysis/verify_overlap.py`가 계산 |
 | 언어별 뷰 ∩ 행안부 49 | 15 / 16 | 같음 | 같음 |
 | "중복" 표시 중 언어별 뷰 밖 | 10 / 9 | `data/cwe/version_summary.csv` | `analysis/compare_versions.py` |
-| 고른 Juliet 케이스 | 1,285 (4.20) | `static-analysis/juliet_cases.csv` 행 수 | `static-analysis/select_cases.py` |
+| 고른 Juliet 케이스 | 1,286 (5.0; 4.20은 1,285) | `static-analysis/juliet_cases.csv` 행 수 | `static-analysis/select_cases.py` |
 | CISQ 품질 측정 뷰 크기 | 138 / 138(4.10 / 4.20), 4.21·5.0은 137 | `data/cwe/version_summary.csv`의 `cisq_size` | `analysis/fetch_cwe.py`, `analysis/compare_versions.py` |
 | 언어별 뷰 658 / 659 / 660 크기(4.20·4.21·5.0) | 103 / 97 / 84 | `data/cwe/version_summary.csv`의 `size_cwe658`·`size_cwe659`·`size_cwe660` | `analysis/fetch_cwe.py`, `analysis/compare_versions.py` |
 | 언어별 뷰 합집합(4.21·5.0) | 169 | `data/cwe/version_summary.csv`의 `view_union` | 같음 |
@@ -100,14 +101,25 @@ B2~B4는 2026-10-22에 결과가 나왔고, 아래 판단은 이 문서를 만�
 | ws-cwe-guide 대조 항목(J18) | 22개 중 22개 같음 | `analysis/cross_check_ws_guide.py` 화면 출력(가이드 커밋 `f70e708`) | `analysis/cross_check_ws_guide.py --guide ../ws-cwe-guide` |
 | (탐색) 매뉴얼 44의 MITRE 매핑 권고(5.0, J19) | Allowed 34, Allowed-with-Review 5, Discouraged 5(119·285·330·400·755) | `data/cwe/v5.0/cwe_mapping_usage.csv`의 `usage`를 `data/mapping_manual44.csv`의 `cwe_ids`에 붙임 | `analysis/mapping_usage.py <cwec_v5.0.xml.zip> 5.0` |
 | (탐색) 행안부 49의 MITRE 매핑 권고(5.0, J19) | 번호 61개: Allowed 48, Allowed-with-Review 9, Discouraged 3(119·285·330), Prohibited 1(247, 4.20부터 폐기) | 같은 파일의 `usage`를 `data/mapping_mois49.csv`의 `cwe_ids`에 붙임 | 같음 |
-| 4.21·5.0에서 폐기된 CWE 중 B5에 쓰인 것 | CWE-391의 Juliet 하위 케이스 3개(행안부 49의 754 아래, 매뉴얼 44에는 없음) | `static-analysis/juliet_cases.csv`의 `cwe_id`=391 행(`match`=하위, `b2_cwe`=754, `in_mois49`=1, `in_manual44`=0). 폐기 여부는 `data/cwe/v5.0/cwe_all.csv`의 `status` | `static-analysis/select_cases.py`(CWE 4.20 고정, J17) |
-| 세 도구 합집합의 정확 케이스 탐지 | 164 / 439 (37.4%, 4.20) | `static-analysis/results/detection_by_case.csv`에서 tool=세 도구 합집합, match=정확 | `static-analysis/judge.py --run all-20261121` |
-| 세 도구 합집합의 하위 케이스 탐지 | 563 / 846 (66.5%, 4.20) | 같은 파일, match=하위 | 같음 |
-| 매뉴얼 44 항목: 같은 번호로 시험 가능 / 충족 / 엄격 | 22 / 10 / 7 (4.20) | `static-analysis/results/regime_coverage.csv`의 (매뉴얼 보안약점 44, 세 도구 합집합) 행 `testable_exact`·`met_exact_any`·`met_exact_half` | 같음 |
-| 행안부 49 항목: 같은 번호로 시험 가능 / 충족 / 엄격 | 17 / 7 / 5 (4.20) | 같은 파일 (행안부 49, 세 도구 합집합) 행 | 같음 |
-| 두 제도 공통 CWE: 같은 번호로 시험 가능 / 충족 / 엄격 | 15 / 6 / 4 (4.20) | 같은 파일 (두 제도 공통, 세 도구 합집합) 행 | 같음 |
-| (탐색) 정확+하위로 충족: 매뉴얼 / 행안부 / 공통 | 14 / 10 / 9 (4.20) | 같은 파일 `met_any` | 같음 |
-| 관련 CWE 오탐 지적 | 889 (cppcheck 5, clang-tidy 74, flawfinder 810) | `static-analysis/results/fp_by_rule.csv`의 `false_positives` 합 | 같음 |
-| clang-tidy 분석 불가 파일 | 169 | `static-analysis/_runs/all-20261121/status.csv`의 tool=clang-tidy, compile_error=1 (커밋하지 않는 파일) | `static-analysis/run_tools.py --all` |
+| 4.21·5.0에서 폐기된 CWE 중 B5에 쓰인 것 | CWE-391의 Juliet 하위 케이스 3개(행안부 49의 754 아래, 매뉴얼 44에는 없음) | `static-analysis/juliet_cases.csv`의 `cwe_id`=391 행(`match`=하위, `b2_cwe`=754, `in_mois49`=1, `in_manual44`=0). 5.0 판정에서는 J20으로 252에 대응해 같은 '하위' 분류를 유지함. 폐기 여부는 `data/cwe/v5.0/cwe_all.csv`의 `status` | `static-analysis/select_cases.py`(J17·J20, 5.0에서는 `CASE_MAP`으로 252 대응) |
+| B2 매핑 CWE(매뉴얼 보안약점 44 ∪ 행안부 49) | 72 (CWE 버전과 무관) | `data/mapping_manual44.csv`·`data/mapping_mois49.csv`의 `cwe_ids` 합집합 | `analysis/check_inputs.py` |
+| B2 정확 케이스 도구별 분석함 / 탐지 / 탐지율 / 정확한 줄 / 오탐 지적(CWE 5.0·4.20 같음) | cppcheck 439 / 58 / 13.2% / 37 / 5, clang-tidy 351 / 95 / 27.1% / 72 / 20, flawfinder 439 / 60 / 13.7% / 45 / 105, 합집합 439 / 164 / 37.4% / 125 / 130 | `static-analysis/results/detection_by_case.csv`를 tool·match=정확으로 센 `analyzable`·`detected`·`exact_line`·`false_positives` | `static-analysis/judge.py --run all-20261129` |
+| B2(매뉴얼 보안약점 44 ∪ 행안부 49) 하위 케이스 도구별 분석함 / 탐지 / 탐지율 / 정확한 줄 / 오탐 지적(CWE 5.0) | cppcheck 847 / 167 / 19.7% / 154 / 0, clang-tidy 766 / 224 / 29.2% / 181 / 54(4.20은 765, 29.3%), flawfinder 847 / 330 / 39.0% / 212 / 705, 합집합 847 / 563 / 66.5% / 414 / 759 | `static-analysis/results/detection_by_case.csv`를 tool·match=하위로 센 `analyzable`·`detected`·`exact_line`·`false_positives` | `static-analysis/judge.py --run all-20261129` |
+| 판정한 파일 / 실행 건수(CWE 5.0) | 1,306 / 3,918(4.20은 1,304 / 3,912. 더한 실행 `add-20261129` 6건) | `static-analysis/_runs/all-20261129/status.csv` 행 수(커밋하지 않는 파일), `run_log.txt` | `static-analysis/run_tools.py` |
+| 케이스 20개 미만인 하위 CWE 수(CWE 5.0) | 21(4.20은 20, 500이 더해짐) | `static-analysis/results/detection_by_cwe.csv`의 match=하위, `cases`<20인 CWE 수 | `static-analysis/judge.py` |
+| 두 제도 합집합 CWE: 같은 번호로 시험 가능 / 충족 / 엄격 / (탐색) 충족 | 27 / 11 / 8 / 16 (5.0·4.20 같음) | `static-analysis/results/regime_coverage.csv`의 (두 제도 합집합, 세 도구 합집합) 행 | `static-analysis/judge.py` |
+| Juliet에 같은 번호가 있는 B2 CWE / 하위로 이어지는 Juliet CWE / Windows 전용 케이스(CWE 5.0) | 27 / 35 / 158 (4.20은 27 / 34 / 158) | `static-analysis/juliet_summary.csv`, `juliet_cases.csv`의 `platform`=windows 행 수 | `static-analysis/select_cases.py` |
+| B6 검산 1단계 예시 / 2단계 재집계 값 수 | 43 / 5,658 (CWE 5.0, 2026-11-29) | `static-analysis/examples/expected_judge.csv` 데이터 행 수, `verify_judge.py` 2단계 출력 | `static-analysis/verify_judge.py` |
+| 5.0에서 CWE-59로 대응한 도구 지적(J20 ①) | flawfinder 2건 + clang-tidy 대응표 1행(`insecureAPI.mktemp`) | `_runs/all-20261121/flawfinder/`의 `CWEs`=CWE-377 행, `static-analysis/clang_tidy_cwe.csv`의 `cwe_ids`=377 행 | `static-analysis/judge.py`(`FINDING_MAP`) |
+| 세 도구 합집합의 정확 케이스 탐지(B2 = 매뉴얼 보안약점 44 ∪ 행안부 49와 같은 번호) | 164 / 439 (37.4%, 5.0·4.20 같음) | `static-analysis/results/detection_by_case.csv`에서 tool=세 도구 합집합, match=정확 | `static-analysis/judge.py --run all-20261129`(5.0) |
+| 세 도구 합집합의 하위 케이스 탐지(B2 번호의 하위 CWE) | 563 / 847 (66.5%, 5.0; 4.20은 563 / 846) | 같은 파일, match=하위 | 같음 |
+| 매뉴얼 44 항목: 같은 번호로 시험 가능 / 충족 / 엄격 | 22 / 10 / 7 (5.0·4.20 같음) | `static-analysis/results/regime_coverage.csv`의 (매뉴얼 보안약점 44, 세 도구 합집합) 행 `testable_exact`·`met_exact_any`·`met_exact_half` | 같음 |
+| 행안부 49 항목: 같은 번호로 시험 가능 / 충족 / 엄격 | 17 / 7 / 5 (5.0·4.20 같음) | 같은 파일 (행안부 49, 세 도구 합집합) 행 | 같음 |
+| 두 제도 공통 CWE: 같은 번호로 시험 가능 / 충족 / 엄격 | 15 / 6 / 4 (5.0·4.20 같음) | 같은 파일 (두 제도 공통, 세 도구 합집합) 행 | 같음 |
+| (탐색) 정확+하위로 충족: 매뉴얼 / 행안부 / 공통 | 14 / 10 / 9 (5.0·4.20 같음) | 같은 파일 `met_any` | 같음 |
+| (탐색) 하위 포함 시험 가능: 매뉴얼 / 행안부 / 공통 / 두 제도 합집합 | 31 / 25 / 22 / 38 (5.0; 4.20은 29 / 23 / 20 / 36) | 같은 파일 `testable`(세 도구 합집합 행) | 같음 |
+| Juliet C/C++로 시험할 수 없는 항목: 매뉴얼 / 행안부 | 13 / 24 (5.0; 4.20은 15 / 26) | 같은 파일의 `items` − `testable` | 같음 |
+| 관련 CWE 오탐 지적 | 889 (cppcheck 5, clang-tidy 74, flawfinder 810; 5.0·4.20 같음) | `static-analysis/results/fp_by_rule.csv`의 `false_positives` 합 | 같음 |
+| clang-tidy 분석 불가 파일 | 169 = Windows 전용 145 + CWE-23·36 C++ 24 (5.0·4.20 같음. 5.0에서 더한 CWE-500 케이스는 분석함) | `static-analysis/_runs/all-20261121/status.csv`(5.0은 `all-20261129`)의 tool=clang-tidy, compile_error=1. 내역은 `platform`·`cwe_id` 열 (커밋하지 않는 파일) | `static-analysis/run_tools.py --all` |
 
 새 수치를 보고서에 넣을 때는 이 표에 한 줄을 더하고, 가능하면 `data/expected_counts.csv`에도 기준값을 넣어 자동으로 대조되게 합니다.
