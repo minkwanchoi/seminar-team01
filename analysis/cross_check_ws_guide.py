@@ -126,6 +126,50 @@ def main() -> int:
         if bad_u:
             print(f"  Usage가 다른 번호: {[(i, ours_u[i], theirs_u[i]) for i in bad_u[:20]]}")
 
+    # 6. B6(CWE 5.0) 폐기 번호 대응과 하위 관계(J20). 기준 가이드라인을 근거로 대조
+    sys.path.insert(0, str(ROOT / "static-analysis"))
+    from select_cases import B6_CWE_VERSION, CASE_MAP, FINDING_MAP  # noqa: E402
+    bandit = load("bandit_rules.json")
+    bandit = bandit if isinstance(bandit, list) else bandit.get("rules", [])
+    g377 = {str(c) for r in bandit if "377" in [str(x) for x in r.get("cwe_bandit", [])] for c in r.get("cwe", [])}
+    rep.add("J20 ①: 도구가 붙인 CWE-377의 대응 번호(가이드 bandit_rules.json)", {str(FINDING_MAP[377])}, g377)
+    print("  J20 ②(Juliet CWE-391 → " + str(CASE_MAP[391]) + "): 가이드 197개 밖이라 가이드로는 확인 못 함")
+
+    par = {str(x["id"]): [str(p) for p in (x.get("parents") or [])] for x in c197}
+    counts = {"닿음": 0, "가이드 밖 케이스": 0, "가이드 밖 상위 거침": 0, "어긋남": 0}
+    wrong = []
+    with (ROOT / "static-analysis" / "juliet_cases.csv").open(encoding="utf-8") as f:
+        for c in csv.DictReader(f):
+            if c["match"] != "하위":
+                continue
+            cw = str(CASE_MAP.get(int(c["cwe_id"]), int(c["cwe_id"])))
+            b2 = set(c["b2_cwe"].split(";"))
+            if cw not in par:
+                counts["가이드 밖 케이스"] += 1
+                continue
+            seen, stack, left = set(), list(par[cw]), False
+            while stack:
+                p = stack.pop()
+                if p in seen:
+                    continue
+                seen.add(p)
+                if p in par:
+                    stack.extend(par[p])
+                else:
+                    left = True
+            if b2 <= seen:
+                counts["닿음"] += 1
+            elif left:
+                counts["가이드 밖 상위 거침"] += 1
+            else:
+                counts["어긋남"] += 1
+                wrong.append((c["case_id"], c["b2_cwe"]))
+    print(f"  B6 하위 케이스(CWE {B6_CWE_VERSION}): 가이드 상위 사슬로 B2 번호에 닿음 {counts['닿음']}, "
+          f"확인 못 함(케이스 CWE가 가이드 197개 밖 {counts['가이드 밖 케이스']}, 가이드 밖 상위를 거침 {counts['가이드 밖 상위 거침']})")
+    rep.add(f"B6 하위 케이스 중 가이드 상위 관계와 어긋나는 수(CWE {B6_CWE_VERSION})", 0, counts["어긋남"])
+    if wrong:
+        print(f"  어긋난 케이스: {wrong[:10]}")
+
     return 0 if rep.print() else 1
 
 
