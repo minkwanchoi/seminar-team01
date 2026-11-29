@@ -1,0 +1,41 @@
+tool,match,item,pairwise_eval,crosscheck,same
+clang-tidy,정확,pairs,351,351,1
+clang-tidy,정확,P-C,75,75,1
+clang-tidy,정확,P-V,20,20,1
+clang-tidy,정확,P-B,256,256,1
+clang-tidy,정확,P-R,0,0,1
+clang-tidy,하위,pairs,766,766,1
+clang-tidy,하위,P-C,173,173,1
+clang-tidy,하위,P-V,51,51,1
+clang-tidy,하위,P-B,540,540,1
+clang-tidy,하위,P-R,2,2,1
+cppcheck,정확,pairs,439,439,1
+cppcheck,정확,P-C,58,58,1
+cppcheck,정확,P-V,0,0,1
+cppcheck,정확,P-B,376,376,1
+cppcheck,정확,P-R,5,5,1
+cppcheck,하위,pairs,847,847,1
+cppcheck,하위,P-C,167,167,1
+cppcheck,하위,P-V,0,0,1
+cppcheck,하위,P-B,680,680,1
+cppcheck,하위,P-R,0,0,1
+flawfinder,정확,pairs,439,439,1
+flawfinder,정확,P-C,0,0,1
+flawfinder,정확,P-V,60,60,1
+flawfinder,정확,P-B,379,379,1
+flawfinder,정확,P-R,0,0,1
+flawfinder,하위,pairs,847,847,1
+flawfinder,하위,P-C,10,10,1
+flawfinder,하위,P-V,320,320,1
+flawfinder,하위,P-B,517,517,1
+flawfinder,하위,P-R,0,0,1
+세 도구 합집합,정확,pairs,439,439,1
+세 도구 합집합,정확,P-C,84,84,1
+세 도구 합집합,정확,P-V,80,80,1
+세 도구 합집합,정확,P-B,273,273,1
+세 도구 합집합,정확,P-R,2,2,1
+세 도구 합집합,하위,pairs,847,847,1
+세 도구 합집합,하위,P-C,221,221,1
+세 도구 합집합,하위,P-V,342,342,1
+세 도구 합집합,하위,P-B,284,284,1
+세 도구 합집합,하위,P-R,0,0,1

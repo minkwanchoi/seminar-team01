@@ -20,4 +20,4 @@
 
 **작성 예시(연습 표본 9번).** 원본을 대상보다 작게(50) 고친 뒤 `strcpy(dest, data)`를 clang-tidy `insecureAPI.strcpy`가 지적함 → 위험 함수 이름 기반. reason: "원본 50바이트, 대상 50바이트로 넘치지 않는데 strcpy 호출 자체를 지적".
 
-**판정 기록.** 사람 판정은 `human_fp_type`·`human_reason`·`human_by`·`human_at`, 에이전트 판정은 `agent_fp_type`·`agent_reason`·`agent_model`·`agent_at`에 적습니다. 검증 표본은 사람 판정을 먼저 적어 커밋한 뒤 에이전트에게 맡깁니다. 에이전트에게는 사람 판정 열을 보여 주지 않습니다.
+**판정 기록.** 사람 판정은 `human_fp_type`·`human_reason`·`human_by`·`human_at`, 에이전트 판정은 `agent_fp_type`·`agent_reason`·`agent_model`·`agent_at`에 적습니다. 검증 표본은 사람 판정을 먼저 적어 커밋한 뒤 에이전트에게 맡깁니다. 에이전트에게는 사람 판정 열을 보여 주지 않습니다. 2026-11-29 검증 표본은 에이전트 팀(언어별 개발자·검토자·판정자)이 판정했고, 역할별 판정은 `results/fp_holdout_team.csv`, 판정자의 최종 판정은 `agent_*` 열에 있습니다(`docs/B_판정기록.md` J16-8~J16-12).

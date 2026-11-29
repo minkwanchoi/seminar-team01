@@ -17,8 +17,12 @@ RQ3 "하나의 정적 분석 결과가 여러 제도의 요구를 함께 채울 
 | `clang_tidy_cwe.csv` | (B6) clang-tidy 검사 이름(과 메시지) → CWE 대응표. 연구팀이 정함 |
 | `sample_fp.py` | (B6) 오탐 후보에서 유형 분류용 표본(연습·검증)을 뽑음 |
 | `fp_codebook.md` | (B6) 오탐 유형 코드북 v1 |
+| `j16_agree.py` | (B6) 오탐 검증 표본의 개발자·검토자 판정 일치 계산(J16-10) |
+| `fp_judging_roles.md` | (B6) 오탐 판정 역할별 공통 지침(개발자·검토자·판정자) |
+| `pairwise_eval.py` | (B6, 탐색) 결함·고친 구역 짝 평가(J21) → `results/pairwise_by_tool.csv` |
+| `pairwise_crosscheck.py` | (B6, 탐색) 짝 평가를 다른 코드로 다시 세어 대조 → `results/pairwise_crosscheck.csv` |
 | `verify_judge.py`, `expected_b6.csv`, `examples/` | (B6) 판정 검산: 규칙 예시 → 다른 경로 재집계 → 보고 수치. 어긋나면 종료 코드 1 |
-| `results/` | (B6) 판정·집계 결과. 해석은 [docs/정적분석_결과.md](../docs/정적분석_결과.md) |
+| `results/` | (B6) 판정·집계 결과. 해석은 [docs/정적분석_결과.md](../docs/정적분석_결과.md). 오탐 검증 표본의 역할별 판정은 `results/fp_holdout_team.csv` |
 | `_juliet/`, `_runs/` | Juliet 원본과 도구 원래 출력. **git에 넣지 않음** |
 
 ## 1. 환경
