@@ -23,7 +23,7 @@ import pandas as pd
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cwe_xml import Catalog  # noqa: E402
+from cwe_xml import LANG_VIEWS, Catalog  # noqa: E402
 
 BASE = "https://cwe.mitre.org"
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -116,7 +116,18 @@ def build_version(version: str, url: str) -> dict:
     out.mkdir(parents=True, exist_ok=True)
 
     cat.weakness_table().to_csv(out / "cwe_all.csv", index=False, encoding="utf-8")
+    notes = []
+    if cat.group_members_missing:
+        notes.append("XML에 그룹 멤버가 없어 SEI CERT·CISQ·OWASP 뷰를 계산하지 않음")
+        print(f"  CWE {version} XML의 그룹(Grouping)에 멤버가 없음: 범주를 거치는 뷰는 만들지 않음")
     for view_id, filename in VIEWS.items():
+        stale = out / filename
+        if cat.group_members_missing and view_id not in LANG_VIEWS:
+            # 일부만 잡히는 뷰(예: 5.0의 1305는 ChildOf로 48개만)를 불완전한 값으로 남기지 않는다
+            if stale.exists():
+                stale.unlink()
+            print(f"  CWE-{view_id}: 그룹 멤버가 없어 계산하지 않음")
+            continue
         if view_id not in cat.views:
             if view_id in REQUIRED_VIEWS:
                 raise SystemExit(f"CWE {version}에 필요한 뷰 CWE-{view_id}가 없습니다")
@@ -130,25 +141,28 @@ def build_version(version: str, url: str) -> dict:
     pillars.to_csv(out / "cwe_pillar.csv", index=False, encoding="utf-8")
     print(f"  cwe_pillar.csv: {len(pillars)}개, Pillar {pillars['pillar_id'].nunique()}개")
 
-    note = ""
-    if CATEGORY_VIEW in cat.views:
+    if CATEGORY_VIEW in cat.views and not cat.group_members_missing:
         categories = cat.category_table(CATEGORY_VIEW, CATEGORY_KO)
         category_source = version
     else:
-        # 성격별 범주 뷰가 없는 옛 버전은, 이 뷰가 있는 가장 가까운 버전의 분류를 빌려 쓴다
-        donors = [v for v in sort_versions(known_versions()["version"])
-                  if v != version and known_versions().set_index("version").loc[v, "category_source"] == v]
+        # 성격별 범주를 계산할 수 없는 버전(이 뷰가 없는 옛 버전, 범주 멤버가 하나도 없는 XML)은
+        # 이 뷰를 계산한 버전 가운데 바로 앞 버전(없으면 가장 이른 버전)의 분류를 빌려 쓴다
+        known = known_versions().set_index("version")
+        donors = [v for v in sort_versions(known.index) if v != version and known.loc[v, "category_source"] == v]
         if not donors:
-            raise SystemExit(f"CWE {version}에는 CWE-{CATEGORY_VIEW}가 없습니다. 4.12 이후 버전을 먼저 수집하세요")
-        category_source = donors[0]
+            raise SystemExit(f"CWE {version}의 CWE-{CATEGORY_VIEW}를 계산할 수 없습니다. 4.12 이후 버전을 먼저 수집하세요")
+        key = lambda v: tuple(int(x) for x in v.split("."))
+        lower = [v for v in donors if key(v) < key(version)]
+        category_source = lower[-1] if lower else donors[0]
         categories = pd.read_csv(version_dir(category_source) / "cwe_category.csv")
-        note = f"CWE-{CATEGORY_VIEW}가 없어 CWE {category_source}의 성격별 범주를 적용"
-        print(f"  {note}")
+        why = "그룹 멤버가 없어" if cat.group_members_missing else "가 없어"
+        notes.append(f"CWE-{CATEGORY_VIEW}{why} CWE {category_source}의 성격별 범주를 적용")
+        print(f"  {notes[-1]}")
     categories.to_csv(out / "cwe_category.csv", index=False, encoding="utf-8")
     print(f"  cwe_category.csv: {len(categories)}개")
 
     return {"version": version, "release_date": cat.date, "source": url,
-            "retrieved": date.today().isoformat(), "category_source": category_source, "note": note}
+            "retrieved": date.today().isoformat(), "category_source": category_source, "note": "; ".join(notes)}
 
 
 def save_version_row(row: dict) -> None:

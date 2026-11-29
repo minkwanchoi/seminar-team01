@@ -53,6 +53,12 @@ def mapping_ids(path: Path) -> set[int]:
     return ids
 
 
+# B5·B6는 CWE 4.20으로 고정한다(2026-11-21 본 실행 기준). 이후 버전이 들어와도 기본값이 바뀌지 않게 한다.
+# CWE 4.21·5.0(2026-10-28)은 CWE-391(Juliet 하위 케이스 3개)과 CWE-377(clang-tidy 대응표)을 폐기했다.
+# 다른 버전으로 보려면 --cwe-version을 주고, 그 결과는 '탐색'으로 따로 적는다(docs/B_판정기록.md).
+B6_CWE_VERSION = "4.20"
+
+
 def latest_cwe_version() -> str:
     with open(DATA / "cwe" / "versions.csv", encoding="utf-8", newline="") as f:
         vs = [r["version"] for r in csv.DictReader(f)]
@@ -100,9 +106,9 @@ CASE_RE = re.compile(r"^(CWE(\d+)_[^_].*?__.+?_(\d{2}))(?:[a-z]|_bad|_good\w*)?\
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cwe-version", default=None, help="하위 관계를 읽을 CWE 버전(기본: 최신)")
+    ap.add_argument("--cwe-version", default=None, help=f"하위 관계를 읽을 CWE 버전(기본: {B6_CWE_VERSION})")
     args = ap.parse_args()
-    version = args.cwe_version or latest_cwe_version()
+    version = args.cwe_version or B6_CWE_VERSION
 
     manifest = JULIET / "manifest.xml"
     if not manifest.exists():

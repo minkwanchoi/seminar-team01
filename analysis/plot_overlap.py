@@ -231,7 +231,9 @@ def main() -> None:
     args = parser.parse_args()
     known = sorted(pd.read_csv(CWE_DIR / "versions.csv", dtype=str)["version"],
                    key=lambda v: tuple(int(x) for x in v.split(".")))
-    CWE_VERSION = args.cwe_version or known[-1]
+    # 기본은 해외 참고 사례 뷰까지 모두 계산한 가장 최근 버전(CWE 5.0은 SEI CERT·CISQ를 XML로 계산할 수 없음)
+    complete = [v for v in known if (CWE_DIR / f"v{v}" / "cwe_cert_c.csv").exists()]
+    CWE_VERSION = args.cwe_version or complete[-1]
     src = (ROOT / "local" / "out" if args.with_local else CWE_DIR) / f"v{CWE_VERSION}"
     if args.with_local:
         FIG_DIR = ROOT / "local" / "figures"

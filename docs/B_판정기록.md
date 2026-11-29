@@ -40,6 +40,9 @@ B2~B4는 2026-10-22에 결과가 나왔고, 아래 판단은 이 문서를 만�
 | J13 | **집계:** 정확·하위를 나누어 세고, 대표 수치는 '같은 번호'(정확 케이스만) 기준으로 씀. 정확·하위를 합친 '충족(느슨)'은 '탐색'으로 표시 | R5와 같음 | **결과 본 뒤** 바꿈(변경 이력) |
 | J14 | **충족 문턱:** 같은 번호 케이스를 한 건이라도 탐지(주), 절반 이상 탐지(엄격). 제도 항목은 문서 항목 단위로 세고, 항목에 CWE가 여럿이면 하나라도 충족하면 충족 | 초안에 없음 | 결과 보기 전(문턱값). 항목 단위로 센 것은 시험 실행 3개 판정 뒤 |
 | J15 | **도구 버전:** cppcheck 2.13.0, clang-tidy(LLVM) 18.1.3, flawfinder 2.0.19 | R6과 같음 | 결과 보기 전 |
+| J17 | **CWE 버전 고정:** B5·B6(케이스 선택의 하위 관계, 판정의 관련 CWE)은 CWE 4.20으로 고정. 다른 버전으로 본 결과는 '탐색' | 초안에 없음 | 결과 본 뒤(2026-11-28). 4.21·5.0이 2026-10-28에 나와, 기본값이 '최신'이면 다시 돌릴 때 결과가 말없이 바뀌므로 고정함. 본 실행 결과는 바뀌지 않음 |
+| J18 | **외부 자료 대조:** ws-cwe-guide(커밋 `f70e708`)의 데이터와 매뉴얼 44 번호, CWE 4.10·4.20·5.0 언어별 뷰 구성원, Weakness 수, 5.0의 '매뉴얼 44 ∪ 언어별 뷰'를 `analysis/cross_check_ws_guide.py`로 대조함. 같은 사용자와 AI가 만든 자료이므로 '다른 계산 경로'로만 보고 사람의 독립 확인으로 세지 않음. 가이드는 검토를 마친 자료임(B 확인, 2026-11-29) | 초안에 없음 | 결과 보기 전(2026-11-29). 대조 항목을 정하고 스크립트를 쓴 뒤 처음 돌림. 다만 매뉴얼 44 번호가 같다는 것은 2026-11-27 가이드 검토 때 이미 봤음 |
+| J19 | **(탐색) MITRE 매핑 권고:** CWE 5.0 XML의 `Mapping_Notes/Usage` 값을 B2 번호(매뉴얼 44, 행안부 49)마다 붙여 목록별로 셈. `Discouraged`·`Prohibited` 번호는 "MITRE가 취약점 원인 매핑에 쓰지 말라고 한 번호"로만 적음. 겹침 수치와 B6 판정은 바꾸지 않음. 이 저장소 코드(`analysis/mapping_usage.py`)로 뽑고 가이드의 `cwe_mapping.json`과 대조함 | 초안에 없음 | 결과 보기 전(2026-11-29) 이 규칙을 먼저 적음. 분석 방법을 새로 고른 것이라 결과는 '탐색' |
 
 - 시험 실행 케이스 3개는 본 결과(1,285개)에도 들어 있습니다. 규칙을 정할 때 이 3개의 출력을 봤습니다.
 - 초안 R1~R6 확정: 위 J7~J15로 대신합니다(2026-11-21, B 확인).
@@ -62,9 +65,17 @@ B2~B4는 2026-10-22에 결과가 나왔고, 아래 판단은 이 문서를 만�
 
 | 날짜 | 바꾼 규칙 | 이유 | 영향받는 결과 |
 |---|---|---|---|
+| 2026-11-28 | J17: B5·B6의 CWE 버전 기본값을 '최신'에서 4.20으로 고정 | 4.21·5.0(2026-10-28)이 CWE-391과 CWE-377을 폐기함(`data/cwe/v5.0/cwe_all.csv`의 `status`=Deprecated). 391은 행안부 49의 CWE-754에 '하위'로 맞춘 Juliet 케이스 3개(`static-analysis/juliet_cases.csv`의 `cwe_id`=391 행, `match`=하위, `b2_cwe`=754, `in_mois49`=1, `in_manual44`=0), 377은 clang-tidy 대응표의 mktemp(`static-analysis/clang_tidy_cwe.csv`)에 쓰임. 기본값이 '최신'이면 다시 돌릴 때 결과가 말없이 바뀜 | 없음. 본 실행은 4.20으로 했고, 고정 뒤 다시 돌려 결과 파일이 같음을 확인함. 5.0으로 다시 판정한 결과는 없음(확인 못 함) |
 | 2026-11-21 | J13: 대표 수치를 '충족(느슨)'(정확+하위)에서 '같은 번호'(정확만)로 바꿈 | 결과 문서를 처음 쓴 뒤 이 절의 R5를 확인함. R5를 따름 | `docs/정적분석_결과.md` 4·6절. 숫자는 그대로이고 어느 것을 대표로 보느냐만 바뀜. 느슨 기준 수치는 '탐색' |
 
 ## 3. 수치 추적표
+
+**CWE 4.21·5.0(2026-11-28 추가)**
+- 아래 B2~B4 수치는 4.21·5.0에서도 4.20과 같음.
+- 두 버전의 기준값은 근거와 함께 `data/expected_counts.csv`에 추가함.
+- 보고 수치 가운데 달라진 것은 해외 참고 사례 CISQ의 크기(138 → 137)뿐임(`data/cwe/version_summary.csv`의 `cisq_size`).
+- 보고 수치가 아닌 분류 정보(폐기 CWE, Pillar)도 바뀜. 아래 표에 행을 둠.
+- B5·B6 수치는 4.20 기준임(J17).
 
 보고서·README·발표에 쓰는 숫자마다 어느 파일의 어느 값인지, 어떤 명령으로 만들었는지 적습니다. B2~B4 수치는 `analysis/verify_overlap.py`가 다시 계산해 대조합니다(기준값: `data/expected_counts.csv`). '고른 Juliet 케이스'부터 아래의 B5·B6 수치는 `static-analysis/verify_judge.py`가 판정 결과(`detection_by_case.csv`)에서 다른 경로로 다시 세어 대조합니다(기준값: `static-analysis/expected_b6.csv`, 2026-11-26부터). 다만 도구 출력에서 케이스별 판정을 내리는 단계 자체는 다시 하지 않고, 판정 규칙은 작은 예시로만 시험합니다. 'clang-tidy 분석 불가'는 파일 169개이며, 모두 파일 하나짜리 케이스라 케이스 수로도 169개입니다.
 
@@ -80,6 +91,15 @@ B2~B4는 2026-10-22에 결과가 나왔고, 아래 판단은 이 문서를 만�
 | 언어별 뷰 ∩ 행안부 49 | 15 / 16 | 같음 | 같음 |
 | "중복" 표시 중 언어별 뷰 밖 | 10 / 9 | `data/cwe/version_summary.csv` | `analysis/compare_versions.py` |
 | 고른 Juliet 케이스 | 1,285 (4.20) | `static-analysis/juliet_cases.csv` 행 수 | `static-analysis/select_cases.py` |
+| CISQ 품질 측정 뷰 크기 | 138 / 138(4.10 / 4.20), 4.21·5.0은 137 | `data/cwe/version_summary.csv`의 `cisq_size` | `analysis/fetch_cwe.py`, `analysis/compare_versions.py` |
+| 언어별 뷰 658 / 659 / 660 크기(4.20·4.21·5.0) | 103 / 97 / 84 | `data/cwe/version_summary.csv`의 `size_cwe658`·`size_cwe659`·`size_cwe660` | `analysis/fetch_cwe.py`, `analysis/compare_versions.py` |
+| 언어별 뷰 합집합(4.21·5.0) | 169 | `data/cwe/version_summary.csv`의 `view_union` | 같음 |
+| 4.21·5.0에서 새로 폐기된 CWE | 377·391·613 | `data/cwe/v4.21/cwe_all.csv`·`v5.0/cwe_all.csv`의 `status`=Deprecated(4.20은 Incomplete) | `analysis/fetch_cwe.py` |
+| Pillar가 바뀐 국내 CWE(4.20 → 4.21·5.0, 국내 합집합 219개 전수 대조) | 493·500·582·583·608(664 → 284) | `data/cwe/v4.20/cwe_pillar.csv`와 `v4.21`·`v5.0/cwe_pillar.csv`의 `pillar_id` | 같음 |
+| ws-cwe-guide 대조 항목(J18) | 22개 중 22개 같음 | `analysis/cross_check_ws_guide.py` 화면 출력(가이드 커밋 `f70e708`) | `analysis/cross_check_ws_guide.py --guide ../ws-cwe-guide` |
+| (탐색) 매뉴얼 44의 MITRE 매핑 권고(5.0, J19) | Allowed 34, Allowed-with-Review 5, Discouraged 5(119·285·330·400·755) | `data/cwe/v5.0/cwe_mapping_usage.csv`의 `usage`를 `data/mapping_manual44.csv`의 `cwe_ids`에 붙임 | `analysis/mapping_usage.py <cwec_v5.0.xml.zip> 5.0` |
+| (탐색) 행안부 49의 MITRE 매핑 권고(5.0, J19) | 번호 61개: Allowed 48, Allowed-with-Review 9, Discouraged 3(119·285·330), Prohibited 1(247, 4.20부터 폐기) | 같은 파일의 `usage`를 `data/mapping_mois49.csv`의 `cwe_ids`에 붙임 | 같음 |
+| 4.21·5.0에서 폐기된 CWE 중 B5에 쓰인 것 | CWE-391의 Juliet 하위 케이스 3개(행안부 49의 754 아래, 매뉴얼 44에는 없음) | `static-analysis/juliet_cases.csv`의 `cwe_id`=391 행(`match`=하위, `b2_cwe`=754, `in_mois49`=1, `in_manual44`=0). 폐기 여부는 `data/cwe/v5.0/cwe_all.csv`의 `status` | `static-analysis/select_cases.py`(CWE 4.20 고정, J17) |
 | 세 도구 합집합의 정확 케이스 탐지 | 164 / 439 (37.4%, 4.20) | `static-analysis/results/detection_by_case.csv`에서 tool=세 도구 합집합, match=정확 | `static-analysis/judge.py --run all-20261121` |
 | 세 도구 합집합의 하위 케이스 탐지 | 563 / 846 (66.5%, 4.20) | 같은 파일, match=하위 | 같음 |
 | 매뉴얼 44 항목: 같은 번호로 시험 가능 / 충족 / 엄격 | 22 / 10 / 7 (4.20) | `static-analysis/results/regime_coverage.csv`의 (매뉴얼 보안약점 44, 세 도구 합집합) 행 `testable_exact`·`met_exact_any`·`met_exact_half` | 같음 |

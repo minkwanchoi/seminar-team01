@@ -22,3 +22,21 @@ stage,check,cwe_version,expected,basis
 결과,lang_views.and_mois49,4.20,16,
 결과,manual44.and_mois49,4.10,33,매뉴얼 보안약점 44 ∩ 행안부 49
 결과,manual44.and_mois49,4.20,33,
+입력,manual44.not_in_catalog,4.21,,4.20→4.21 사이 새로 폐기된 번호는 377·391·613뿐(v4.20·v4.21/cwe_all.csv의 status 비교)이고 매핑 CSV의 cwe_ids와 겹치지 않음. ws-cwe-guide(커밋 f70e708)와 analysis/cross_check_ws_guide.py로 대조해 매뉴얼 44 번호가 같음(J18)
+입력,manual44.deprecated,4.21,,4.20→4.21 사이 새로 폐기된 번호는 377·391·613뿐(v4.20·v4.21/cwe_all.csv의 status 비교)이고 매핑 CSV의 cwe_ids와 겹치지 않음. ws-cwe-guide(커밋 f70e708)와 analysis/cross_check_ws_guide.py로 대조해 매뉴얼 44 번호가 같음(J18)
+입력,mois49.not_in_catalog,4.21,,4.20→4.21 사이 새로 폐기된 번호는 377·391·613뿐(v4.20·v4.21/cwe_all.csv의 status 비교)이고 매핑 CSV의 cwe_ids와 겹치지 않음. ws-cwe-guide(커밋 f70e708)와 analysis/cross_check_ws_guide.py로 대조해 매뉴얼 44 번호가 같음(J18)
+입력,mois49.deprecated,4.21,247,4.20→4.21 사이 새로 폐기된 번호는 377·391·613뿐(v4.20·v4.21/cwe_all.csv의 status 비교)이고 매핑 CSV의 cwe_ids와 겹치지 않음. ws-cwe-guide(커밋 f70e708)와 analysis/cross_check_ws_guide.py로 대조해 매뉴얼 44 번호가 같음(J18)
+결과,domestic.unique_cwe,4.21,219,언어별 뷰 크기가 4.20과 같고(version_summary.csv의 size_cwe658·659·660·view_union) 국내 목록 번호도 바뀌지 않아(version_diff.csv의 4.20→4.21 행 added·removed=0) 4.20과 같은 값. 뷰 구성원은 ws-cwe-guide(커밋 f70e708)와 analysis/cross_check_ws_guide.py로 번호 단위 대조(J18)
+결과,domestic.common,4.21,3,언어별 뷰 크기가 4.20과 같고(version_summary.csv의 size_cwe658·659·660·view_union) 국내 목록 번호도 바뀌지 않아(version_diff.csv의 4.20→4.21 행 added·removed=0) 4.20과 같은 값. 뷰 구성원은 ws-cwe-guide(커밋 f70e708)와 analysis/cross_check_ws_guide.py로 번호 단위 대조(J18)
+결과,lang_views.union,4.21,169,언어별 뷰 크기가 4.20과 같고(version_summary.csv의 size_cwe658·659·660·view_union) 국내 목록 번호도 바뀌지 않아(version_diff.csv의 4.20→4.21 행 added·removed=0) 4.20과 같은 값. 뷰 구성원은 ws-cwe-guide(커밋 f70e708)와 analysis/cross_check_ws_guide.py로 번호 단위 대조(J18)
+결과,lang_views.and_mois49,4.21,16,언어별 뷰 크기가 4.20과 같고(version_summary.csv의 size_cwe658·659·660·view_union) 국내 목록 번호도 바뀌지 않아(version_diff.csv의 4.20→4.21 행 added·removed=0) 4.20과 같은 값. 뷰 구성원은 ws-cwe-guide(커밋 f70e708)와 analysis/cross_check_ws_guide.py로 번호 단위 대조(J18)
+결과,manual44.and_mois49,4.21,33,언어별 뷰 크기가 4.20과 같고(version_summary.csv의 size_cwe658·659·660·view_union) 국내 목록 번호도 바뀌지 않아(version_diff.csv의 4.20→4.21 행 added·removed=0) 4.20과 같은 값. 뷰 구성원은 ws-cwe-guide(커밋 f70e708)와 analysis/cross_check_ws_guide.py로 번호 단위 대조(J18)
+입력,manual44.not_in_catalog,5.0,,4.21과 같은 날 나온 판(versions.csv의 release_date). 4.20→5.0 사이 새로 폐기된 번호는 377·391·613뿐(v4.20·v5.0/cwe_all.csv의 status 비교)이고 매핑 CSV의 cwe_ids와 겹치지 않음
+입력,manual44.deprecated,5.0,,4.21과 같은 날 나온 판(versions.csv의 release_date). 4.20→5.0 사이 새로 폐기된 번호는 377·391·613뿐(v4.20·v5.0/cwe_all.csv의 status 비교)이고 매핑 CSV의 cwe_ids와 겹치지 않음
+입력,mois49.not_in_catalog,5.0,,4.21과 같은 날 나온 판(versions.csv의 release_date). 4.20→5.0 사이 새로 폐기된 번호는 377·391·613뿐(v4.20·v5.0/cwe_all.csv의 status 비교)이고 매핑 CSV의 cwe_ids와 겹치지 않음
+입력,mois49.deprecated,5.0,247,4.21과 같은 날 나온 판(versions.csv의 release_date). 4.20→5.0 사이 새로 폐기된 번호는 377·391·613뿐(v4.20·v5.0/cwe_all.csv의 status 비교)이고 매핑 CSV의 cwe_ids와 겹치지 않음
+결과,domestic.unique_cwe,5.0,219,언어별 뷰 크기가 4.20과 같고(version_summary.csv의 size_cwe658·659·660·view_union) 국내 목록 번호도 바뀌지 않아(version_diff.csv의 4.21→5.0 행 added·removed=0) 4.20과 같은 값. 5.0 뷰 구성원은 ws-cwe-guide(커밋 f70e708)와 번호 단위 대조(J18)
+결과,domestic.common,5.0,3,언어별 뷰 크기가 4.20과 같고(version_summary.csv의 size_cwe658·659·660·view_union) 국내 목록 번호도 바뀌지 않아(version_diff.csv의 4.21→5.0 행 added·removed=0) 4.20과 같은 값. 5.0 뷰 구성원은 ws-cwe-guide(커밋 f70e708)와 번호 단위 대조(J18)
+결과,lang_views.union,5.0,169,언어별 뷰 크기가 4.20과 같고(version_summary.csv의 size_cwe658·659·660·view_union) 국내 목록 번호도 바뀌지 않아(version_diff.csv의 4.21→5.0 행 added·removed=0) 4.20과 같은 값. 5.0 뷰 구성원은 ws-cwe-guide(커밋 f70e708)와 번호 단위 대조(J18)
+결과,lang_views.and_mois49,5.0,16,언어별 뷰 크기가 4.20과 같고(version_summary.csv의 size_cwe658·659·660·view_union) 국내 목록 번호도 바뀌지 않아(version_diff.csv의 4.21→5.0 행 added·removed=0) 4.20과 같은 값. 5.0 뷰 구성원은 ws-cwe-guide(커밋 f70e708)와 번호 단위 대조(J18)
+결과,manual44.and_mois49,5.0,33,언어별 뷰 크기가 4.20과 같고(version_summary.csv의 size_cwe658·659·660·view_union) 국내 목록 번호도 바뀌지 않아(version_diff.csv의 4.21→5.0 행 added·removed=0) 4.20과 같은 값. 5.0 뷰 구성원은 ws-cwe-guide(커밋 f70e708)와 번호 단위 대조(J18)

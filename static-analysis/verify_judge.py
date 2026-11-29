@@ -212,7 +212,7 @@ def stage3(d: dict) -> None:
 
 
 def main() -> None:
-    rel = judge.Relations(judge.latest_cwe_version())
+    rel = judge.Relations(judge.B6_CWE_VERSION)
     stage1(rel)
     d = stage2()
     stage3(d)

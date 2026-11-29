@@ -32,6 +32,8 @@ def versions() -> list[str]:
 def cwe_ids_from_list(filename: str) -> set[int]:
     """버전 폴더의 뷰 목록. Top 25처럼 연도별 목록은 data/에 있다."""
     path = VDIR / filename if (VDIR / filename).exists() else DATA_DIR / filename
+    if not path.exists():
+        return set()  # 그 버전에서 계산하지 못한 뷰(예: CWE 5.0의 SEI CERT·CISQ)는 건너뛴다
     return set(pd.read_csv(path)["cwe_id"].astype(int))
 
 

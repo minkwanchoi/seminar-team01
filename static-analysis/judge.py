@@ -44,7 +44,7 @@ TOOLS = ["cppcheck", "clang-tidy", "flawfinder"]
 UNION = "세 도구 합집합"
 
 sys.path.insert(0, str(HERE))
-from select_cases import latest_cwe_version, load_catalog, mapping_ids  # noqa: E402
+from select_cases import B6_CWE_VERSION, latest_cwe_version, load_catalog, mapping_ids  # noqa: E402
 from cwe_xml import _local  # noqa: E402
 
 
@@ -216,7 +216,7 @@ def main() -> None:
     ap.add_argument("--run", required=True)
     ap.add_argument("--cwe-version", default=None)
     args = ap.parse_args()
-    version = args.cwe_version or latest_cwe_version()
+    version = args.cwe_version or B6_CWE_VERSION
     rundir = HERE / "_runs" / args.run
     rel = Relations(version)
     ct_map = load_ct_map()

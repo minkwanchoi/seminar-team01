@@ -767,7 +767,7 @@ L 603.446875 633.212748
    </g>
    <g id="text_144">
     <text style="font-size: 12px; font-family: 'Malgun Gothic', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #0b0b0b" transform="translate(193.089063 17.44875)">성격별 범주(CWE-1400)마다 국내 목록이 요구하는 CWE 수</text>
-    <text style="font-size: 12px; font-family: 'Malgun Gothic', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #0b0b0b" transform="translate(195.221875 30.099844)">(숫자는 개수, 색은 그 목록 안에서의 비율, CWE 4.20 기준)</text>
+    <text style="font-size: 12px; font-family: 'Malgun Gothic', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #0b0b0b" transform="translate(198.526563 30.099844)">(숫자는 개수, 색은 그 목록 안에서의 비율, CWE 5.0 기준)</text>
    </g>
   </g>
  </g>

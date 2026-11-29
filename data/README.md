@@ -10,7 +10,7 @@
 
 ### 참고문헌 (APA 7판)
 
-행정안전부, & 한국인터넷진흥원. (2021a). *소프트웨어 개발보안 가이드*. https://www.kisa.or.kr/2060204/form?postSeq=5 (한국인터넷진흥원 저작물, 공공누리 제1유형 출처표시)
+행정안전부, & 한국인터넷진흥원. (2021a). *전자정부 SW 개발·운영자를 위한 소프트웨어 개발보안 가이드*. https://www.kisa.or.kr/2060204/form?postSeq=5 (출처: 행정안전부·한국인터넷진흥원의 『전자정부 SW 개발·운영자를 위한 소프트웨어 개발보안 가이드』. KISA 게시물은 공공누리 제1유형, PDF 판권면은 무단 전재·복제 금지와 이 출처 문구를 요구함)
 
 행정안전부, & 한국인터넷진흥원. (2021b). *소프트웨어 보안약점 진단가이드*. https://www.kisa.or.kr/2060204/form?postSeq=9
 
@@ -22,20 +22,33 @@ The MITRE Corporation. (2025). *2025 CWE Top 25 most dangerous software weakness
 
 The MITRE Corporation. (2023). *Common Weakness Enumeration (CWE) list* (Version 4.10) [Data set]. https://cwe.mitre.org/data/xml/cwec_v4.10.xml.zip
 
-The MITRE Corporation. (2026). *Common Weakness Enumeration (CWE) list* (Version 4.20) [Data set]. https://cwe.mitre.org/data/xml/cwec_v4.20.xml.zip
+The MITRE Corporation. (2026a). *Common Weakness Enumeration (CWE) list* (Version 4.20) [Data set]. https://cwe.mitre.org/data/xml/cwec_v4.20.xml.zip
+
+The MITRE Corporation. (2026b). *Common Weakness Enumeration (CWE) list* (Version 4.21) [Data set]. https://cwe.mitre.org/data/xml/cwec_v4.21.xml.zip
+
+The MITRE Corporation. (2026c). *Common Weakness Enumeration (CWE) list* (Version 5.0) [Data set]. https://cwe.mitre.org/data/xml/cwec_v5.0.xml.zip
 
 > 매뉴얼 44개는 처음에 MDS인텔리전스(2026)의 기술노트에서 재인용했다가, 2026. 10. 22. 현행본(제2024-6호) 원문을 확보해 직접 인용으로 바꿨습니다. 44개 번호와 중복여부 표시 25개가 기술노트와 모두 같았습니다.
 
 ## 1. CWE 기준 목록 (B1, 버전별)
 
-MITRE CWE에서 받은 기준 목록입니다. **CWE 버전마다 폴더를 따로 둡니다.** 지금은 매뉴얼 시험확인서 예시 양식이 적은 **4.10**과 최신 **4.20**이 있습니다.
+MITRE CWE에서 받은 기준 목록입니다. **CWE 버전마다 폴더를 따로 둡니다.** 지금은 매뉴얼 부록 7 별지2 시험확인서 예시 양식(인쇄 7-27쪽)이 적은 **4.10**("CWE-658(V4.10)", [docs/B_국방시험제도_조사.md](../docs/B_국방시험제도_조사.md)), 2026. 10. 22.에 받은 **4.20**, 그리고 2026. 10. 28.에 함께 발표된 **4.21**과 **5.0**이 있습니다(2026. 11. 28. 추가).
+
+> **4.21·5.0에서 확인한 것(2026. 11. 28.):** 언어별 뷰 658·659·660의 크기는 4.20과 같습니다(103·97·84, 합집합 169; `data/cwe/version_summary.csv`의 `size_cwe658`·`size_cwe659`·`size_cwe660`·`view_union`). 매뉴얼 44·행안부 49의 번호에 새로 폐기된 것이 없어(`data/mapping_manual44.csv`·`data/mapping_mois49.csv`의 번호와 `cwe_all.csv`의 `status` 대조), 국내 목록 겹침 수치는 4.20과 같습니다(`version_summary.csv`의 `domestic_total`·`manual44_mois_common` 등). 보고 수치 가운데 달라진 것은 CISQ 크기 하나이고, 분류 정보도 함께 바뀌었습니다.
+> - CISQ 뷰(1305)가 138개에서 137개로 줄어듭니다(`version_summary.csv`의 `cisq_size`). 빠진 것은 CWE-391입니다(`version_diff.csv`의 `removed_cwes`).
+> - CWE-377·391·613이 폐기되었습니다(`data/cwe/v4.21/cwe_all.csv`·`v5.0/cwe_all.csv`의 `status`=Deprecated). 이 때문에 378·379는 Pillar까지 상위를 따라갈 수 없어 `cwe_pillar.csv`의 `pillar_name`에 그렇게 표시합니다.
+> - 국내 CWE 다섯 개(493·500·582·583·608)의 Pillar가 664에서 284로 바뀌었습니다(`v4.20/cwe_pillar.csv`와 `v4.21/cwe_pillar.csv`의 `pillar_id` 비교). 국내 목록 합집합 219개 전부의 `pillar_id`를 맞춰 보면 바뀐 것은 이 다섯 개뿐입니다.
+> - 5.0 XML(스키마 8)은 범주 요소의 이름이 `Category`에서 `Grouping`으로 바뀌어, `analysis/cwe_xml.py`가 두 이름을 모두 읽습니다.
+> - 4.21과 5.0은 같은 날 나왔습니다(`data/cwe/versions.csv`의 `release_date`). 두 판의 CWE 목록 파일 10개(`cwe_*.csv`)는 내용이 같습니다(파일마다 행 단위 비교).
+>
+> B5·B6(정적 분석 실증)은 CWE 4.20으로 고정합니다(`static-analysis/select_cases.py`의 `B6_CWE_VERSION`, `docs/B_판정기록.md` J17).
 
 ```
 data/cwe/versions.csv          수집한 버전, 발표일, 원본 링크, 수집일, 성격별 범주 출처
 data/cwe/version_summary.csv   버전마다 핵심 수치 (analysis/compare_versions.py)
 data/cwe/version_diff.csv      인접 버전 사이에 목록마다 늘거나 빠진 CWE
 data/cwe/version_scan.csv      MITRE 아카이브의 여러 버전(2.9~최신)에서 언어별 뷰 크기만 센 결과 (analysis/scan_versions.py)
-data/cwe/v4.10/  data/cwe/v4.20/   아래 표의 파일과 그 버전의 겹침 분석 결과(overlap_*.csv)
+data/cwe/v4.10/ … v5.0/         아래 표의 파일과 그 버전의 겹침 분석 결과(overlap_*.csv)
 ```
 
 - **원본:** MITRE의 버전 파일(`https://cwe.mitre.org/data/xml/cwec_vX.Y.xml.zip`)에서 계산합니다. 원본 XML은 계산에만 쓰고 저장소에 넣지 않습니다.
@@ -58,6 +71,8 @@ data/cwe/v4.10/  data/cwe/v4.20/   아래 표의 파일과 그 버전의 겹침 
 
 - **CWE-1400은 4.12부터 있습니다.** 그래서 4.10에는 4.20의 성격별 범주를 적용했습니다(`versions.csv`의 `category_source`).
 - **Top 25는 연도별 목록이라 버전 폴더 밖에 둡니다.** `data/cwe_top25_2025.csv`(뷰 CWE-1435, 25개)를 모든 버전에서 같이 씁니다.
+- **(탐색) MITRE 매핑 권고:** `v5.0/cwe_mapping_usage.csv`(`cwe_id`, `kind`, `abstraction`, `usage`)는 CWE 5.0 XML의 `Mapping_Notes/Usage` 값입니다(`analysis/mapping_usage.py`, `docs/B_판정기록.md` J19). 겹침 계산에는 쓰지 않습니다.
+- **다른 계산 경로 대조:** `analysis/cross_check_ws_guide.py --guide <ws-cwe-guide 폴더>`가 따로 만든 가이드의 데이터와 매뉴얼 44 번호, 4.10·4.20·5.0 언어별 뷰 구성원, 매핑 권고를 대조합니다(J18). 가이드 저장소가 있어야 돌아가므로 위 필수 검산 순서에는 넣지 않습니다.
 
 ### 열
 

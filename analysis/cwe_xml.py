@@ -43,10 +43,16 @@ class Catalog:
             tag = _local(el.tag)
             if tag == "Weakness":
                 self.weaknesses[int(el.get("ID"))] = el
-            elif tag == "Category":
+            elif tag in ("Category", "Grouping"):  # CWE 5.0(스키마 8)부터 Category가 Grouping으로 바뀜
                 self.categories[int(el.get("ID"))] = el
             elif tag == "View":
                 self.views[int(el.get("ID"))] = el
+        # 범주(Category·Grouping)에 멤버(Has_Member)가 하나도 없는 XML이면 범주를 거쳐 약점을 담는 뷰
+        # (SEI CERT 1154·868, CISQ 1305, OWASP 1344, 성격별 범주 1400)를 XML만으로 계산할 수 없다.
+        # 그런 파일을 알아보는 장치다. CWE 5.0 XML은 Grouping 431개 중 377개에 멤버가 있어 해당하지 않는다.
+        # 언어별 뷰(658·659·660)와 연구 관점 뷰(1000)의 상하 관계는 약점 쪽에 있어 늘 계산된다.
+        self.group_members_missing = bool(self.categories) and not any(
+            _local(m.tag) == "Has_Member" for el in self.categories.values() for m in el.iter())
 
     @classmethod
     def from_zip(cls, data: bytes) -> "Catalog":
@@ -132,9 +138,10 @@ class Catalog:
             while top in parent and top not in seen:
                 seen.add(top)
                 top = parent[top]
+            # 상위가 폐기된 번호에서 끊기면(예: CWE 4.21·5.0의 378·379 → 폐기된 377) Pillar까지 가지 못한다
+            name = info[top][0] if top in info else f"(상위 CWE-{top}가 폐기되어 Pillar를 따라갈 수 없음)"
             rows.append({"cwe_id": cid, "name": info[cid][0], "abstraction": info[cid][1],
-                         "pillar_id": top, "pillar": f"CWE-{top}",
-                         "pillar_name": info.get(top, ("", ""))[0]})
+                         "pillar_id": top, "pillar": f"CWE-{top}", "pillar_name": name})
         return pd.DataFrame(rows)
 
     # ── 성격별 범주(CWE-1400) ──

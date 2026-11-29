@@ -64,7 +64,7 @@ unzip -q juliet-1.3.zip    # → _juliet/C/ (testcases, testcasesupport, manifes
 ## 3. 케이스 고르기
 
 ```bash
-python static-analysis/select_cases.py            # 하위 관계는 최신 CWE 버전(data/cwe/versions.csv) 기준
+python static-analysis/select_cases.py            # 하위 관계는 CWE 4.20 기준(B6_CWE_VERSION, docs/B_판정기록.md J17)
 python static-analysis/select_cases.py --cwe-version 4.10
 ```
 
