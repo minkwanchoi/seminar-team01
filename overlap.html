@@ -7,34 +7,47 @@
   <script>
     try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
   <style>
     :root {
       color-scheme: light;
-      --page: #f0f0ec; --surface: #ffffff; --ink: #0b0b0b; --ink-2: #3f3e3a; --muted: #625f58;
-      --grid: #dcdbd3; --axis: #b5b4aa; --ring: rgba(11,11,11,.16);
+      --page: #f5f7f7; --surface: #ffffff; --ink: #1b2426; --ink-2: #3d4a4c; --muted: #5a6668;
+      --grid: #dde4e4; --axis: #b3c0c1; --ring: rgba(40,87,95,.16);
       --s1: #2672cf; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
-      --seq-0: #f4f8fd; --seq-hi: #0d366b; --accent-wash: #eef4fc; --danger: #b42f2f;
+      --seq-0: #eef5f5; --seq-hi: #1d4148; --accent-wash: #edf3f3; --danger: #b42f2f;
+      --brand: #28575f; --brand-2: #1d4148; --brand-ink: #ffffff; --link: #28575f; --accent: #9a5b12; --accent-soft: rgba(154,91,18,.10);
     }
     @media (prefers-color-scheme: dark) {
       :root:where(:not([data-theme="light"])) {
         color-scheme: dark;
-        --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29a;
-        --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,.10);
+        --page: #121817; --surface: #1a2221; --ink: #e6eeed; --ink-2: #b9c6c4; --muted: #94a3a1;
+        --grid: #26302f; --axis: #3a4746; --ring: rgba(255,255,255,.10);
         --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
-        --seq-0: #1f2a38; --seq-hi: #86b6ef; --accent-wash: #16263a; --danger: #f08080;
+        --seq-0: #16201f; --seq-hi: #7fb5bd; --accent-wash: #1b2a2b; --danger: #f08080;
+        --brand: #1d4148; --brand-2: #16333a; --brand-ink: #e6eeed; --link: #7fb5bd; --accent: #e2a95c; --accent-soft: rgba(226,169,92,.10);
       }
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #a3a29a;
-      --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,.10);
+      --page: #121817; --surface: #1a2221; --ink: #e6eeed; --ink-2: #b9c6c4; --muted: #94a3a1;
+      --grid: #26302f; --axis: #3a4746; --ring: rgba(255,255,255,.10);
       --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
-      --seq-0: #1f2a38; --seq-hi: #86b6ef; --accent-wash: #16263a; --danger: #f08080;
+      --seq-0: #16201f; --seq-hi: #7fb5bd; --accent-wash: #1b2a2b; --danger: #f08080;
+      --brand: #1d4148; --brand-2: #16333a; --brand-ink: #e6eeed; --link: #7fb5bd; --accent: #e2a95c; --accent-soft: rgba(226,169,92,.10);
     }
     * { box-sizing: border-box; }
+    /* 색·글꼴은 B의 기준 가이드라인 ws-cwe-guide 사이트에 맞춤(청록 #28575f·호박 #9a5b12, IBM Plex Sans KR) */
     body { margin: 0; background: var(--page); color: var(--ink);
-           font-family: system-ui, -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-           line-height: 1.6; }
+           font-family: "IBM Plex Sans KR", system-ui, -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+           line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; }
+    code, kbd, #mineInput { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+    a { color: var(--link); }
+    /* 머리 띠(가이드 사이트의 머리글처럼) */
+    .brandbar { background: var(--brand); color: var(--brand-ink); }
+    .brandbar-in { max-width: 1320px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brandbar svg { width: 22px; height: 22px; flex: none; }
+    .brandbar .name { font-weight: 600; font-size: 1rem; }
+    .brandbar .ver { margin-left: auto; font-size: .78rem; padding: 0 .45rem; border: 1px solid currentColor; border-radius: 4px; opacity: .9; }
     main { max-width: 1040px; margin: 0 auto; padding: 32px 16px 64px; }
     /* 왼쪽 목차: 넓은 화면에서만 보이고, 좁은 화면에서는 머리말 아래 목차를 쓴다 */
     .sidenav { display: none; }
@@ -52,7 +65,7 @@
                  border-left: 3px solid transparent; }
     .sidenav a:hover { background: var(--accent-wash); color: var(--ink); }
     .sidenav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
-    .sidenav a[aria-current="true"] { background: var(--accent-wash); color: var(--ink); font-weight: 600; border-left-color: var(--s1); }
+    .sidenav a[aria-current="true"] { background: var(--accent-soft); color: var(--link); font-weight: 700; border-left-color: var(--link); }
     .sidenav-ver { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--grid); font-size: .8rem; color: var(--ink-2); }
     header p { color: var(--ink-2); margin: 4px 0 0; }
     .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; }
@@ -62,16 +75,19 @@
                 border: 1px solid var(--axis); border-radius: 999px; background: var(--surface); color: var(--ink);
                 font: inherit; font-size: .85rem; cursor: pointer; }
     #themeBtn:hover, #themeBtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-    h1 { font-size: 1.6rem; margin: 0; }
+    h1 { font-size: 1.6rem; margin: 0; font-weight: 600; color: var(--brand); }
+    :root[data-theme="dark"] h1 { color: var(--ink); }
+    @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) h1 { color: var(--ink); } }
     h1:focus { outline: none; }
-    h2 { font-size: 1.15rem; margin: 0 0 4px; }
+    h2 { font-size: 1.15rem; margin: 0 0 4px; font-weight: 600; }
     .lead { color: var(--ink-2); margin: 0 0 16px; font-size: .95rem; }
     section { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; box-shadow: 0 1px 2px var(--ring);
               padding: 20px; margin-top: 20px; }
-    .note { margin-top: 16px; padding: 12px 14px; border-radius: 8px; background: var(--accent-wash);
+    .note { margin-top: 16px; padding: 12px 14px; border-radius: 6px; background: var(--accent-wash); border-left: 4px solid var(--link);
             color: var(--ink-2); font-size: .9rem; }
     .note strong { color: var(--ink); }
-    .note a, .limits a, .lead a { color: var(--ink); }
+    .note a, .limits a, .lead a { color: var(--link); }
+    .note.purpose { border-left-color: var(--accent); background: var(--accent-soft); }
     .limits { margin: 0; padding-left: 1.3em; color: var(--ink-2); font-size: .93rem; }
     .limits li { margin-bottom: 8px; }
     .limits strong { color: var(--ink); }
@@ -79,7 +95,7 @@
     .note.purpose { margin-top: 12px; }
     .toc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 16px; font-size: .9rem; }
     .toc a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--axis); }
-    .toc a:hover { color: var(--ink); border-color: var(--ink); }
+    .toc a:hover { color: var(--link); border-color: var(--link); }
     .keys { margin: 4px 0 0; padding-left: 1.2em; }
     .keys li { margin-bottom: 8px; color: var(--ink-2); }
     .keys b { color: var(--ink); }
@@ -125,12 +141,12 @@
     .table-wrap { overflow-x: auto; max-height: 520px; overflow-y: auto; border: 1px solid var(--ring); border-radius: 8px; }
     table { border-collapse: collapse; width: 100%; font-size: .88rem; }
     th, td { padding: 6px 10px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
-    th { position: sticky; top: 0; background: var(--surface); color: var(--ink-2); font-weight: 600; z-index: 1; }
+    th { position: sticky; top: 0; background: var(--surface); color: var(--ink-2); font-weight: 600; z-index: 1; box-shadow: inset 0 -2px 0 var(--grid); }
     td.c { text-align: center; }
     td.n { font-variant-numeric: tabular-nums; text-align: right; }
     .mark { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
     .mark.off { background: transparent; border: 1px solid var(--grid); }
-    td a { color: var(--ink); }
+    td a { color: var(--link); }
     #error { display: none; color: var(--danger); margin-top: 16px; }
     footer { margin-top: 24px; font-size: .85rem; color: var(--ink-2); }
     footer a { color: var(--ink-2); }
@@ -159,7 +175,7 @@
     th.ref .sub { font-weight: 400; font-size: .75rem; color: var(--muted); }
     .mark.ref-on { background: var(--muted); }
     /* 출처와 이용 조건 */
-    blockquote.notice { margin: 8px 0 12px; padding: 12px 14px; border-left: 4px solid var(--axis); background: var(--accent-wash);
+    blockquote.notice { margin: 8px 0 12px; padding: 12px 14px; border-left: 4px solid var(--accent); background: var(--accent-wash);
                         border-radius: 6px; font-size: .88rem; color: var(--ink-2); overflow-wrap: anywhere; }
     blockquote.notice p { margin: 0 0 6px; }
     blockquote.notice a { color: var(--ink); }
@@ -168,11 +184,11 @@
     .load-row .mine-label { margin: 0; }
     #xmlFile { max-width: 100%; font: inherit; font-size: .9rem; color: var(--ink); }
     #xmlFile::file-selector-button { min-height: 40px; padding: 8px 14px; margin-right: 10px; border-radius: 8px;
-      border: 1px solid var(--ink); background: var(--ink); color: var(--surface); font: inherit; font-weight: 600; cursor: pointer; }
+      border: 1px solid var(--brand); background: var(--brand); color: var(--brand-ink); font: inherit; font-weight: 600; cursor: pointer; }
     .load-name { font-size: .85rem; color: var(--ink-2); overflow-wrap: anywhere; }
     .drop { margin-top: 10px; padding: 18px; border: 2px dashed var(--axis); border-radius: 10px; text-align: center;
             color: var(--ink-2); font-size: .9rem; }
-    .drop.over { border-color: var(--s1); background: var(--accent-wash); color: var(--ink); }
+    .drop.over { border-color: var(--link); background: var(--accent-wash); color: var(--ink); }
     #loadMsg { margin-top: 10px; font-size: .92rem; color: var(--ink-2); min-height: 1.5em; }
     #loadMsg b { color: var(--ink); }
     /* CWE 버전 선택·비교 */
@@ -198,7 +214,7 @@
     .mine-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
     .btn { min-height: 40px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--axis); background: var(--surface);
            color: var(--ink); font: inherit; font-size: .9rem; cursor: pointer; }
-    .btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 600; }
+    .btn.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); font-weight: 600; }
     .btn:disabled { opacity: .5; cursor: not-allowed; }
     .btn:hover:not(:disabled), .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
     #mineMsg { font-size: .92rem; color: var(--ink-2); min-height: 1.5em; margin-bottom: 8px; }
@@ -234,6 +250,7 @@
   </style>
 </head>
 <body>
+<div class="brandbar"><div class="brandbar-in"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5l-8-3z" opacity=".95"/></svg><span class="name">CWE 항목 겹침 분석 연구도구</span><span class="ver">CWE <span class="curVer">4.20</span></span></div></div>
 <main>
   <aside class="sidenav" aria-label="왼쪽 목차">
     <p class="sidenav-title">목차</p>
@@ -468,8 +485,13 @@
       <summary>CWE별 탐지 (같은 번호 케이스, 탐지 ÷ 분석한 케이스)</summary>
       <div class="table-wrap"><table id="saCwe"></table></div>
     </details>
+    <details class="scan">
+      <summary>(탐색) 짝 평가: 결함 코드와 고친 코드를 가르나</summary>
+      <p class="lead">케이스 하나의 결함 구역과 고친 구역을 한 짝으로 보고, 도구가 어느 쪽에 지적을 냈는지 셉니다(PrimeVul의 짝 평가를 Juliet에 옮김, 판정기록 J21). P-C만 결함과 고친 코드를 가른 것입니다. 같은 번호 케이스 기준이며, 주 결과를 낸 뒤 더한 탐색 분석입니다(규칙은 짝 평가 결과를 보기 전에 적음).</p>
+      <div class="table-wrap scope"><table class="stack" id="saPair"></table></div>
+    </details>
     <p class="lead" id="saMsg" style="margin-top:12px">판정 규칙, 하위 CWE 결과, 오탐 표본 분석은 <a href="https://github.com/minkwanchoi/seminar-team01/blob/main/docs/정적분석_결과.md">정적 분석 결과 문서</a>에 있습니다.
-      결과 파일: <a href="static-analysis/results/regime_coverage.csv">제도별 충족</a> · <a href="static-analysis/results/detection_by_cwe.csv">CWE별 탐지</a> · <a href="static-analysis/results/fp_by_rule.csv">검사별 오탐</a></p>
+      결과 파일: <a href="static-analysis/results/regime_coverage.csv">제도별 충족</a> · <a href="static-analysis/results/detection_by_cwe.csv">CWE별 탐지</a> · <a href="static-analysis/results/fp_by_rule.csv">검사별 오탐</a> · <a href="static-analysis/results/pairwise_by_tool.csv">(탐색) 짝 평가</a></p>
   </section>
 
   <!-- 링크 주의: 문서 링크는 지금 포크(minkwanchoi) 주소입니다. 팀 저장소에 병합할 때 suyoungi 주소로 바꿉니다. -->
@@ -504,6 +526,7 @@
           <tr><td data-label="자료">논문·기사·보고서</td><td data-label="원 출처의 이용 조건">일반 저작물</td><td data-label="이 페이지에서 쓰는 범위">짧은 인용과 요약</td><td data-label="지키는 방법">참고문헌(APA 7판)</td></tr>
           <tr><td data-label="자료">NIST SARD Juliet C/C++ 1.3</td><td data-label="원 출처의 이용 조건">미국에서 저작권 보호 대상이 아님(퍼블릭 도메인, 17 USC 105). 미국 밖에서는 CC0 1.0</td><td data-label="이 페이지에서 쓰는 범위">"정적 분석 실증" 절에 CWE별·제도별 탐지 집계만 실음. 저장소 <code>static-analysis/</code>에는 케이스 이름·CWE·결함 줄 번호와 판정 결과(B5·B6)</td><td data-label="지키는 방법">출처와 SHA-256 표시. 원본은 저장소에 넣지 않음</td></tr>
           <tr><td data-label="자료">정적 분석 도구 cppcheck, clang-tidy, flawfinder</td><td data-label="원 출처의 이용 조건">GPL-3.0, Apache-2.0 WITH LLVM-exception, GPL-2.0-or-later</td><td data-label="이 페이지에서 쓰는 범위">"정적 분석 실증" 절에 도구 이름과 탐지 집계만 실음. 도구는 B5·B6에서 실행만 함</td><td data-label="지키는 방법">포함하거나 재배포하지 않음</td></tr>
+          <tr><td data-label="자료">IBM Plex Sans KR · IBM Plex Mono 글꼴(© 2017 IBM Corp.)</td><td data-label="원 출처의 이용 조건">SIL Open Font License 1.1</td><td data-label="이 페이지에서 쓰는 범위">이 페이지의 글꼴(저장소 <code>assets/fonts/</code>에 함께 둠)</td><td data-label="지키는 방법">라이선스 전문(<a href="assets/fonts/OFL.txt">OFL.txt</a>)을 같은 폴더에 둠. 외부 글꼴 서버를 부르지 않음</td></tr>
           <tr><td data-label="자료">JSZip 3.10.1</td><td data-label="원 출처의 이용 조건">MIT 라이선스</td><td data-label="이 페이지에서 쓰는 범위">.zip 파일을 열 때만 cdnjs에서 불러옴</td><td data-label="지키는 방법">재배포하지 않음</td></tr>
           <tr><td data-label="자료">ws-cwe-guide(무기체계 소프트웨어 보안약점(CWE) 예방 참고 가이드, 커밋 f70e708)</td><td data-label="원 출처의 이용 조건">작성자 작업분은 MIT 라이선스, 제3자 자료는 각 원 조건</td><td data-label="이 페이지에서 쓰는 범위">이 연구의 사전 조사이자 B의 기준 가이드라인으로 참고문헌에 인용. 내용은 싣지 않고, 저장소에서 다른 계산 경로 대조에 씀</td><td data-label="지키는 방법">저장소 주소와 커밋으로 출처 표시. 같은 사용자가 만든, 검토를 마친 가이드임을 밝힘(2026. 11. 29.)</td></tr>
         </tbody>
@@ -1368,6 +1391,13 @@
       document.getElementById("saCwe").innerHTML = `<thead><tr><th>CWE</th><th>케이스</th>${[...TOOLS, UNION].map(t => `<th>${t}</th>`).join("")}</tr></thead><tbody>` +
         ids.map(id => `<tr><td><a href="${cweLink(id)}">CWE-${id}</a></td><td>${ex.find(x => +x.cwe_id === id).cases}</td>` +
           [...TOOLS, UNION].map(t => `<td>${cell(id, t)}</td>`).join("") + `</tr>`).join("") + `</tbody>`;
+      // (탐색) 짝 평가(J21): pairwise_by_tool.csv의 같은 번호(정확) 행
+      const pair = (await get("pairwise_by_tool.csv")).filter(r => r.match === "정확");
+      const K = [["P-C", "결함만 지적(가름)"], ["P-V", "둘 다 지적"], ["P-B", "둘 다 없음"], ["P-R", "고친 쪽만 지적"]];
+      const pct = v => `${(+v * 100).toFixed(1)}%`;
+      document.getElementById("saPair").innerHTML = `<thead><tr><th>도구</th><th>짝</th>${K.map(([k, n]) => `<th>${k} ${n}</th>`).join("")}</tr></thead><tbody>` +
+        [...TOOLS, UNION].map(t => { const r = pair.find(x => x.tool === t);
+          return `<tr><td data-label="도구">${esc(t)}</td><td data-label="짝">${r.pairs}</td>` + K.map(([k, n]) => `<td data-label="${k} ${n}">${r[k]} (${pct(r[k + "_rate"])})</td>`).join("") + `</tr>`; }).join("") + `</tbody>`;
     } catch (e) {
       document.getElementById("saMsg").insertAdjacentHTML("afterbegin", "<strong>정적 분석 결과 파일을 읽지 못했습니다.</strong> ");
       console.error(e);

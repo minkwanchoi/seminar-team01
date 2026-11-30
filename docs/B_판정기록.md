@@ -150,6 +150,7 @@ B2~B4는 2026-10-22에 결과가 나왔고, 아래 판단은 이 문서를 만�
 | (탐색) 짝 평가 세 도구 합집합 하위(J21) | 짝 847: P-C 221(26.1%) / P-V 342(40.4%) / P-B 284(33.5%) / P-R 0(0.0%) (CWE 5.0, B2 목록 케이스) | `static-analysis/results/pairwise_by_tool.csv`의 `tool`·`match` 행, 횟수 열과 `*_rate` 열 | `static-analysis/pairwise_eval.py` |
 | (탐색) 짝 평가 clang-tidy·cppcheck의 P-B 비율 범위(J21) | 70.5~85.6%(네 행: clang-tidy 정확·하위, cppcheck 정확·하위. 네 행 모두 P-B가 가장 큼) (CWE 5.0) | 같은 파일 네 행의 `P-B_rate` 열 최소·최대 | `static-analysis/pairwise_eval.py` |
 | (탐색) 짝 평가 다른 경로 대조(J21) | 40칸(8묶음 × 짝 수·P-C·P-V·P-B·P-R, 정확·하위 모두) 중 같음 40, 다름 0 (CWE 5.0) | `static-analysis/results/pairwise_crosscheck.csv`의 `same` 열(행 단위 1/0) | `static-analysis/pairwise_crosscheck.py`(짝 원소로 펼쳐 다시 묶는 다른 코드. 저장된 값 하나를 바꾸면 종료 코드 1로 멈춤을 확인, 2026-11-29) |
+| (탐색) flawfinder 오탐 810건의 검사 구성 | 함수 이름 검사 409, 배열 선언 검사 401(`char` 212, `wchar_t` 189) (CWE 5.0, B2 목록 케이스) | `static-analysis/results/fp_by_rule.csv`의 `tool`=flawfinder 행 `rule`·`false_positives` | 열 값으로 셈(2026-11-30). 이 수치를 쓴 결과 문서 6절 4번은 GD 게이트 두 번 보류 뒤 고쳐 B가 통과로 정함(2026-11-30) |
 | 관련 CWE 오탐 지적 | 889 (cppcheck 5, clang-tidy 74, flawfinder 810; 5.0·4.20 같음) | `static-analysis/results/fp_by_rule.csv`의 `false_positives` 합 | 같음 |
 | clang-tidy 분석 불가 파일 | 169 = Windows 전용 145 + CWE-23·36 C++ 24 (5.0·4.20 같음. 5.0에서 더한 CWE-500 케이스는 분석함) | `static-analysis/_runs/all-20261121/status.csv`(5.0은 `all-20261129`)의 tool=clang-tidy, compile_error=1. 내역은 `platform`·`cwe_id` 열 (커밋하지 않는 파일) | `static-analysis/run_tools.py --all` |
 

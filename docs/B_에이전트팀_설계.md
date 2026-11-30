@@ -100,7 +100,12 @@
 | 7 | B: 사람 감사(두 사람 독립 → 조정)·진행 결정·커밋 | 리더 | ReDef 감사 |
 
 - 쓰지 않는 ta-kit 역할: `ta-panel`(페르소나 의견은 증거가 아님), `ta-watcher`(지금은 필요 없음)
-- 도구 제한 확인(2026-11-29): `fp-reviewer`는 Read·Grep·Glob만, `b-scout`는 Read·Grep·Glob·Write만 있고 실행·고치기 도구가 없음(시험 파일 한 개를 쓰게 한 뒤 지움). `b-sampler`·`b-analyst`는 아직 시험하지 않음
+- 도구 제한 확인(2026-11-29~30, 역할마다 불러 도구 목록을 묻고 허용된 도구로 시험 파일 하나를 쓰게 한 뒤 지움)
+  - `fp-reviewer`: Read·Grep·Glob만. 쓰기·실행 없음
+  - `b-scout`: Read·Grep·Glob·Write만. 실행·고치기(Edit) 없음
+  - `b-sampler`: Read·Grep·Glob·Write·Bash. 고치기(Edit)·웹·에이전트 호출 없음
+  - `b-analyst`: Read·Grep·Glob·Write·Edit·Bash. 웹·에이전트 호출 없음
+  - 정의대로임. 다만 서브에이전트에서는 kordoc MCP 도구가 목록에 뜨지 않음(`b-sampler`·`b-analyst`의 답). `b-reviewer`가 GC 게이트에서 kordoc으로 원문 PDF를 여는지는 확인 못 함
 - 첫 적용: J21 짝 평가(`docs/정적분석_결과.md` 5.4). 이번에는 분석관 역할을 주 세션이 맡음(`b-analyst`가 아직 불러와지지 않음)
 - ta-kit의 모의 패널(`ta-panel`)처럼 페르소나가 낸 의견은 증거로 쓰지 않음. 판정 역할도 같은 회사 모델이면 '에이전트 팀 판정'으로만 적음
 
