@@ -987,7 +987,9 @@
       version: root.getAttribute("Version") || root.getAttribute("Catalog_Version") || "?",
       date: root.getAttribute("Date") || root.getAttribute("Catalog_Date") || "",
       weaknesses: byId(all("Weakness").filter(el => el.parentElement && el.parentElement.localName === "Weaknesses")),
-      categories: byId(all("Category").filter(el => el.parentElement && el.parentElement.localName === "Categories")),
+      // CWE 5.0(스키마 8)부터 Category가 Grouping으로 바뀜(analysis/cwe_xml.py와 같게 둘 다 읽음)
+      categories: byId([...all("Category").filter(el => el.parentElement && el.parentElement.localName === "Categories"),
+        ...all("Grouping").filter(el => el.parentElement && el.parentElement.localName === "Groupings")]),
       views: byId(all("View").filter(el => el.parentElement && el.parentElement.localName === "Views")),
     };
   }
@@ -1036,7 +1038,9 @@
     return [...info.keys()].sort((a, b) => a - b).map(id => {
       let top = id; const seen = new Set();
       while (parent.has(top) && !seen.has(top)) { seen.add(top); top = parent.get(top); }
-      return { cwe_id: String(id), name: info.get(id)[0], abstraction: info.get(id)[1] || "", pillar: `CWE-${top}`, pillar_name: (info.get(top) || [""])[0] };
+      return { cwe_id: String(id), name: info.get(id)[0], abstraction: info.get(id)[1] || "", pillar: `CWE-${top}`,
+        // 상위가 폐기된 번호에서 끊기면 Pillar까지 가지 못함(analysis/cwe_xml.py와 같은 문구)
+        pillar_name: info.has(top) ? info.get(top)[0] : `(상위 CWE-${top}가 폐기되어 Pillar를 따라갈 수 없음)` };
     });
   }
 
