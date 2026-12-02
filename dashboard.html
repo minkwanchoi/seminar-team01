@@ -549,7 +549,7 @@ RENDER.home = (sec) => {
 
   <hr class="sep">
   <div class="ask-banner">
-    <div class="txt"><b>데이터에 직접 물어보세요</b><p>"두 제도는 얼마나 겹치나요?"처럼 물으면 준비된 답과 데이터 계산으로 근거·한계까지 답합니다. AI는 쓰지 않습니다(수업 조건).</p></div>
+    <div class="txt"><b>데이터에 직접 물어보세요</b><p>"두 제도는 얼마나 겹치나요?"처럼 물으면 준비된 답과 데이터 계산으로 근거·한계까지 답합니다. AI는 쓰지 않습니다.</p></div>
     <a class="btn primary" href="#/ask">질문 시작하기</a>
   </div>
 
@@ -1174,7 +1174,7 @@ RENDER.ask = (sec) => {
   const results = matchQuestions(askState.q);
   sec.innerHTML = viewHead('물어보기', '데이터에 물어보기',
     '궁금한 것을 한국어 문장으로 적으면, 미리 준비한 질문·답 가운데 낱말이 가장 많이 겹치는 답을 보여 주고 숫자 자리는 B의 겹침 데이터에서 계산해 채웁니다. 답마다 근거 문서와 확인 수준, 주의할 점이 붙습니다.',
-    `이 기능은 <b>AI가 아닙니다</b>. 수업 조건(도구 안 AI 없음, API 키 없음, 서버 없음)에 따라 준비된 답 ${Q.questions.length}개 안에서만 답합니다. 목록에 없는 질문에는 "답이 없다"고 말합니다. 답이 "추정"이면 자료 없이 세운 판단이니 원문을 확인하세요.`) + `
+    `이 기능은 <b>AI가 아닙니다</b>. AI와 API 키, 서버 없이 준비된 답 ${Q.questions.length}개 안에서만 답합니다. 목록에 없는 질문에는 "답이 없다"고 말합니다. 답이 "추정"이면 자료 없이 세운 판단이니 원문을 확인하세요.`) + `
   <div class="card ask-box">
     <div class="toolbar" style="margin:0"><input id="askQ" class="sel" style="flex:1;min-width:240px;font-size:1rem;padding:11px 14px" placeholder="예: 두 제도는 얼마나 겹치나요?" value="${esc(askState.q)}"><button class="btn primary" id="askGo">질문하기</button>${askState.history.length ? `<button class="btn" id="askExport">답 내보내기(md)</button>` : ''}</div>
     <div class="chips" style="margin-top:12px" id="askChips">${Q.questions.map(q => `<button class="chip" data-q="${esc(q.q)}">${esc(q.q)}</button>`).join('')}</div>
