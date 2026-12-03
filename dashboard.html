@@ -184,7 +184,7 @@ figcaption { font-size: .82rem; color: var(--ink-3); margin-top: 8px; }
 .inst-card:hover { text-decoration: none; transform: translateY(-2px); border-color: var(--c); }
 .inst-card .top { display: flex; justify-content: space-between; align-items: center; }
 .inst-card .no { width: 24px; height: 24px; border-radius: 50%; background: var(--c); color: #fff; display: grid; place-items: center; font-size: .78rem; font-weight: 800; }
-.inst-card h4 { font-size: 1rem; }
+.inst-card h4 { font-size: 1rem; overflow-wrap: anywhere; }
 .inst-card .plain { font-size: .88rem; color: var(--ink-2); flex: 1; }
 .inst-card .facts { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
 .inst-card .more { font-size: .82rem; color: var(--accent); font-weight: 600; }
@@ -332,6 +332,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; }
    ========================================================= */
 const DATA = {};
 const B_PAGES = 'https://minkwanchoi.github.io/seminar-team01/';
+const OV_DIR = 'data/cwe/v4.20/';                       // B의 겹침 결과 폴더
+const CWE_VER = OV_DIR.match(/v([\d.]+)/)[1];           // 화면에 적는 CWE 버전은 폴더 이름에서
 const OVERLAP_FILES = ['overlap_summary.csv', 'overlap_pairs.csv', 'overlap_common.csv', 'overlap_reference.csv', 'overlap_matrix.csv'];
 const DOMESTIC_SETS = ['매뉴얼·C (CWE-658)', '매뉴얼·C++ (CWE-659)', '매뉴얼·Java (CWE-660)', '매뉴얼 보안약점 44', '행안부 49'];
 const SET_SHORT = { '매뉴얼·C (CWE-658)': '매뉴얼 C 뷰', '매뉴얼·C++ (CWE-659)': '매뉴얼 C++ 뷰', '매뉴얼·Java (CWE-660)': '매뉴얼 Java 뷰', '매뉴얼 보안약점 44': '매뉴얼 보안약점 44', '행안부 49': '행안부 49', 'CWE Top 25 (2025)': 'CWE Top 25 (2025)', 'SEI CERT C·C++': 'SEI CERT C·C++', 'CISQ 품질 측정': 'CISQ 품질 측정' };
@@ -360,6 +362,12 @@ const fmt = (n, d=0) => Number(n).toLocaleString('ko-KR', { maximumFractionDigit
 const BADGE = {
   '확인': 'ok', '확인 원문': 'ok', '확인 조문': 'ok', '2차': 'sec', '추정': 'guess', '확인 필요': 'todo', '기획안': 'plan', '해석': 'guess', '대기': 'sec', '내 입력': 'mine', '확인 못 함': 'todo'
 };
+/* 상태가 '확인 + 추정'처럼 섞여 있으면 근거가 약한 쪽으로 보여 줌 */
+function statusKind(status) {
+  const s = String(status || '');
+  for (const k of ['확인 못 함', '확인 필요', '추정', '2차', '대기']) if (s.includes(k)) return k;
+  return s.split(/[ (]/)[0];
+}
 function badge(kind, text) {
   const cls = BADGE[kind] || 'plan';
   return `<span class="badge ${cls}">${esc(text || kind)}</span>`;
@@ -383,6 +391,7 @@ function parseCSV(text) {
   const head = rows.shift();
   return rows.filter(r => r.length > 1 || (r[0] && r[0].trim())).map(r => Object.fromEntries(head.map((h, i) => [h.trim(), (r[i] ?? '').trim()])));
 }
+function csvHead(text) { const l = text.split(/\r?\n/)[0]; return Object.keys(parseCSV(l + '\n' + l)[0] || {}); }
 async function getText(url) { const r = await fetch(url); if (!r.ok) throw new Error(r.status + ' ' + url); return r.text(); }
 async function getJSON(url) { return JSON.parse(await getText(url)); }
 
@@ -396,15 +405,15 @@ async function loadAll() {
   Object.assign(DATA, { inst, rules, cases, sth, props, limits, gloss, qa, adoption: parseCSV(adoptionCsv), userRows: [] });
   // B의 겹침 CSV: 팀 저장소 → 없으면 B의 배포 페이지
   DATA.overlap = {}; DATA.overlapSource = null;
-  for (const src of ['data/cwe/v4.20/', B_PAGES + 'data/cwe/v4.20/']) {
+  for (const src of [OV_DIR, B_PAGES + OV_DIR]) {
     try {
       const texts = await Promise.all(OVERLAP_FILES.map(f => getText(src + f)));
       OVERLAP_FILES.forEach((f, i) => DATA.overlap[f.replace('.csv', '')] = parseCSV(texts[i]));
-      DATA.overlapSource = src.startsWith('http') ? 'B 배포 페이지' : '팀 저장소';
+      DATA.overlapSource = src.startsWith('http') ? 'B 포크(임시)' : '팀 저장소';
       break;
     } catch (e) { /* 다음 후보 */ }
   }
-  $('#ovSrc').textContent = DATA.overlapSource ? `data/cwe/v4.20 (${DATA.overlapSource}에서 읽음)` : 'data/cwe/v4.20 (읽지 못함)';
+  $('#ovSrc').textContent = DATA.overlapSource ? `${OV_DIR} (${DATA.overlapSource}에서 읽음)` : `${OV_DIR} (읽지 못함)`;
   DATA.ov = summarizeOverlap();
 }
 
@@ -438,7 +447,8 @@ function download(name, text, mime='text/plain') {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + text], { type: mime + ';charset=utf-8' })); a.download = name; a.click(); URL.revokeObjectURL(a.href);
 }
 function toCSV(rows, cols) {
-  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const safe = s => /^[=+\-@\t\r]/.test(s) && !/^[+\-]?\d+(\.\d+)?$/.test(s) ? "'" + s : s;   // 숫자는 그대로
+  const q = v => '"' + safe(String(v ?? '')).replace(/"/g, '""') + '"';
   return [cols.map(q).join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\n');
 }
 
@@ -506,11 +516,11 @@ RENDER.home = (sec) => {
     <div class="label">${esc(label)}</div><div class="value">${value}<span class="unit">${esc(unit)}</span></div>
     <div class="plain">${esc(plain)}</div><div class="src tiny">${badge(badgeKind)} ${esc(src)}</div></div>`;
   const tiles = ov ? [
-    kpi('두 목록의 공통 약점', fmt(ov.common), '개', `매뉴얼 44개 항목과 행안부 49개 항목(CWE로 ${ov.size49}개)을 같은 번호(CWE)로 맞췄을 때 양쪽에 다 있는 것. 매뉴얼 기준 ${ov.pct44}%`, `B의 겹침 계산(CWE 4.20), ${DATA.overlapSource}`),
-    kpi('두 목록의 닮은 정도', fmt(ov.jaccard, 2), '', '0이면 전혀 안 겹치고 1이면 완전히 같음(Jaccard). 0.46은 "절반 가까이 같은 목록"이라는 뜻', 'overlap_pairs.csv'),
-    kpi('최신 위협 목록에서 빠진 것', fmt(ov.top25.missing.length), `개 / ${ov.top25.size}`, `2025년 CWE Top 25 가운데 국내 다섯 목록 어디에도 없는 항목. 덮는 비율 ${fmt(ov.top25.pct)}%`, 'overlap_reference.csv'),
+    kpi('두 목록의 공통 약점', fmt(ov.common), '개', `매뉴얼 44개 항목과 행안부 49개 항목(CWE로 ${ov.size49}개)을 같은 번호(CWE)로 맞췄을 때 양쪽에 다 있는 것. 매뉴얼 기준 ${ov.pct44}%`, `B의 겹침 계산(CWE ${CWE_VER}), ${DATA.overlapSource}`),
+    kpi('두 목록의 닮은 정도', fmt(ov.jaccard, 2), '', `0이면 전혀 안 겹치고 1이면 완전히 같음(Jaccard). 이 값 ${fmt(ov.jaccard, 2)}은 매뉴얼 보안약점 44와 행안부 49를 비교한 것`, `overlap_pairs.csv(CWE ${CWE_VER})`),
+    kpi('최신 위협 목록에서 빠진 것', fmt(ov.top25.missing.length), `개 / ${ov.top25.size}`, `2025년 CWE Top 25 가운데 국내 다섯 목록 어디에도 없는 항목. 덮는 비율 ${fmt(ov.top25.pct)}%`, `overlap_reference.csv(CWE ${CWE_VER})`),
     kpi('결과를 인정해 주는 조항', '0', `곳 / 17`, '국내 규정에 "다른 제도의 것을 인정한다"는 조항이 17곳 있지만, 모두 인증서·도구 수준이고 시험 결과를 인정하는 조항은 없음', 'docs/A3 인정규정 지도'),
-  ].join('') : `<div class="card note">겹침 숫자를 읽지 못했습니다. 팀 저장소의 <code>data/cwe/v4.20/</code> 또는 B의 배포 페이지에 접속할 수 있어야 합니다.</div>`;
+  ].join('') : `<div class="card note">겹침 숫자를 읽지 못했습니다. 팀 저장소의 <code>${OV_DIR}</code> 또는 B의 배포 페이지에 접속할 수 있어야 합니다.</div>`;
 
   sec.innerHTML = `
   <div class="hero">
@@ -545,7 +555,7 @@ RENDER.home = (sec) => {
     <a href="#/cases"><span class="k">4장</span><span class="t">해외 사례</span><span class="d">다른 나라는 어떻게 인정하나</span></a>
     <a href="#/proposals"><span class="k">5장</span><span class="t">제언 평가판</span><span class="d">무엇을 먼저 할 것인가</span></a>
   </div>
-  <p class="tiny" style="margin-top:8px">그 밖에 <a href="#/evidence">실증 결과</a>(B의 정적분석, 진행 중) · <a href="#/stakeholders">이해관계자</a> · <a href="#/sources">출처·한계</a> · <a href="#/glossary">용어 풀이</a></p>
+  <p class="tiny" style="margin-top:8px">그 밖에 <a href="#/evidence">실증 결과</a>(B의 정적분석, 결과 반영 전) · <a href="#/stakeholders">이해관계자</a> · <a href="#/sources">출처·한계</a> · <a href="#/glossary">용어 풀이</a></p>
 
   <hr class="sep">
   <div class="ask-banner">
@@ -664,15 +674,28 @@ function instCard(i) {
 }
 
 function applyUserRows(text) {
+  text = text.replace(/^\uFEFF/, '');
   if (!text.trim()) return '입력이 비어 있습니다.';
+  const head = csvHead(text);
+  const missing = ['name', 'standard_family', 'form'].filter(h => !head.includes(h));
+  if (missing.length) return `추가하지 못했습니다. 첫 줄 머리글에 빠진 것: ${missing.join(', ')}. 예시 입력 CSV의 머리글을 그대로 써 주세요.`;
   const rows = parseCSV(text);
   const forms = new Set(DATA.rules.forms.map(f => f.key)), fams = new Set(DATA.rules.standard_families.map(s => s.key));
+  const norm = s => String(s || '').trim().toLowerCase();
+  const cut = s => s.length > 40 ? s.slice(0, 40) + '…' : s;
+  const taken = new Set([
+    ...DATA.inst.institutions.flatMap(i => [i.name, i.short]),
+    ...DATA.adoption.map(r => r.institution_label),
+    ...DATA.userRows.map(r => r.name),
+  ].filter(Boolean).map(norm));
   const ok = [], bad = [];
-  rows.forEach(r => {
-    if (!r.name) return;
-    if (!forms.has(r.form)) bad.push(`${r.name}: 기준에 없는 채택 형태 "${r.form}"`);
-    else if (!fams.has(r.standard_family)) bad.push(`${r.name}: 기준에 없는 표준 계열 "${r.standard_family}"`);
-    else ok.push(r);
+  rows.forEach((r, idx) => {
+    const line = idx + 2;
+    if (!r.name) bad.push(`${line}번째 줄: 제도 이름(name)이 비어 있음`);
+    else if (taken.has(norm(r.name))) bad.push(`${cut(r.name)}: 이미 있는 제도 이름`);
+    else if (!forms.has(r.form)) bad.push(`${cut(r.name)}: 기준에 없는 채택 형태 "${cut(r.form || '')}"`);
+    else if (!fams.has(r.standard_family)) bad.push(`${cut(r.name)}: 기준에 없는 표준 계열 "${cut(r.standard_family || '')}"`);
+    else { ok.push(r); taken.add(norm(r.name)); }
   });
   DATA.userRows = [...DATA.userRows, ...ok];
   return `${ok.length}건 추가` + (bad.length ? ` · 건너뜀 ${bad.length}건 — ${bad.join(' / ')}` : '');
@@ -835,11 +858,15 @@ function seqColor(v) { // 0~1 → 파랑 순차 램프
 
 RENDER.overlap = (sec) => {
   const o = DATA.overlap, ov = DATA.ov;
-  if (!ov) { sec.innerHTML = viewHead('3장 · 겹침 분석', '겹침 탐색기') + `<div class="err">B의 겹침 CSV(data/cwe/v4.20/overlap_*.csv)를 읽지 못했습니다. 팀 저장소에 파일이 들어오거나 B의 배포 페이지에 접속할 수 있어야 합니다.</div>`; return; }
+  if (!ov) { sec.innerHTML = viewHead('3장 · 겹침 분석', '겹침 탐색기') + `<div class="err">B의 겹침 CSV(${OV_DIR}overlap_*.csv)를 읽지 못했습니다. 팀 저장소에 파일이 들어오거나 B의 배포 페이지에 접속할 수 있어야 합니다.</div>`; return; }
   const sets = DOMESTIC_SETS;
   const sizes = Object.fromEntries(o.overlap_summary.map(r => [r.set, +r.size]));
-  const pr = pairRow(ovState.a, ovState.b);
-  const shared = pr.shared_cwes.split(';').filter(Boolean);
+  const same = ovState.a === ovState.b;
+  const pr = same ? null : pairRow(ovState.a, ovState.b);
+  const shared = pr ? pr.shared_cwes.split(';').filter(Boolean) : [];
+  const J = (a, b) => fmt(+pairRow(a, b).jaccard, 2);
+  const views = sets.slice(0, 3), viewJ = views.map(v => +pairRow(v, '행안부 49').jaccard), viewN = views.map(v => +pairRow(v, '행안부 49').intersection);
+  const sum = Object.fromEntries(o.overlap_summary.map(r => [r.set, r]));
   const cat = {}; shared.forEach(id => { const c = cweInfo(id); const k = c ? c.category_ko : '(분류 없음)'; cat[k] = (cat[k] || 0) + 1; });
   const catItems = Object.entries(cat).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v }));
   const refs = o.overlap_reference;
@@ -859,8 +886,8 @@ RENDER.overlap = (sec) => {
   </svg>`;
 
   sec.innerHTML = viewHead('3장 · 겹침 분석', '겹침 탐색기',
-    '제도마다 다른 말로 적힌 약점 목록을 국제 약점 번호(CWE)로 바꿔 같은 자로 쟀습니다. 계산은 팀원 B가 했고(이슈 #12), 이 화면은 그 결과 파일을 그대로 읽습니다. 기준 버전은 CWE 4.20입니다.',
-    '숫자 0.46처럼 보이는 값은 Jaccard 유사도로, 두 목록을 합친 전체 가운데 양쪽에 다 있는 것의 비율입니다. 0이면 전혀 안 겹치고 1이면 똑같은 목록입니다. 히트맵의 칸이 진할수록 많이 겹칩니다. 아래 "두 목록 고르기"에서 어떤 항목이 공통인지 하나씩 볼 수 있습니다.') + `
+    '제도마다 다른 말로 적힌 약점 목록을 국제 약점 번호(CWE)로 바꿔 같은 자로 쟀습니다. 계산은 팀원 B가 했고(이슈 #12), 이 화면은 그 결과 파일을 그대로 읽습니다. 기준 버전은 CWE ' + CWE_VER + '입니다.',
+    '숫자 ' + fmt(ov.jaccard, 2) + '처럼 보이는 값은 Jaccard 유사도로, 두 목록을 합친 전체 가운데 양쪽에 다 있는 것의 비율입니다. 0이면 전혀 안 겹치고 1이면 똑같은 목록입니다. 히트맵의 칸이 진할수록 많이 겹칩니다. 아래 "두 목록 고르기"에서 어떤 항목이 공통인지 하나씩 볼 수 있습니다.') + `
   <div class="grid g4" style="margin-bottom:18px">
     <div class="card kpi"><div class="label">매뉴얼 44 ↔ 행안부 49 공통</div><div class="value">${ov.common}<span class="unit">개</span></div><div class="plain">매뉴얼 44개의 ${ov.pct44}%, 행안부 CWE ${ov.size49}개의 ${ov.pct49}%</div><div class="src tiny">${badge('확인')} overlap_pairs.csv</div></div>
     <div class="card kpi"><div class="label">두 목록의 Jaccard</div><div class="value">${fmt(ov.jaccard, 2)}</div><div class="plain">합집합 ${ov.union}개 가운데 ${ov.common}개가 양쪽에 있음</div><div class="src tiny">${badge('확인')} overlap_pairs.csv</div></div>
@@ -870,7 +897,7 @@ RENDER.overlap = (sec) => {
 
   <div class="card">
     <h3>국내 목록 5개의 쌍별 닮은 정도 <span class="sub">Jaccard 유사도 · 칸을 누르면 아래에서 자세히</span></h3>
-    <figure>${heat}<figcaption>그림 4. 매뉴얼의 C 뷰와 C++ 뷰는 거의 같은 목록(0.79)이고, 매뉴얼 보안약점 44와 행안부 49가 그다음으로 닮았습니다(0.46). 언어 뷰와 행안부 49는 거의 안 겹칩니다(0.06~0.07). 즉 "두 제도가 겹친다"는 말은 44 ↔ 49 사이에서만 성립합니다.</figcaption></figure>
+    <figure>${heat}<figcaption>그림 4. CWE ${CWE_VER} 기준. 매뉴얼의 C 뷰와 C++ 뷰의 Jaccard는 ${J(sets[0], sets[1])}, 매뉴얼 보안약점 44와 행안부 49는 ${fmt(ov.jaccard, 2)}입니다. 언어 뷰와 행안부 49는 ${fmt(Math.min(...viewJ), 2)}~${fmt(Math.max(...viewJ), 2)}로 낮습니다. Jaccard 기준으로는 "두 제도가 겹친다"는 말이 44 ↔ 49 사이에서 성립합니다. 공통 개수만 보면 언어 뷰와 행안부 49도 뷰마다 ${Math.min(...viewN)}~${Math.max(...viewN)}개가 겹칩니다.</figcaption></figure>
   </div>
 
   <hr class="sep">
@@ -884,7 +911,7 @@ RENDER.overlap = (sec) => {
       <button class="btn" id="ovExport">공통 항목 CSV</button>
     </div>
     <p class="small muted">${esc(SET_PLAIN[ovState.a])} · ${esc(SET_PLAIN[ovState.b])}</p>
-    ${ovState.a === ovState.b ? '<p class="note" style="margin-top:10px">같은 목록을 골랐습니다. 다른 목록을 고르세요.</p>' : `
+    ${same ? '<p class="note" style="margin-top:10px">같은 목록을 골랐습니다. 다른 목록을 고르세요.</p>' : `
     <div class="grid g2" style="margin-top:12px">
       <div>
         ${SVG.hbar({ items: [
@@ -911,13 +938,13 @@ RENDER.overlap = (sec) => {
     <div class="card">
       <h3>해외 참고 목록을 국내 목록이 덮는 비율 <span class="sub">겹침 계산에는 넣지 않고 참고로만</span></h3>
       ${SVG.hbar({ items: refs.map(r => ({ label: SET_SHORT[r.reference] || r.reference, value: +r.pct_domestic, tip: `${r.reference} ${r.size}개 가운데 국내 다섯 목록 어디에라도 있는 것 ${r.covered_domestic}개(${r.pct_domestic}%). 매뉴얼만 ${r.pct_manual}%, 행안부만 ${r.pct_mois}%` })), max: 100, labelW: 150, width: 520, unit: '%' })}
-      <figcaption>그림 5. 최신 위협 순위(Top 25)는 68%를 덮고, 안전 코딩 표준(SEI CERT)·품질 측정(CISQ)은 절반 안팎입니다. 빠진 항목은 "국내 목록이 놓치는 것"의 후보이며, 제언 ③(현행화 주기)의 근거입니다. 막대에 마우스를 올리면 매뉴얼·행안부 각각의 비율이 보입니다.</figcaption>
+      <figcaption>그림 5. CWE ${CWE_VER} 기준으로 국내 다섯 목록이 덮는 비율은 ${refs.map(r => `${esc(SET_SHORT[r.reference] || r.reference)} ${fmt(+r.pct_domestic)}%`).join(', ')}입니다. 빠진 항목은 "국내 목록이 놓치는 것"의 후보이며, 제언 ③(현행화 주기)의 근거입니다. 막대에 마우스를 올리면 매뉴얼·행안부 각각의 비율이 보입니다.</figcaption>
       <p class="small" style="margin-top:8px"><b>Top 25에서 빠진 ${ov.top25.missing.length}개:</b> ${ov.top25.missing.map(id => { const c = cweInfo(id); return `<span data-tip="${esc(c ? c.name : '')}">CWE-${id}</span>`; }).join(', ')}</p>
     </div>
     <div class="card">
       <h3>목록 크기와 고유 항목 <span class="sub">그 목록에만 있는 항목 수</span></h3>
       ${SVG.hbar({ items: o.overlap_summary.map(r => ({ label: SET_SHORT[r.set], value: +r.size, color: 'var(--q300)', tip: `${r.set}: 전체 ${r.size}개, 이 목록에만 있는 것 ${r.unique}개` })), labelW: 150, width: 520, unit: '개' })}
-      <figcaption>그림 6. Java 뷰는 84개 가운데 52개가 Java에만 있는 항목이고, 매뉴얼 보안약점 44는 5개만 고유합니다. 즉 44개 목록은 대부분 다른 목록과 겹치는 "공통 성격"의 목록입니다.</figcaption>
+      <figcaption>그림 6. CWE ${CWE_VER} 기준. Java 뷰는 ${sum[sets[2]].size}개 가운데 ${sum[sets[2]].unique}개가 Java에만 있는 항목이고, 매뉴얼 보안약점 44는 ${sum[sets[3]].unique}개만 고유합니다. 즉 44개 목록은 대부분 다른 목록과 겹치는 "공통 성격"의 목록입니다.</figcaption>
       <div class="note" style="margin-top:12px">내 CWE 목록을 넣어 이 다섯 목록과 비교하려면 B의 연구도구 <a href="${B_PAGES}overlap.html" target="_blank" rel="noopener">overlap.html</a>을 쓰세요. 이 화면은 B의 결과 파일을 읽기만 합니다(${esc(DATA.overlapSource)}에서 읽음).</div>
     </div>
   </div>`;
@@ -933,16 +960,16 @@ RENDER.overlap = (sec) => {
    ========================================================= */
 RENDER.evidence = (sec) => {
   sec.innerHTML = viewHead('4장 · 정적분석 실증', '정적분석 실증 결과',
-    '"정적분석 도구를 한 번 돌린 결과가 여러 제도의 요구를 동시에 채울 수 있는가"(연구질문 RQ3)를 팀원 B가 공개 시험 코드(NIST Juliet)와 공개 도구로 실험합니다. 결과가 저장소에 들어오면 이 화면이 그 파일을 읽어 채워집니다.',
-    '지금은 결과가 없어 빈 자리만 있습니다. 숫자가 없는 칸을 추정으로 채우지 않았습니다. 채워질 그래프 두 개는 "도구별로 몇 개 약점을 잡았나"와 "한 번 분석으로 제도별 요구를 몇 %나 채우나"입니다.') + `
+    '"정적분석 도구를 한 번 돌린 결과가 여러 제도의 요구를 동시에 채울 수 있는가"(연구질문 RQ3)를 팀원 B가 공개 시험 코드(NIST Juliet)와 공개 도구로 실험했습니다. 결과 파일은 B의 포크에 있고 팀 저장소에는 아직 없습니다. 팀 저장소에 들어오면 이 화면이 그 파일을 읽어 채워집니다.',
+    '지금은 이 화면에 결과를 반영하지 않아 빈 자리만 있습니다. 숫자가 없는 칸을 추정으로 채우지 않았습니다. 채워질 그래프 두 개는 "도구별로 몇 개 약점을 잡았나"와 "한 번 분석으로 제도별 요구를 몇 %나 채우나"입니다.') + `
   <div class="grid g3" style="margin-bottom:18px">
-    <div class="card kpi"><div class="label">진행 상태</div><div class="value" style="font-size:1.4rem">${badge('대기', '대기 중')}</div><div class="plain">B5 Juliet 케이스 선별·도구 환경(이슈 #14), B6 도구별 집계·오탐 표본(이슈 #15)</div></div>
+    <div class="card kpi"><div class="label">진행 상태</div><div class="value" style="font-size:1.4rem">${badge('대기', '반영 전')}</div><div class="plain">실험은 끝남(이슈 #14·#15). 결과는 B 포크의 <code>static-analysis/results/</code>에 있고, 오탐 유형의 사람 확인이 남음(이슈 #18)</div></div>
     <div class="card kpi"><div class="label">실험 범위</div><div class="value" style="font-size:1.4rem">C/C++</div><div class="plain">RQ2(목록 비교)는 C·C++·Java 세 뷰를 모두 보지만, 실증은 공개 도구 지원이 가장 넓은 C/C++로 한정(기획안 v0.2 3장)</div></div>
     <div class="card kpi"><div class="label">결과가 쓰이는 곳</div><div class="value" style="font-size:1.4rem">제언 ②·④</div><div class="plain">상호인정의 '비용 대비 효과'와 오탐 사유서 표준화의 근거. 지금은 그 칸이 "대기"</div></div>
   </div>
   <div class="grid g2">
-    <div class="card"><h3>도구별 탐지 수 <span class="sub">채워질 자리</span></h3><div class="placeholder">도구 × CWE 탐지 표. B6 결과 CSV(<code>data/evidence/</code>, 예정)가 들어오면 막대 그래프로 그립니다.</div></div>
-    <div class="card"><h3>1회 분석 → 제도별 충족률 <span class="sub">채워질 자리</span></h3><div class="placeholder">정적분석 한 번의 결과가 매뉴얼 44·행안부 49·언어 뷰의 요구를 각각 몇 %나 채우는지. B6 결과가 들어오면 막대 그래프로 그립니다.</div></div>
+    <div class="card"><h3>도구별 탐지 수 <span class="sub">채워질 자리</span></h3><div class="placeholder">도구 × CWE 탐지 표. B6 결과 CSV(<code>static-analysis/results/</code>)가 팀 저장소에 들어오면 막대 그래프로 그립니다.</div></div>
+    <div class="card"><h3>1회 분석 → 제도별 충족률 <span class="sub">채워질 자리</span></h3><div class="placeholder">정적분석 한 번의 결과가 매뉴얼 44·행안부 49의 요구를 각각 몇 개나 채우는지. 분모는 시험할 수 있는 항목 수. B6 결과가 들어오면 막대 그래프로 그립니다.</div></div>
   </div>
   <div class="card" style="margin-top:16px"><h3>이 실험이 답하려는 것</h3>
     <ul class="bul">
@@ -1166,7 +1193,7 @@ function answerCard(item, rank) {
     <h3>${esc(item.q)}</h3>
     <p>${esc(fillAnswer(item.answer))}</p>
     ${item.caveat ? `<div class="note" style="margin-top:10px"><b>주의</b> ${esc(item.caveat)}</div>` : ''}
-    <div class="tiny" style="margin-top:10px">${badge(item.status.split(' ')[0], item.status)} 근거: ${esc(item.source)}${item.goto ? ` · <a href="#/${item.goto}">관련 화면 보기 →</a>` : ''}</div>
+    <div class="tiny" style="margin-top:10px">${badge(statusKind(item.status), item.status)} 근거: ${esc(item.source)}${item.goto ? ` · <a href="#/${item.goto}">관련 화면 보기 →</a>` : ''}</div>
   </div>`;
 }
 RENDER.ask = (sec) => {
