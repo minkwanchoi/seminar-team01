@@ -1,6 +1,8 @@
 """J16-4·J16-5·J16-14: 팀원 A의 교차 검토(#18)와 에이전트 팀 최종 판정(J16-12)을 비교한다.
 
     python static-analysis/j16_human_agree.py [A 판정 CSV]
+    python static-analysis/j16_human_agree.py results/fp_holdout_v2_B.csv --holdout results/fp_holdout_v2.csv --team results/fp_holdout_v2_team.csv --label B
+        (J16-16 새 표본, 2026-12-03 추가)
 
 A 판정 CSV(기본 results/fp_holdout_A.csv)는 B가 A의 빠른 입력표를 옮겨 만든다. 열:
   no, t01, fp_type, reason, by, at        A가 처음 낸 판정(합의 전)
@@ -15,6 +17,7 @@ A 판정 CSV(기본 results/fp_holdout_A.csv)는 B가 A의 빠른 입력표를 �
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import sys
 from collections import Counter
@@ -39,26 +42,39 @@ def kappa(a: dict, b: dict, keys: list[int]) -> float | None:
     return None if pe == 1 else (po - pe) / (1 - pe)
 
 
+LABEL = "A"
+
+
 def crosstab(name: str, a: dict, b: dict, keys: list[int], cats: list[str]) -> None:
     used = [c for c in cats if any(a[k] == c or b[k] == c for k in keys)]
-    print(f"\n{name} 교차표(행=A, 열=에이전트 팀 최종)\n | " + " | ".join(used))
+    print(f"\n{name} 교차표(행={LABEL}, 열=에이전트 팀 최종)\n | " + " | ".join(used))
     for x in used:
         print(x + " | " + " | ".join(str(sum(1 for k in keys if a[k] == x and b[k] == y)) for y in used))
 
 
 def main() -> int:
-    src = Path(sys.argv[1]) if len(sys.argv) > 1 else RES / "fp_holdout_A.csv"
+    global LABEL
+    ap = argparse.ArgumentParser()
+    ap.add_argument("human", nargs="?", default=str(RES / "fp_holdout_A.csv"))
+    ap.add_argument("--holdout", default="results/fp_holdout.csv", help="static-analysis/ 기준, agent_fp_type 열")
+    ap.add_argument("--team", default="results/fp_holdout_team.csv", help="static-analysis/ 기준, 판정자 행의 t01")
+    ap.add_argument("--label", default="A", help="사람 쪽 이름(출력에만 씀)")
+    args = ap.parse_args()
+    LABEL = args.label
+    src = Path(args.human)
     if not src.exists():
-        sys.exit(f"A 판정 파일 없음: {src} (A의 판정이 오면 만듦)")
+        src = HERE / args.human
+    if not src.exists():
+        sys.exit(f"사람 판정 파일 없음: {args.human}")
     hum = {int(r["no"]): r for r in read(src)}
-    agent_type = {int(r["no"]): r["agent_fp_type"] for r in read(RES / "fp_holdout.csv")}
-    agent_t01 = {int(r["no"]): r["t01"] for r in read(RES / "fp_holdout_team.csv") if r["role"] == "판정자"}
+    agent_type = {int(r["no"]): r["agent_fp_type"] for r in read(HERE / args.holdout)}
+    agent_t01 = {int(r["no"]): r["t01"] for r in read(HERE / args.team) if r["role"] == "판정자"}
     keys = sorted(agent_type)
     if sorted(hum) != keys or sorted(agent_t01) != keys or not keys:
-        sys.exit(f"표본 번호가 서로 다름: A {sorted(hum)}, 에이전트 {keys}")
+        sys.exit(f"표본 번호가 서로 다름: {LABEL} {sorted(hum)}, 에이전트 {keys}")
     bad = [k for k in keys if hum[k]["fp_type"] not in TYPES or hum[k]["t01"] not in T01]
     if bad:
-        sys.exit(f"코드북·T-01에 없는 값(A): {bad}")
+        sys.exit(f"코드북·T-01에 없는 값({LABEL}): {bad}")
     n = len(keys)
     ht = {k: hum[k]["fp_type"] for k in keys}
     h1 = {k: hum[k]["t01"] for k in keys}
@@ -69,7 +85,7 @@ def main() -> int:
     top, tn = Counter(ht.values()).most_common(1)[0]
     print(f"유형 일치: {len(same_t)}/{n}, 불일치: {sorted(set(keys) - set(same_t)) or '없음'}")
     print(f"T-01 일치: {len(same_1)}/{n}, 불일치: {sorted(set(keys) - set(same_1)) or '없음'}")
-    print(f"기준선: A 최다 유형 '{top}' {tn}/{n}")
+    print(f"기준선: {LABEL} 최다 유형 '{top}' {tn}/{n}")
     crosstab("유형", ht, agent_type, keys, TYPES)
     crosstab("T-01", h1, agent_t01, keys, T01)
     for name, a, b in (("유형", ht, agent_type), ("T-01", h1, agent_t01)):
@@ -93,7 +109,7 @@ def main() -> int:
         print(f"합의 후 유형이 에이전트 팀 최종과 같음: {len(same_a)}/{n}, 미합의: {len(na)}/{n} {na or ''}")
         print("(합의 후 일치는 일치도로 쓰지 않음)")
 
-    print("\n== 판정자별 유형 분포(J16-14 ④)\n유형 | A(합의 전) | 에이전트 팀 최종 | 합의 후")
+    print(f"\n== 판정자별 유형 분포(J16-14 ④)\n유형 | {LABEL}(합의 전) | 에이전트 팀 최종 | 합의 후")
     for t in TYPES + [NOT_AGREED]:
         row = [sum(1 for k in keys if d[k] == t) for d in (ht, agent_type, after)]
         if any(row):
