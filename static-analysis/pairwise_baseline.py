@@ -7,7 +7,8 @@
   b = (P-V + P-R) / 짝   고친 구역을 지적한 비율
   기대 P-C = 짝·a(1−b), P-V = 짝·ab, P-B = 짝·(1−a)(1−b), P-R = 짝·(1−a)b
 출력: results/pairwise_baseline.csv(관측과 기대를 나란히, 기대는 소수 첫째 자리). 검정은 하지 않는다.
-규칙은 결과 전에 docs/B_판정기록.md J21-1에 적었고, 손 계산(clang-tidy 정확: 89.6/5.4/241.4/14.6)과 다르면 멈춘다.
+규칙은 결과 전에 docs/B_판정기록.md J21-1에 적었고, 손 계산(clang-tidy 정확: 90.5/5.5/240.5/14.5)과 다르면 멈춘다.
+손 계산은 J24 대응표 재확인(2026-12-03)으로 clang-tidy 정확 P-C가 75→76이 되어 89.6/5.4/241.4/14.6에서 다시 계산함.
 """
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ from pathlib import Path
 
 RES = Path(__file__).resolve().parent / "results"
 KINDS = ["P-C", "P-V", "P-B", "P-R"]
-HAND = {("clang-tidy", "정확"): [89.6, 5.4, 241.4, 14.6]}  # J21-1에 미리 적은 손 계산
+HAND = {("clang-tidy", "정확"): [90.5, 5.5, 240.5, 14.5]}  # J21-1 손 계산을 J24 뒤 다시 함(96×331/351 등)
 
 
 def expected(n: int, pc: int, pv: int, pr: int) -> list[float]:

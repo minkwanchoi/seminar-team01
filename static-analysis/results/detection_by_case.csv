@@ -2246,7 +2246,7 @@ CWE36_Absolute_Path_Traversal__wchar_t_listen_socket_open_01,36,하위,22,any,cp
 CWE36_Absolute_Path_Traversal__wchar_t_listen_socket_w32CreateFile_01,36,하위,22,windows,cpp,clang-tidy,0,0,0,0,0,
 CWE36_Absolute_Path_Traversal__wchar_t_listen_socket_w32CreateFile_01,36,하위,22,windows,cpp,cppcheck,1,0,0,0,2,
 CWE36_Absolute_Path_Traversal__wchar_t_listen_socket_w32CreateFile_01,36,하위,22,windows,cpp,flawfinder,1,0,0,0,7,
-CWE390_Error_Without_Action__empty_catch_01,390,정확,390,any,cpp,clang-tidy,1,0,0,0,12,
+CWE390_Error_Without_Action__empty_catch_01,390,정확,390,any,cpp,clang-tidy,1,1,0,0,12,bugprone-empty-catch
 CWE390_Error_Without_Action__empty_catch_01,390,정확,390,any,cpp,cppcheck,1,0,0,0,0,
 CWE390_Error_Without_Action__empty_catch_01,390,정확,390,any,cpp,flawfinder,1,0,0,0,1,
 CWE390_Error_Without_Action__fgets_char_01,390,정확,390,any,c,clang-tidy,1,0,0,0,0,
@@ -4606,7 +4606,7 @@ CWE36_Absolute_Path_Traversal__wchar_t_listen_socket_ifstream_01,36,하위,22,an
 CWE36_Absolute_Path_Traversal__wchar_t_listen_socket_ofstream_01,36,하위,22,any,cpp,세 도구 합집합,1,0,0,0,19,
 CWE36_Absolute_Path_Traversal__wchar_t_listen_socket_open_01,36,하위,22,any,cpp,세 도구 합집합,1,0,0,0,10,
 CWE36_Absolute_Path_Traversal__wchar_t_listen_socket_w32CreateFile_01,36,하위,22,windows,cpp,세 도구 합집합,1,0,0,0,9,
-CWE390_Error_Without_Action__empty_catch_01,390,정확,390,any,cpp,세 도구 합집합,1,0,0,0,13,
+CWE390_Error_Without_Action__empty_catch_01,390,정확,390,any,cpp,세 도구 합집합,1,1,0,0,13,
 CWE390_Error_Without_Action__fgets_char_01,390,정확,390,any,c,세 도구 합집합,1,0,0,0,3,
 CWE390_Error_Without_Action__fgets_wchar_t_01,390,정확,390,any,c,세 도구 합집합,1,0,0,0,3,
 CWE390_Error_Without_Action__fopen_01,390,정확,390,any,c,세 도구 합집합,1,0,0,0,7,
