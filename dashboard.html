@@ -334,6 +334,8 @@ const DATA = {};
 const B_PAGES = 'https://minkwanchoi.github.io/seminar-team01/';
 const OV_DIR = 'data/cwe/v4.20/';                       // B의 겹침 결과 폴더
 const CWE_VER = OV_DIR.match(/v([\d.]+)/)[1];           // 화면에 적는 CWE 버전은 폴더 이름에서
+const EV_DIR = 'static-analysis/results/';              // B의 정적분석 실증 결과 폴더
+const EV_FILES = ['regime_coverage.csv', 'detection_by_cwe.csv', 'fp_by_rule.csv'];
 const OVERLAP_FILES = ['overlap_summary.csv', 'overlap_pairs.csv', 'overlap_common.csv', 'overlap_reference.csv', 'overlap_matrix.csv'];
 const DOMESTIC_SETS = ['매뉴얼·C (CWE-658)', '매뉴얼·C++ (CWE-659)', '매뉴얼·Java (CWE-660)', '매뉴얼 보안약점 44', '행안부 49'];
 const SET_SHORT = { '매뉴얼·C (CWE-658)': '매뉴얼 C 뷰', '매뉴얼·C++ (CWE-659)': '매뉴얼 C++ 뷰', '매뉴얼·Java (CWE-660)': '매뉴얼 Java 뷰', '매뉴얼 보안약점 44': '매뉴얼 보안약점 44', '행안부 49': '행안부 49', 'CWE Top 25 (2025)': 'CWE Top 25 (2025)', 'SEI CERT C·C++': 'SEI CERT C·C++', 'CISQ 품질 측정': 'CISQ 품질 측정' };
@@ -415,6 +417,16 @@ async function loadAll() {
   }
   $('#ovSrc').textContent = DATA.overlapSource ? `${OV_DIR} (${DATA.overlapSource}에서 읽음)` : `${OV_DIR} (읽지 못함)`;
   DATA.ov = summarizeOverlap();
+  // B의 실증 결과 CSV: 팀 저장소 → 없으면 B의 배포 페이지
+  DATA.ev = null; DATA.evSource = null;
+  for (const src of [EV_DIR, B_PAGES + EV_DIR]) {
+    try {
+      const texts = await Promise.all(EV_FILES.map(f => getText(src + f)));
+      DATA.ev = {}; EV_FILES.forEach((f, i) => DATA.ev[f.replace('.csv', '')] = parseCSV(texts[i]));
+      DATA.evSource = src.startsWith('http') ? 'B 포크(임시)' : '팀 저장소';
+      break;
+    } catch (e) { DATA.ev = null; }
+  }
 }
 
 /* 홈·물어보기·제언이 함께 쓰는 겹침 요약 숫자. B의 CSV에서 계산 */
@@ -555,7 +567,7 @@ RENDER.home = (sec) => {
     <a href="#/cases"><span class="k">5장</span><span class="t">해외 사례</span><span class="d">다른 나라는 어떻게 인정하나</span></a>
     <a href="#/proposals"><span class="k">6장</span><span class="t">제언 평가판</span><span class="d">무엇을 먼저 할 것인가</span></a>
   </div>
-  <p class="tiny" style="margin-top:8px">그 밖에 <a href="#/evidence">실증 결과</a>(B의 정적분석, 결과 반영 전) · <a href="#/stakeholders">이해관계자</a> · <a href="#/sources">출처·한계</a> · <a href="#/glossary">용어 풀이</a></p>
+  <p class="tiny" style="margin-top:8px">그 밖에 <a href="#/evidence">실증 결과</a>(B의 정적분석) · <a href="#/stakeholders">이해관계자</a> · <a href="#/sources">출처·한계</a> · <a href="#/glossary">용어 풀이</a></p>
 
   <hr class="sep">
   <div class="ask-banner">
@@ -956,27 +968,119 @@ RENDER.overlap = (sec) => {
 };
 
 /* =========================================================
-   실증 결과: B의 RQ3 자리 (결과가 오면 CSV를 읽어 채움)
+   실증 결과: B의 정적분석 결과 CSV를 읽어 그림 (숫자는 모두 CSV에서 계산)
    ========================================================= */
+const EV_ALL = '세 도구 합집합';
+const EV_TOOLS = ['cppcheck', 'clang-tidy', 'flawfinder'];
+const EV_REGIMES = [
+  { key: '매뉴얼 보안약점 44', short: '매뉴얼 44', what: '방위사업청 매뉴얼의 보안약점 항목' },
+  { key: '행안부 49', short: '행안부 49', what: '행정안전부 가이드의 보안약점 항목' },
+  { key: '두 제도 공통', short: '두 제도 공통', what: '두 목록에 함께 들어 있는 약점 번호' },
+];
+
+/* CSV에서 화면에 쓸 숫자를 계산 */
+function summarizeEvidence() {
+  const E = DATA.ev, n = v => +v || 0;
+  const cov = (regime, tool) => E.regime_coverage.find(r => r.regime === regime && r.tool === tool);
+  const det = (tool, match) => {
+    const rows = E.detection_by_cwe.filter(r => r.tool === tool && r.match === match);
+    const sum = k => rows.reduce((a, r) => a + n(r[k]), 0);
+    return { cases: sum('cases'), analyzable: sum('analyzable'), detected: sum('detected') };
+  };
+  const fpTool = {}; E.fp_by_rule.forEach(r => fpTool[r.tool] = (fpTool[r.tool] || 0) + n(r.false_positives));
+  // 두 제도 공통 약점 가운데 탐지가 나온 번호: 겹침 표와 맞춰 보고, 개수가 결과 파일과 같을 때만 씀
+  let commonMet = [];
+  const mx = DATA.overlap && DATA.overlap.overlap_matrix;
+  if (mx) {
+    const common = new Set(mx.filter(r => r['매뉴얼 보안약점 44'] === '1' && r['행안부 49'] === '1').map(r => r.cwe_id));
+    commonMet = E.detection_by_cwe.filter(r => r.tool === EV_ALL && r.match === '정확' && n(r.detected) > 0 && common.has(r.cwe_id)).map(r => r.cwe_id);
+    const c = cov('두 제도 공통', EV_ALL);
+    if (!c || commonMet.length !== n(c.met_exact_any)) commonMet = [];
+  }
+  return { cov, det, fpTool, fpTotal: Object.values(fpTool).reduce((a, b) => a + b, 0), commonMet };
+}
+
 RENDER.evidence = (sec) => {
-  sec.innerHTML = viewHead('4장 · 정적분석 실증', '정적분석 실증 결과',
-    '"정적분석 도구를 한 번 돌린 결과가 여러 제도의 요구를 동시에 채울 수 있는가"(연구질문 RQ3)를 팀원 B가 공개 시험 코드(NIST Juliet)와 공개 도구로 실험했습니다. 결과 파일은 B의 포크에 있고 팀 저장소에는 아직 없습니다. 팀 저장소에 들어오면 이 화면이 그 파일을 읽어 채워집니다.',
-    '지금은 이 화면에 결과를 반영하지 않아 빈 자리만 있습니다. 숫자가 없는 칸을 추정으로 채우지 않았습니다. 채워질 그래프 두 개는 "도구별로 몇 개 약점을 잡았나"와 "한 번 분석으로 제도별 요구를 몇 %나 채우나"입니다.') + `
+  const lead = '컴퓨터 프로그램의 글인 소스코드를 자동으로 읽어 보안약점을 찾아 주는 검사 도구가 있습니다. 이 검사를 한 번 돌린 결과가 여러 제도의 요구를 함께 채울 수 있는지(연구질문 RQ3)를 팀원 B가 실험했습니다. 약점이 일부러 들어 있는 공개 시험 코드(NIST Juliet C/C++ 1.3)를 무료 검사 도구 세 개로 검사했습니다.';
+  if (!DATA.ev) {
+    sec.innerHTML = viewHead('4장 · 정적분석 실증', '정적분석 실증 결과', lead) +
+      `<div class="note">실증 결과 파일(<code>${EV_DIR}</code>)을 읽지 못했습니다. 팀 저장소와 B의 배포 페이지 두 곳을 모두 확인했습니다. 인터넷 연결을 확인하고 새로 고치세요. 숫자를 추정으로 채우지 않았습니다.</div>`;
+    return;
+  }
+  const S = summarizeEvidence(), n = v => +v || 0, pct = (a, b) => b ? a / b * 100 : 0;
+  const all = EV_REGIMES.map(g => ({ ...g, c: S.cov(g.key, EV_ALL) }));
+  const [m44, m49, both] = all.map(g => g.c);
+  const exAll = S.det(EV_ALL, '정확'), subAll = S.det(EV_ALL, '하위');
+  const totalCases = exAll.cases + subAll.cases;
+  const ct = { ex: S.det('clang-tidy', '정확'), sub: S.det('clang-tidy', '하위') };
+  const ctSkipped = (ct.ex.cases - ct.ex.analyzable) + (ct.sub.cases - ct.sub.analyzable);
+  const topFp = [...DATA.ev.fp_by_rule].sort((a, b) => n(b.false_positives) - n(a.false_positives)).slice(0, 8);
+  const fpTop = EV_TOOLS.map(t => ({ t, v: S.fpTool[t] || 0 })).sort((a, b) => b.v - a.v)[0];
+  const TOOL_COLOR = { cppcheck: 'var(--q300)', 'clang-tidy': 'var(--q600)', flawfinder: 'var(--s1)' };
+
+  const kpi = (label, c, plain) => `<div class="card kpi"><div class="label">${esc(label)}</div>
+    <div class="value">${n(c.met_exact_any)}<span class="unit">/ ${n(c.testable_exact)}개</span></div>
+    <div class="plain">${plain}</div></div>`;
+
+  const covBars = all.map(g => `<div style="margin-bottom:14px">
+      <h4 class="small" style="margin-bottom:4px">${esc(g.short)} <span class="tiny">${esc(g.what)} ${n(g.c.items)}개</span></h4>
+      ${SVG.hbar({ items: [
+        { label: '시험할 수 있었던 것', value: n(g.c.testable_exact), color: 'var(--q300)', tip: `${g.short}: 전체 ${n(g.c.items)}개 가운데 번호가 같은 시험 코드가 있어 시험할 수 있었던 것 ${n(g.c.testable_exact)}개` },
+        { label: '한 건이라도 찾음', value: n(g.c.met_exact_any), color: 'var(--q600)', tip: `${g.short}: 번호가 같은 시험 코드에서 세 도구 가운데 하나라도 약점을 한 건 이상 찾은 것 ${n(g.c.met_exact_any)}개` },
+        { label: '절반 이상 찾음', value: n(g.c.met_exact_half), color: 'var(--s1)', tip: `${g.short}: 번호가 같은 시험 코드의 절반 이상에서 약점을 찾은 것 ${n(g.c.met_exact_half)}개` },
+      ], max: Math.max(...all.map(x => n(x.c.testable_exact))), labelW: 150, width: 520, barH: 18, gap: 6, unit: '개' })}
+      <p class="tiny">시험 코드가 없어 시험하지 못한 것 ${n(g.c.items) - n(g.c.testable)}개</p></div>`).join('');
+
+  const detRow = t => { const e = S.det(t, '정확'), s = S.det(t, '하위'); return { t, e, s }; };
+  const detRows = [...EV_TOOLS, EV_ALL].map(detRow);
+
+  sec.innerHTML = viewHead('4장 · 정적분석 실증', '정적분석 실증 결과', lead,
+    `분모는 목록 전체가 아니라 <b>시험할 수 있었던 항목 수</b>입니다. 약점 번호가 같은 시험 코드가 있어야 시험할 수 있습니다. 매뉴얼은 ${n(m44.items)}개 가운데 ${n(m44.testable_exact)}개, 행안부는 ${n(m49.items)}개 가운데 ${n(m49.testable_exact)}개가 그런 항목입니다. 이 화면의 숫자는 검사 도구의 성능 점수가 아니라 "검사 한 번의 결과가 두 제도에 함께 쓰일 수 있는가"를 보여 주는 예시입니다.`) + `
   <div class="grid g3" style="margin-bottom:18px">
-    <div class="card kpi"><div class="label">진행 상태</div><div class="value" style="font-size:1.4rem">${badge('대기', '반영 전')}</div><div class="plain">실험은 끝남(이슈 #14·#15). 결과는 B 포크의 <code>static-analysis/results/</code>에 있고, 오탐 유형의 사람 확인이 남음(이슈 #18)</div></div>
-    <div class="card kpi"><div class="label">실험 범위</div><div class="value" style="font-size:1.4rem">C/C++</div><div class="plain">RQ2(목록 비교)는 C·C++·Java 세 뷰를 모두 보지만, 실증은 공개 도구 지원이 가장 넓은 C/C++로 한정(기획안 v0.2 3장)</div></div>
-    <div class="card kpi"><div class="label">결과가 쓰이는 곳</div><div class="value" style="font-size:1.4rem">제언 ②·④</div><div class="plain">상호인정의 '비용 대비 효과'와 오탐 사유서 표준화의 근거. 지금은 그 칸이 "대기"</div></div>
+    ${kpi('두 제도가 함께 요구하는 약점', both, `두 목록에 함께 들어 있는 약점 번호 ${n(both.items)}개 가운데 ${n(both.testable_exact)}개를 시험할 수 있었고, 그중 ${n(both.met_exact_any)}개는 검사 한 번의 결과에서 약점을 찾았습니다. 이 결과 하나를 두 제도에 함께 낼 수 있습니다.${S.commonMet.length ? ` <span class="tiny">CWE-${S.commonMet.join(', CWE-')}</span>` : ''}`)}
+    ${kpi('매뉴얼 보안약점 44', m44, `${n(m44.items)}개 항목 가운데 시험할 수 있었던 ${n(m44.testable_exact)}개 중 ${n(m44.met_exact_any)}개에서 약점을 한 건 이상 찾았습니다.`)}
+    ${kpi('행안부 49', m49, `${n(m49.items)}개 항목 가운데 시험할 수 있었던 ${n(m49.testable_exact)}개 중 ${n(m49.met_exact_any)}개에서 약점을 한 건 이상 찾았습니다.`)}
   </div>
+
   <div class="grid g2">
-    <div class="card"><h3>도구별 탐지 수 <span class="sub">채워질 자리</span></h3><div class="placeholder">도구 × CWE 탐지 표. B6 결과 CSV(<code>static-analysis/results/</code>)가 팀 저장소에 들어오면 막대 그래프로 그립니다.</div></div>
-    <div class="card"><h3>1회 분석 → 제도별 충족률 <span class="sub">채워질 자리</span></h3><div class="placeholder">정적분석 한 번의 결과가 매뉴얼 44·행안부 49의 요구를 각각 몇 개나 채우는지. 분모는 시험할 수 있는 항목 수. B6 결과가 들어오면 막대 그래프로 그립니다.</div></div>
+    <div class="card">
+      <h3>검사 한 번으로 채운 항목 수 <span class="sub">세 도구의 결과를 합침</span></h3>
+      ${covBars}
+      <div class="note">"채웠다"의 기준을 바꾸면 숫자가 달라집니다. 두 제도 공통 약점은 한 건이라도 찾으면 ${n(both.met_exact_any)}개, 절반 이상 찾아야 하면 ${n(both.met_exact_half)}개입니다. 제도끼리 시험 결과를 인정하려면 이 기준부터 정해야 합니다.</div>
+      <p class="tiny" style="margin-top:8px">(탐색) 번호가 같지 않아도 그 약점에 속하는 더 좁은 약점의 시험 코드까지 넣어 세면 매뉴얼 ${n(m44.met_any)}/${n(m44.testable)}개, 행안부 ${n(m49.met_any)}/${n(m49.testable)}개, 두 제도 공통 ${n(both.met_any)}/${n(both.testable)}개입니다. 대표 숫자로 쓰지 않습니다.</p>
+    </div>
+    <div class="card">
+      <h3>도구마다 채운 항목 수 <span class="sub">한 건이라도 찾은 항목</span></h3>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>검사 도구</th>${all.map(g => `<th class="num">${esc(g.short)}</th>`).join('')}</tr></thead><tbody>
+        ${[...EV_TOOLS, EV_ALL].map(t => `<tr><td>${t === EV_ALL ? '<b>세 도구를 합치면</b>' : esc(t)}</td>${EV_REGIMES.map(g => { const c = S.cov(g.key, t); return `<td class="num">${t === EV_ALL ? '<b>' : ''}${n(c.met_exact_any)} / ${n(c.testable_exact)}${t === EV_ALL ? '</b>' : ''}</td>`; }).join('')}</tr>`).join('')}
+      </tbody></table></div>
+      <p class="small muted" style="margin-top:8px">도구 하나로는 세 도구를 합친 숫자에 못 미칩니다. 도구마다 찾는 약점이 다르기 때문입니다. clang-tidy는 분석하지 못한 시험 코드가 있어 분모가 작습니다.</p>
+
+      <h3 style="margin-top:18px">약점이 든 시험 코드에서 찾은 비율 <span class="sub">번호가 같은 시험 코드 ${fmt(exAll.cases)}개</span></h3>
+      ${SVG.hbar({ items: detRows.map(r => ({ label: r.t === EV_ALL ? '세 도구를 합치면' : r.t, value: pct(r.e.detected, r.e.analyzable), color: r.t === EV_ALL ? 'var(--q600)' : 'var(--q300)', tip: `${r.t}: 분석한 시험 코드 ${fmt(r.e.analyzable)}개 가운데 ${fmt(r.e.detected)}개에서 약점을 찾음` })), max: 100, labelW: 150, width: 520, barH: 18, gap: 6, valueFmt: v => fmt(v, 1), unit: '%' })}
+      <p class="tiny" style="margin-top:6px">막대에 마우스를 올리면 개수가 보입니다. (탐색) 더 좁은 약점의 시험 코드 ${fmt(subAll.cases)}개에서는 ${detRows.map(r => `${r.t === EV_ALL ? '합치면' : r.t} ${fmt(pct(r.s.detected, r.s.analyzable), 1)}%`).join(', ')}입니다.</p>
+    </div>
   </div>
-  <div class="card" style="margin-top:16px"><h3>이 실험이 답하려는 것</h3>
-    <ul class="bul">
-      <li><b>같은 코드를 한 번 분석한 결과</b>가 두 제도의 목록을 얼마나 동시에 채우는지. 겹침 탐색기의 공통 33개가 "목록상 겹침"이라면, 이것은 "실제 도구 결과상 겹침"입니다.</li>
-      <li><b>오탐(거짓경보)</b>이 어느 정도 나오는지. 제언 ④(오탐 사유서 표준화)의 근거가 됩니다.</li>
-      <li>결과를 "도구 성능 평가"가 아니라 <b>"복수 제도 충족도 예시"</b>로만 해석합니다(기획안 8장 위험 표).</li>
-    </ul></div>`;
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3>거짓 경보가 많이 나온 검사 <span class="sub">오탐 ${fmt(S.fpTotal)}건 가운데 위 ${topFp.length}개</span></h3>
+      ${SVG.hbar({ items: topFp.map(r => ({ label: r.rule.length > 26 ? '…' + r.rule.slice(-25) : r.rule, value: n(r.false_positives), color: TOOL_COLOR[r.tool], tip: `${r.tool} · ${r.rule}: 거짓 경보 ${fmt(n(r.false_positives))}건` })), labelW: 210, width: 560, barH: 18, gap: 6, unit: '건' })}
+      <p class="tiny" style="margin-top:6px">${EV_TOOLS.map(t => `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${TOOL_COLOR[t]};margin-right:4px"></span>${esc(t)} ${fmt(S.fpTool[t] || 0)}건`).join(' &nbsp; ')}</p>
+      <p class="small muted" style="margin-top:8px">시험 코드에는 약점을 고친 부분이 함께 들어 있습니다. 고친 부분에 그 약점과 관련된 경고가 나오면 거짓 경보(오탐)로 셌습니다. ${fmt(S.fpTotal)}건 가운데 ${fmt(fpTop.v)}건(${fmt(pct(fpTop.v, S.fpTotal))}%)이 ${esc(fpTop.t)}에서 나왔습니다. 이 숫자는 제언 ④(오탐 사유서 표준화)의 근거로 씁니다.</p>
+    </div>
+    <div class="card">
+      <h3>이 숫자를 읽을 때 알아 둘 것</h3>
+      <ul class="bul">
+        <li><b>도구 성능 평가가 아닙니다.</b> "복수 제도 충족도 예시"로만 해석합니다(기획안 8장 위험 표). 일부러 만든 시험 코드의 결과이므로 실제 무기체계 소프트웨어에 그대로 옮길 수 없습니다.</li>
+        <li><b>시험 범위는 C/C++입니다.</b> 시험 코드는 모두 ${fmt(totalCases)}개이고, 무료 도구 cppcheck 2.13.0, clang-tidy 18.1.3, flawfinder 2.0.19를 썼습니다. 상용 도구는 시험하지 않았습니다.</li>
+        <li><b>clang-tidy는 시험 코드 ${fmt(ctSkipped)}개를 분석하지 못했습니다.</b> 그 코드는 clang-tidy의 분모에서 뺐습니다.</li>
+        <li><b>거짓 경보의 유형 분류는 아직 넣지 않았습니다.</b> 표본을 사람이 따로 판정해 서로 맞춰 보는 중입니다(이슈 #18).</li>
+        <li><b>약점 번호의 판정 기준은 CWE 5.0입니다.</b> 겹침 탐색기는 CWE ${CWE_VER} 기준입니다. 이 화면의 대표 숫자는 두 버전에서 같다고 B가 결과 문서에 적었습니다.</li>
+      </ul>
+      <div class="note" style="margin-top:12px">숫자는 B의 결과 파일 <code>${EV_DIR}</code>의 <code>regime_coverage.csv</code>, <code>detection_by_cwe.csv</code>, <code>fp_by_rule.csv</code>에서 계산했습니다(${esc(DATA.evSource)}에서 읽음). 판정 규칙과 한계는 B의 <a href="https://github.com/minkwanchoi/seminar-team01/blob/b5-juliet/docs/정적분석_결과.md" target="_blank" rel="noopener">정적분석 결과 문서</a>에 있습니다.</div>
+    </div>
+  </div>`;
 };
 
 /* =========================================================
