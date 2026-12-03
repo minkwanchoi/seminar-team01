@@ -36,13 +36,17 @@ sudo apt-get update
 sudo apt-get install -y cppcheck clang-tidy clang flawfinder build-essential
 ```
 
-확인한 버전(우분투 24.04 기본 저장소)은 `logs/`의 실행 기록 첫머리에 적혀 있습니다. 도구 버전이 바뀌면 결과도 바뀔 수 있으니, B6 결과에는 실행 기록의 버전을 함께 적습니다.
+확인한 버전은 `logs/`의 실행 기록 첫머리에 적혀 있습니다. 도구 버전이 바뀌면 결과도 바뀔 수 있으니, B6 결과에는 실행 기록의 버전을 함께 적습니다.
+
+세 도구는 우분투 24.04 기본 저장소에서 설치했습니다(cppcheck·flawfinder는 `noble/universe`, clang-tidy-18은 `noble-updates/universe`). 2026-12-04에 `apt-cache policy`로 본 설치 판은 cppcheck `2.13.0-2ubuntu3`, clang-tidy-18 `1:18.1.3-1ubuntu1`, flawfinder `2.0.19-1.1`이고, `/etc/os-release`는 `Ubuntu 24.04.1 LTS`입니다.
 
 | 도구 | 하는 일 | 라이선스 |
 |---|---|---|
-| cppcheck | 의미 분석(널 포인터, 메모리 누수, 경계 초과 등) | GPL-3.0-or-later |
-| clang-tidy (clang-analyzer 포함) | 경로 민감 분석(`clang-analyzer-*`)과 버그·CERT 규칙(`bugprone-*`, `cert-*`) | Apache-2.0 WITH LLVM-exception |
+| cppcheck | 널 포인터, 메모리 누수, 경계 검사 등 검사 묶음(`cppcheck --doc`의 목록) | GPL-3.0-or-later |
+| clang-tidy (clang-analyzer 포함) | Clang 정적 분석기 검사(`clang-analyzer-*`)와 버그·CERT 규칙(`bugprone-*`, `cert-*`) | Apache-2.0 WITH LLVM-exception |
 | flawfinder | 위험 함수 호출을 찾는 어휘 분석. 결과에 CWE 번호를 붙임 | GPL-2.0-or-later |
+
+'하는 일' 칸의 근거는 설치한 판의 도구 문서입니다(2026-12-04 확인). cppcheck는 `cppcheck --doc`의 검사 제목(`Null pointer`, `Memory leaks`, `Bounds checking`), flawfinder는 man page의 "Flawfinder is a lexical analysis tool" 문장, clang-tidy는 실행 기록의 검사 이름입니다. clang-analyzer의 분석 방식(경로 민감 여부)은 근거를 확인 못 해 적지 않았습니다(설치한 clang-tidy man page에서 찾지 못함).
 
 라이선스는 우분투 24.04 패키지의 `/usr/share/doc/<패키지>/copyright`로 확인했습니다(2026-12-03. cppcheck `GPL-3+`, clang-tidy-18 `APACHE-2-LLVM-EXCEPTIONS`, flawfinder 'GPL 2 또는 그 뒤 판').
 

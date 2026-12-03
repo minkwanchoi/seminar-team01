@@ -52,10 +52,10 @@ class Check:
 
     def report(self, stage: str) -> None:
         if self.bad:
-            print(f"✗ {stage}: {len(self.bad)}/{self.n}개 어긋남")
+            print(f"[실패] {stage}: {len(self.bad)}/{self.n}개 어긋남")
             print("\n".join(self.bad))
             sys.exit(1)
-        print(f"✓ {stage}: {self.n}개 값이 모두 같음")
+        print(f"[통과] {stage}: {self.n}개 값이 모두 같음")
 
 
 # ── 1단계 ──
