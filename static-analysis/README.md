@@ -17,7 +17,7 @@ RQ3 "하나의 정적 분석 결과가 여러 제도의 요구를 함께 채울 
 | `clang_tidy_cwe.csv` | (B6) clang-tidy 검사 이름(과 메시지) → CWE 대응표. 연구팀이 정함 |
 | `sample_fp.py` | (B6) 오탐 후보에서 유형 분류용 표본(연습·검증)을 뽑음 |
 | `fp_codebook.md` | (B6) 오탐 유형 코드북 v1 |
-| `fp_codebook_v2.md` | (B6) 오탐 유형 코드북 v2. 검증 표본의 불일치를 보고 고침. 새 표본 `results/fp_holdout_v2.csv`로 검증(B_판정기록 J16-16) |
+| `fp_codebook_v2.md` | (B6) 오탐 유형 코드북 v2. 검증 표본의 불일치를 보고 고침. 새 표본 `results/fp_holdout_v2.csv`로 검증(B_판정기록 J16-16). B의 T-01·검토 기록은 `results/fp_holdout_v2_B.csv` |
 | `j16_agree.py` | (B6) 오탐 검증 표본의 개발자·검토자 판정 일치 계산(J16-10) |
 | `j16_human_agree.py` | (B6) 팀원 A 교차 판정과 에이전트 팀 최종 판정의 일치 계산(J16-4·J16-14). J16-5 기준에 못 미치면 종료 코드 1 |
 | `fp_judging_roles.md` | (B6) 오탐 판정 역할별 공통 지침(개발자·검토자·판정자) |
