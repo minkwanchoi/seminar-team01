@@ -141,8 +141,11 @@ B2~B4는 2026-10-22에 결과가 나왔고, 아래 판단은 이 문서를 만�
 | 행안부 49 항목: 같은 번호로 시험 가능 / 충족 / 엄격 | 17 / 7 / 5 (5.0·4.20 같음) | 같은 파일 (행안부 49, 세 도구 합집합) 행 | 같음 |
 | 두 제도 공통 CWE: 같은 번호로 시험 가능 / 충족 / 엄격 | 15 / 6 / 4 (5.0·4.20 같음) | 같은 파일 (두 제도 공통, 세 도구 합집합) 행 | 같음 |
 | (탐색) 정확+하위로 충족: 매뉴얼 / 행안부 / 공통 | 14 / 10 / 9 (5.0·4.20 같음) | 같은 파일 `met_any` | 같음 |
+| 도구별 충족(같은 번호, 한 건이라도): 매뉴얼 44 항목 / 행안부 49 항목 / 두 제도 공통 CWE | cppcheck 8 / 4 / 4, clang-tidy 8 / 5 / 4, flawfinder 2 / 2 / 2 (5.0·4.20 같음) | `static-analysis/results/regime_coverage.csv`의 도구별 행 `met_exact_any`(4.20은 커밋 `fa496a9`의 같은 파일) | `static-analysis/judge.py --run all-20261129` |
+| 두 제도 공통 CWE 중 충족·엄격 번호, 한쪽 제도에만 있는 충족 번호 | 충족 78·134·190·416·457·476, 그중 엄격 134·416·457·476, 매뉴얼 44에만 369·415·467·562, 행안부 49에만 242(49번 항목) (5.0·4.20 같음) | `static-analysis/results/b2_cwe_detection.csv`의 세 도구 합집합 행 `in_manual44`·`in_mois49`·`met_exact_any`·`met_exact_half` | 같음 |
+| (탐색) 하위 포함으로 더해진 공통 CWE | 119·404·676. 같은 번호 케이스가 119는 없고 404·676은 있으나 탐지 없음 (5.0·4.20 같음) | 같은 파일 세 도구 합집합 행 `met_any`=1·`met_exact_any`=0, `exact_cases` | 같음 |
 | (탐색) 하위 포함 시험 가능: 매뉴얼 / 행안부 / 공통 / 두 제도 합집합 | 31 / 25 / 22 / 38 (5.0; 4.20은 29 / 23 / 20 / 36) | 같은 파일 `testable`(세 도구 합집합 행) | 같음 |
-| Juliet C/C++로 시험할 수 없는 항목: 매뉴얼 / 행안부 | 13 / 24 (5.0; 4.20은 15 / 26) | 같은 파일의 `items` − `testable` | 같음 |
+| Juliet C/C++로 시험할 수 없는 항목: 매뉴얼 / 행안부 | 13 / 24 (5.0; 4.20은 15 / 26) | 같은 파일의 `items` − `testable`. 케이스 목록만으로 정해지는 수라 '탐색' 아님(GD-5 보충, B 결정 2026-12-03) | 같음 |
 | 검증 표본 설계 | 16건 = clang-tidy 8 + flawfinder 8(cppcheck 0). 언어: C 13·C++ 3(`file` 확장자). CWE 4.20 판정에서 뽑았고 5.0 판정에서 다시 뽑아도 같음 | `static-analysis/results/fp_holdout.csv`의 `tool`·`file` 열 | `sample_fp.py --run all-20261129 --set 검증 --exclude results/fp_sample.csv --per-tool 8 --seed 20261126`(출력을 기존 파일과 대조, 2026-11-29) |
 | 오탐 연습 표본 | 15건 = 도구마다 5건. CWE 4.20 판정에서 뽑았고 5.0 판정에서 다시 뽑아도 같음 | `static-analysis/results/fp_sample.csv` 행 수와 `tool` 열 | `sample_fp.py --run all-20261129 --per-tool 5 --seed 20261121`(출력을 기존 파일과 대조, 2026-11-29) |
 | 검증 표본 16건 개발자·검토자 유형 일치(J16-10) | 16/16, 기준선 13/16. 교차표(행=개발자, 열=검토자) 대각: 위험 함수 이름 기반 13, 값 범위 추론 한계 1, 다른 약점이 관련 CWE로 묶임 2, 나머지 칸 0 (CWE 5.0, 코드북 v1) | `static-analysis/results/fp_holdout_team.csv`의 `role`=C 개발자·C++ 개발자 행과 `role`=검토자 행의 `fp_type` | `static-analysis/j16_agree.py`(같은 계산을 결과 전에 scratchpad에 먼저 작성) |

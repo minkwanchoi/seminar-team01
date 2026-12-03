@@ -93,7 +93,7 @@ CWE 5.0 기준 결과(2026. 11. 29.). 4.20(2026. 11. 21.)과 다른 칸은 괄�
 
 - 출처: B2 72개는 `data/mapping_manual44.csv`·`mapping_mois49.csv`의 `cwe_ids` 합집합. 27·35개는 `juliet_summary.csv`의 match별 CWE 수, 1,286·439·847은 `juliet_cases.csv`의 행 수와 `match` 열, 158은 `platform`=windows 행 수
 
-B2의 나머지 45개 CWE(예: 89 SQL 삽입, 79 XSS, 352 CSRF, 502 역직렬화)는 Juliet C/C++에 케이스가 없습니다. 웹·자바 성격의 약점이 많아서이며, 이 실증으로는 그 항목의 충족도를 말할 수 없습니다.
+B2의 나머지 45개 CWE(예: 89 SQL 삽입, 79 XSS, 352 CSRF, 502 역직렬화)는 Juliet C/C++에 같은 번호 케이스가 없습니다. 그중 일부는 하위 CWE 케이스로만 볼 수 있고(탐색), 나머지는 이 실증으로 그 항목의 충족도를 말할 수 없습니다.
 
 `juliet_cases.csv`의 열:
 
