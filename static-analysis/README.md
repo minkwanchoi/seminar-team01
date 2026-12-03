@@ -38,9 +38,11 @@ sudo apt-get install -y cppcheck clang-tidy clang flawfinder build-essential
 
 | 도구 | 하는 일 | 라이선스 |
 |---|---|---|
-| cppcheck | 의미 분석(널 포인터, 메모리 누수, 경계 초과 등) | GPL-3.0 |
+| cppcheck | 의미 분석(널 포인터, 메모리 누수, 경계 초과 등) | GPL-3.0-or-later |
 | clang-tidy (clang-analyzer 포함) | 경로 민감 분석(`clang-analyzer-*`)과 버그·CERT 규칙(`bugprone-*`, `cert-*`) | Apache-2.0 WITH LLVM-exception |
 | flawfinder | 위험 함수 호출을 찾는 어휘 분석. 결과에 CWE 번호를 붙임 | GPL-2.0-or-later |
+
+라이선스는 우분투 24.04 패키지의 `/usr/share/doc/<패키지>/copyright`로 확인했습니다(2026-12-03. cppcheck `GPL-3+`, clang-tidy-18 `APACHE-2-LLVM-EXCEPTIONS`, flawfinder 'GPL 2 또는 그 뒤 판').
 
 세 도구는 설치해서 **실행만** 하고, 저장소에 넣거나 재배포하지 않습니다. 그래서 `requirements.txt`에도 넣지 않습니다(GPL 도구를 저장소 의존성으로 만들지 않기 위함).
 
