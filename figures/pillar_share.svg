@@ -174,7 +174,7 @@ L 724.312813 23.60625
     <g id="ytick_12">
      <g id="line2d_25"/>
      <g id="text_17">
-      <text style="font-size: 9px; font-family: 'Malgun Gothic', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #52514e" x="319.052812" y="356.855531" transform="rotate(-0 319.052812 356.855531)">CWE 5.0에서 폐기된 번호</text>
+      <text style="font-size: 9px; font-family: 'Malgun Gothic', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #52514e" x="319.052812" y="356.855531" transform="rotate(-0 319.052812 356.855531)">CWE 5.0 기준 폐기 번호</text>
      </g>
     </g>
     <g id="ytick_13">
