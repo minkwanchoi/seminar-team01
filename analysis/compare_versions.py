@@ -53,6 +53,13 @@ def summary_row(version: str, release: str) -> dict:
         "domestic_common_cwes": ";".join(map(str, common)),
         "manual44_mois_common": len(s[MANUAL44] & s[MOIS]),
         "manual44_mois_jaccard": jaccard(s[MANUAL44], s[MOIS]),
+        "mois_size": len(s[MOIS]),
+        # C 언어 시험 규칙 = 매뉴얼 부록 7의 '취약점 점검'(CWE-658 + 보안약점 점검 목록 44). 행안부 49와는 이 묶음으로 견준다(탐색, 판정기록 J28)
+        "c_rule_size": len(s[C_VIEW] | s[MANUAL44]),
+        "c_rule_mois_common": len((s[C_VIEW] | s[MANUAL44]) & s[MOIS]),
+        "c_rule_mois_jaccard": jaccard(s[C_VIEW] | s[MANUAL44], s[MOIS]),
+        "c_rule_mois_from_view_only": ";".join(map(str, sorted((s[C_VIEW] - s[MANUAL44]) & s[MOIS]))),
+        # C 뷰만 견준 값(시험 규칙의 일부만 본 것이라 겹침이 작게 나옴)
         "c_mois_common": len(s[C_VIEW] & s[MOIS]),
         "c_mois_jaccard": jaccard(s[C_VIEW], s[MOIS]),
         "views_mois_common": len(view_union & s[MOIS]),

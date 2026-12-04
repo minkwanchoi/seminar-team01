@@ -300,7 +300,7 @@
     <h2 id="t-key">한눈에 보기</h2>
     <ul class="keys" id="keys">
       <li><b>매뉴얼 보안약점 44 ↔ 행안부 49가 가장 크게 겹칩니다.</b> 공통 CWE 33개(Jaccard 0.46). 문서상 신뢰성 시험과 보안성 시험을 모두 받는 전장관리정보체계는 이 33개를 두 시험에서 각각 점검합니다.</li>
-      <li><b>매뉴얼 언어별 뷰와 행안부 49는 거의 겹치지 않습니다.</b> C 뷰와 공통 10개(Jaccard 0.06). 두 시험은 서로 다른 약점을 봅니다.</li>
+      <li><b>C 언어 시험 규칙(CWE-658 + 보안약점 44)은 행안부 49의 CWE 61개 중 34개를 담습니다.</b> Jaccard 0.21(CWE 단위, 탐색). 34개 중 33개는 보안약점 44에서 오고, C 뷰만으로 더해지는 것은 1개(CWE-242)입니다. C 뷰 하나만 견주면 공통 10개(Jaccard 0.06)라 겹침이 작게 보입니다.</li>
       <li><b>국내 다섯 목록 모두에 들어 있는 CWE는 세 개입니다.</b> CWE-476(NULL Pointer Dereference), CWE-495, CWE-496.</li>
       <li><b>해외 참고 사례와 견주면 국내 목록은 CWE Top 25의 17개(68%)를 덮습니다.</b> 빠진 8개는 접근 제어·인가(284·639·862·863), 입력 검증(20), 명령 주입(77), 정보 노출(200), 자원 소비(770)입니다.</li>
     </ul>
@@ -313,15 +313,24 @@
       <table class="stack">
         <thead><tr><th>시험·제도</th><th>요구 목록</th><th>이 페이지에서</th></tr></thead>
         <tbody>
-          <tr><td data-label="시험·제도">방사청 매뉴얼 신뢰성 시험 · 취약점 점검</td><td data-label="요구 목록">CWE-658(C)·659(C++)·660(Java)</td><td data-label="이 페이지에서">국내 비교 ✓</td></tr>
+          <tr><td data-label="시험·제도">방사청 매뉴얼 신뢰성 시험 · 취약점 점검</td><td data-label="요구 목록">CWE-658(C)·659(C++)·660(Java)과 보안약점 점검 목록(부록 7, 인쇄 7-10쪽 '시험 종류'). 세 뷰가 언어별 목록이므로 언어별 규칙은 '그 언어 뷰 + 44'로 읽음</td><td data-label="이 페이지에서">국내 비교 ✓ (뷰 따로, 뷰 + 44로도)</td></tr>
           <tr><td data-label="시험·제도">방사청 매뉴얼 신뢰성 시험 · 보안약점 점검</td><td data-label="요구 목록">보안약점 점검 목록 44개(현행 제2024-6호 부록 7)</td><td data-label="이 페이지에서">국내 비교 ✓</td></tr>
-          <tr><td data-label="시험·제도">보안성 시험(전장관리정보체계), 상호운용성 정보보호 시험(최민관, 2019), 국가 정보보안 기본지침</td><td data-label="요구 목록">행안부 구현단계 보안약점 49개</td><td data-label="이 페이지에서">국내 비교 ✓ (행안부 49로 대표)</td></tr>
+          <tr><td data-label="시험·제도">보안성 시험(전장관리정보체계에 한해 행안부 가이드 준수를 인증 도구로 시험, 매뉴얼 부록 7 인쇄 7-4·7-17쪽), 상호운용성 정보보호 시험(최민관, 2019), 국가 정보보안 기본지침</td><td data-label="요구 목록">행안부 구현단계 보안약점 49개</td><td data-label="이 페이지에서">국내 비교 ✓ (행안부 49로 대표)</td></tr>
           <tr><td data-label="시험·제도">해외 참고 사례</td><td data-label="요구 목록">CWE Top 25(2025), SEI CERT C·C++, CISQ 품질 측정</td><td data-label="이 페이지에서">참고 ✓ (국내 목록이 덮는 비율만)</td></tr>
           <tr><td data-label="시험·제도">코딩규칙 검증(MISRA 등)</td><td data-label="요구 목록">CWE 목록이 아님</td><td data-label="이 페이지에서">제외</td></tr>
           <tr><td data-label="시험·제도">보안성 검증(최민관, 2019), 보안측정, K-RMF, 품질검증 체크리스트</td><td data-label="요구 목록">세부 목록 비공개·미확정</td><td data-label="이 페이지에서">제외</td></tr>
           <tr><td data-label="시험·제도">사업별 확정 점검 목록</td><td data-label="요구 목록">도구·협의로 사업마다 정해지며 비공개</td><td data-label="이 페이지에서">제외(문서상 최대 범위만 비교)</td></tr>
         </tbody>
       </table>
+    </div>
+    <div class="note" role="note"><strong>언어별 시험 규칙으로 읽을 때(기준 가이드라인 ws-cwe-guide 2.1, 커밋 f70e708):</strong>
+      <ul>
+        <li>매뉴얼은 취약점 점검을 "소프트웨어 취약점 점검(CWE-658/659/660) 및 보안약점 점검 목록"으로 적습니다(부록 7, 인쇄 7-10쪽). 세 뷰는 C/C++/Java용 목록이므로 이 페이지는 언어별 규칙을 '그 언어 뷰 + 보안약점 44'로 읽습니다(B의 해석). 그래서 행안부 49와는 뷰만이 아니라 이 묶음으로도 견줍니다(<a href="#t-key">한눈에 보기</a> 둘째 줄, 탐색).</li>
+        <li>보안약점 44 가운데 28개는 어느 언어 뷰에도 없습니다(CWE 4.20·5.0, 4.10은 29개). 가이드는 이 중 14개가 행안부·KISA 가이드의 보안기능(인증·인가·암호·비밀번호·권한 등)이라 언어 뷰 기준 정적 분석 규칙만으로는 놓치기 쉽다고 적습니다. 이 28개 중 23개가 행안부 49에도 있어(CWE 4.20·5.0, 4.10은 29개 중 24개, 탐색), 뷰만 견주면 매뉴얼 44 ∩ 행안부 49의 공통 33개 중 23개가 빠집니다.</li>
+        <li>보안약점 44의 '중복 여부' 열 O 표시 25개는 "코딩규칙점검 및 취약점점검 항목과 중복되는 규칙으로 SW 신뢰성시험 수행 시 이를 고려하여 적용"하라는 뜻입니다(부록 7, 인쇄 7-11쪽).</li>
+        <li>매뉴얼은 보안약점을 추가로 식별하면 해당 규칙을 더해 적용하게 합니다(부록 7, 인쇄 7-10쪽). 가이드는 이 원칙으로 행안부·KISA 가이드의 CWE-611·295를 보조 항목으로 넣었고, 두 번호는 C 시험 규칙에 없고 행안부 49에만 있는 27개에 듭니다(CWE 4.20·5.0, 탐색).</li>
+        <li>세 언어 뷰의 합집합은 CWE 4.10에서 142개, 4.20·5.0에서 169개입니다. 사업이 어느 판을 기준으로 삼느냐에 따라 시험 규칙의 크기가 달라집니다(<a href="#t-ver">버전 간 비교</a>).</li>
+      </ul>
     </div>
   </section>
 
@@ -1120,12 +1129,17 @@
     const outside = [...flagged].filter(x => !views.has(x)).sort((a, b) => a - b);
     const common = m.filter(x => +x.n_sets === dom.length).map(x => x.cwe_id);
     const inter = (a, b) => [...sets[a]].filter(x => sets[b].has(x)).length;
+    // C 언어 시험 규칙 = 매뉴얼 부록 7의 '취약점 점검'(CWE-658 + 보안약점 점검 목록 44)
+    const cRule = new Set([...sets["매뉴얼·C (CWE-658)"], ...sets["매뉴얼 보안약점 44"]]);
     const refRow = n => r.find(x => x.reference === n);
     const summary = {
       release_date: cat.date, size_cwe658: sets["매뉴얼·C (CWE-658)"].size, size_cwe659: sets["매뉴얼·C++ (CWE-659)"].size,
       size_cwe660: sets["매뉴얼·Java (CWE-660)"].size, view_union: views.size, domestic_total: domAll.size,
       domestic_common: common.length, domestic_common_cwes: common.join(";"),
       manual44_mois_common: inter("매뉴얼 보안약점 44", "행안부 49"), manual44_mois_jaccard: jac(sets["매뉴얼 보안약점 44"], mois).toFixed(4),
+      mois_size: mois.size, c_rule_size: cRule.size, c_rule_mois_common: [...cRule].filter(x => mois.has(x)).length,
+      c_rule_mois_jaccard: jac(cRule, mois).toFixed(4),
+      c_rule_mois_from_view_only: [...sets["매뉴얼·C (CWE-658)"]].filter(x => !sets["매뉴얼 보안약점 44"].has(x) && mois.has(x)).sort((a, b) => a - b).join(";"),
       c_mois_common: inter("매뉴얼·C (CWE-658)", "행안부 49"), c_mois_jaccard: jac(sets["매뉴얼·C (CWE-658)"], mois).toFixed(4),
       views_mois_common: [...views].filter(x => mois.has(x)).length,
       manual44_flagged: flagged.size, manual44_flagged_outside_views: outside.length, manual44_flagged_outside_cwes: outside.join(";"),
@@ -1229,7 +1243,7 @@
     const pct = n => Math.round(n * 100);
     let html = `
       <li><b>매뉴얼 보안약점 44 ↔ 행안부 49가 가장 크게 겹칩니다.</b> 공통 CWE ${row.manual44_mois_common}개(Jaccard ${(+row.manual44_mois_jaccard).toFixed(2)}). 문서상 신뢰성 시험과 보안성 시험을 모두 받는 전장관리정보체계는 이 CWE들을 두 시험에서 각각 점검합니다.</li>
-      <li><b>매뉴얼 언어별 뷰와 행안부 49는 거의 겹치지 않습니다.</b> C 뷰와 공통 ${row.c_mois_common}개(Jaccard ${(+row.c_mois_jaccard).toFixed(2)}). 두 시험은 서로 다른 약점을 봅니다.</li>
+      <li><b>C 언어 시험 규칙(CWE-658 + 보안약점 44)은 행안부 49의 CWE ${row.mois_size}개 중 ${row.c_rule_mois_common}개를 담습니다.</b> Jaccard ${(+row.c_rule_mois_jaccard).toFixed(2)}(CWE 단위, 탐색). ${row.c_rule_mois_common}개 중 ${row.manual44_mois_common}개는 보안약점 44에서 오고, C 뷰만으로 더해지는 것은 ${row.c_rule_mois_common - row.manual44_mois_common}개${row.c_rule_mois_from_view_only ? `(CWE-${row.c_rule_mois_from_view_only.split(";").join("·")})` : ""}입니다. C 뷰 하나만 견주면 공통 ${row.c_mois_common}개(Jaccard ${(+row.c_mois_jaccard).toFixed(2)})라 겹침이 작게 보입니다.</li>
       <li><b>국내 다섯 목록 모두에 들어 있는 CWE는 ${ids.length}개입니다.</b> ${ids.map(id => `CWE-${id}${nameOf(id) ? `(${esc(nameOf(id))})` : ""}`).join(", ")}.</li>
       <li><b>해외 참고 사례와 견주면 국내 목록은 CWE Top 25의 ${row.top25_covered}개(${pct(row.top25_covered / row.top25_size)}%)를 덮습니다.</b>${missing.length ? ` 빠진 ${missing.length}개는 ${missText}입니다.` : ""}</li>`;
     if (vsummary.length > 1) {
@@ -1288,7 +1302,8 @@
       ["국내 목록 CWE 합계", v => v.domestic_total],
       ["국내 다섯 목록 공통", v => v.domestic_common],
       ["언어별 뷰 ∩ 행안부 49", v => v.views_mois_common],
-      ["C 뷰 ∩ 행안부 49 (Jaccard)", v => `${v.c_mois_common} (${(+v.c_mois_jaccard).toFixed(2)})`],
+      ["C 시험 규칙(CWE-658 + 보안약점 44) ∩ 행안부 49 (Jaccard, 탐색)", v => `${v.c_rule_mois_common} (${(+v.c_rule_mois_jaccard).toFixed(2)})`],
+      ["C 뷰만 ∩ 행안부 49 (Jaccard)", v => `${v.c_mois_common} (${(+v.c_mois_jaccard).toFixed(2)})`],
       ["매뉴얼 44 ∩ 행안부 49 (Jaccard)", v => `${v.manual44_mois_common} (${(+v.manual44_mois_jaccard).toFixed(2)})`],
       ["'중복' 표시 중 언어별 뷰에 없음", v => `${v.manual44_flagged_outside_views} / ${v.manual44_flagged}`],
       ["Top 25를 덮는 수", v => `${v.top25_covered} / ${v.top25_size}`],
