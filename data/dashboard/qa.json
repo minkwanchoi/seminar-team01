@@ -10,11 +10,11 @@
       "id": "q_overlap",
       "q": "두 제도(매뉴얼 44개와 행안부 49개)는 얼마나 겹치나요?",
       "keywords": ["겹치", "겹침", "공통", "교집합", "얼마나", "44", "49", "jaccard", "유사"],
-      "answer": "매뉴얼 보안약점 44개와 행안부 49개 항목(CWE로 풀면 61개)을 CWE 번호로 맞춰 보면 공통 항목이 {common_44_49}개입니다(CWE 4.20 기준). 두 목록을 합친 {union_44_49}개 가운데 {common_44_49}개가 양쪽에 다 있으니 Jaccard 유사도는 {jaccard_44_49}입니다. 매뉴얼 쪽에서 보면 44개의 {pct_44}%가 행안부 목록에도 있습니다.",
+      "answer": "매뉴얼 보안약점 44개와 행안부 49개 항목(CWE로 풀면 61개)을 CWE 번호로 맞춰 보면 공통 항목이 {common_44_49}개입니다(CWE 5.0 기준). 두 목록을 합친 {union_44_49}개 가운데 {common_44_49}개가 양쪽에 다 있으니 Jaccard 유사도는 {jaccard_44_49}입니다. 매뉴얼 쪽에서 보면 44개의 {pct_44}%가 행안부 목록에도 있습니다.",
       "status": "확인",
-      "source": "B의 겹침 계산 결과 overlap_pairs.csv(CWE 4.20, 2026-10-22), 이슈 #12",
+      "source": "B의 겹침 계산 결과 overlap_pairs.csv(CWE 5.0, 2026-11-29), 이슈 #12",
       "goto": "overlap",
-      "caveat": "매뉴얼의 C·C++·Java 뷰(언어별 CWE 목록)와 행안부 49는 Jaccard 기준으로 거의 겹치지 않습니다(0.06 안팎, CWE 4.20). Jaccard 기준으로는 '겹친다'는 말이 44 ↔ 49 사이에서 성립합니다. 공통 개수만 보면 언어 뷰 셋을 합친 것과 행안부 49도 16개가 겹칩니다."
+      "caveat": "매뉴얼의 C·C++·Java 뷰(언어별 CWE 목록)와 행안부 49는 Jaccard 기준으로 거의 겹치지 않습니다(0.06 안팎, CWE 5.0). Jaccard 기준으로는 '겹친다'는 말이 44 ↔ 49 사이에서 성립합니다. 공통 개수만 보면 언어 뷰 셋을 합친 것과 행안부 49도 16개가 겹칩니다."
     },
     {
       "id": "q_why_overlap",
@@ -32,7 +32,7 @@
       "keywords": ["top 25", "top25", "최신", "위협", "덮", "빠진", "누락", "해외"],
       "answer": "2025년 CWE Top 25 가운데 국내 다섯 목록 어디에라도 있는 항목은 {top25_covered}개({top25_pct}%)이고, 어느 목록에도 없는 항목이 {top25_missing}개입니다(CWE 4.20 기준). 빠진 번호는 {top25_missing_list}입니다.",
       "status": "확인",
-      "source": "B의 overlap_reference.csv(CWE 4.20)",
+      "source": "B의 overlap_reference.csv(CWE 5.0)",
       "goto": "overlap",
       "caveat": "Top 25는 겹침 계산에 넣지 않고 참고 기준으로만 봅니다(이슈 #12 합의). 또 Top 25 순위 변동의 일부는 계산 방식 변경 때문입니다(MITRE 2025 Key Insights)."
     },
