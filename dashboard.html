@@ -1191,7 +1191,7 @@ RENDER.proposals = (sec, param) => {
 
   sec.innerHTML = viewHead('6장 · 정책 제언', '정책 제언 평가판',
     '앞의 분석(겹침 숫자, 정적 분석 실증, 인정 조항 지도, 해외 사례)에서 나온 제언 네 가지를 같은 기준 세 개로 평가하고 순서를 정했습니다. 순서는 2026-10-24에 팀원 A가 정했고, 2026-12-05 B의 실증 결과를 본 뒤에도 그대로 두었습니다.',
-    '표의 색은 "하기 쉬운가"를 뜻합니다. 초록은 부처 안에서 문서만 고치면 되거나 한 기관이면 끝나는 것, 노랑은 규정을 새로 두거나 두 기관이 움직여야 하는 것, 주황은 세 기관과 분쟁 조정까지 필요한 것입니다. "효과 근거" 열의 <b>확인</b>은 B의 겹침·실증 결과로 효과를 숫자로 뒷받침했다는 뜻입니다(CWE 5.0). 비용은 금액 자료가 없어 모두 추정입니다. 행을 누르면 근거 전문이 아래에 펼쳐집니다.') + `
+    '표의 색은 "하기 쉬운가"를 뜻합니다. 초록은 부처 안에서 문서만 고치면 되거나 한 기관이면 끝나는 것, 노랑은 규정을 새로 두거나 두 기관이 움직여야 하는 것, 주황은 세 기관 이상이 움직여야 하는 것입니다. "효과 근거" 열의 <b>확인</b>은 B의 겹침·실증 결과로 효과를 숫자로 뒷받침했다는 뜻입니다(CWE 5.0). 비용은 금액 자료가 없어 모두 추정입니다. 행을 누르면 근거 전문이 아래에 펼쳐집니다.') + `
   <div class="prio">
     ${order.map((p, i) => `<a class="prio-card" href="#/proposals/${p.id}"><div class="rank">${i + 1}순위</div><div class="pn">${esc(p.num)} ${esc(p.name)}</div><p>${esc(p.plain)}</p><div class="tiny">${lv('legal', p.legal.level)} ${lv('coord', p.coord.level)} ${badge(p.effect.evidence, '효과 근거 ' + p.effect.evidence)}</div></a>`).join('')}
   </div>
@@ -1201,7 +1201,7 @@ RENDER.proposals = (sec, param) => {
     <table class="tbl prop-tbl"><thead><tr><th>순위</th><th>제언</th>${M.criteria.map(c => `<th data-tip="${esc(c.question)} — ${esc(c.plain)}">${esc(c.label)}</th>`).join('')}<th>관련 해외 사례</th></tr></thead><tbody>
       ${order.map((p, i) => `<tr class="prow" data-id="${p.id}"><td class="num">${i + 1}</td><td><b>${esc(p.num)} ${esc(p.name)}</b><div class="tiny">${esc(p.content)}</div></td><td>${lv('legal', p.legal.level)}</td><td>${lv('coord', p.coord.level)}<div class="tiny">${esc(p.coord.agencies.join(' · '))}</div></td><td>${badge(p.effect.evidence, p.effect.evidence === '확인' ? '근거 확인' : 'B 결과 대기')}${p.numbers.common ? `<div class="tiny">공통 ${p.numbers.common}개 · Jaccard ${fmt(p.numbers.jaccard, 2)}</div>` : ''}${p.numbers.top25_missing ? `<div class="tiny">Top 25 미포함 ${p.numbers.top25_missing} · 뷰 합집합 ${p.numbers.union_410}→${p.numbers.union_420}</div>` : ''}${p.numbers.recognition_clauses ? `<div class="tiny">인정 조항 ${p.numbers.recognition_clauses}곳 중 결과 수준 ${p.numbers.result_level_clauses}</div>` : ''}${p.numbers.common_met ? `<div class="tiny">1회 분석으로 공통 CWE ${p.numbers.common_testable}개 중 ${p.numbers.common_met}개 탐지</div>` : ''}${p.numbers.fp_total ? `<div class="tiny">오탐으로 센 지적 ${fmt(p.numbers.fp_total)}건 중 ${p.numbers.fp_flawfinder}건이 한 도구</div>` : ''}</td><td>${p.case_link ? `<a href="#/cases">${esc(caseName(p.case_link))}</a>` : '—'}</td></tr>`).join('')}
     </tbody></table>
-    <div class="legend-row" style="margin-top:10px"><span><i class="lv lv-good">초록</i> 문서 개정 수준 · 1개 기관</span><span><i class="lv lv-mid">노랑</i> 규정 신설(훈령·지시) · 2개 기관</span><span><i class="lv lv-bad">주황</i> 3개 기관 + 분쟁 조정</span><span>${badge('추정')} 네 제언 모두 "법률 개정 불필요"라는 판단은 추정</span></div>
+    <div class="legend-row" style="margin-top:10px"><span><i class="lv lv-good">초록</i> 문서 개정 수준 · 1개 기관</span><span><i class="lv lv-mid">노랑</i> 규정 신설(훈령·지시) · 2개 기관</span><span><i class="lv lv-bad">주황</i> 3개 기관 이상(분쟁 조정 포함)</span><span>${badge('추정')} 네 제언 모두 "법률 개정 불필요"라는 판단은 추정</span></div>
   </div>
   <div id="propDetail">${propState.open ? detail(P.proposals.find(p => p.id === propState.open) || order[0]) : ''}</div>
 
