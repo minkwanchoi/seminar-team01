@@ -302,9 +302,9 @@
       <li><b>매뉴얼 보안약점 44 ↔ 행안부 49가 가장 크게 겹칩니다.</b> 공통 CWE 33개(Jaccard 0.46). 문서상 신뢰성 시험과 보안성 시험을 모두 받는 전장관리정보체계는 이 33개를 두 시험에서 각각 점검합니다.</li>
       <li><b>언어별 시험 규칙(그 언어 뷰 + 보안약점 44)은 행안부 49의 CWE 61개 중 C 규칙이 34개, C++ 규칙이 35개, Java 규칙이 38개를 담습니다(탐색).</b> Jaccard는 C 0.21, C++ 0.23, Java 0.26입니다(CWE 단위, 탐색). 세 규칙 모두 공통 가운데 33개는 보안약점 44에서 오고, 언어 뷰로만 더해지는 것은 C 1개(CWE-242), C++ 2개(CWE-242·543), Java 5개(CWE-95·246·382·502·543)입니다(탐색). C 뷰 하나만 견주면 공통 10개(Jaccard 0.06)라 겹침이 작게 보입니다.</li>
       <li><b>국내 다섯 목록 모두에 들어 있는 CWE는 세 개입니다.</b> CWE-476(NULL Pointer Dereference), CWE-495, CWE-496.</li>
-      <li><b>해외 참고 사례와 견주면 국내 목록은 CWE Top 25의 17개(68%)를 덮습니다.</b> 빠진 8개는 접근 제어·인가(284·639·862·863), 입력 검증(20), 명령 주입(77), 정보 노출(200), 자원 소비(770)입니다.</li>
+      <li><b>해외 참고 사례와 견주면 국내 목록은 CWE Top 25의 17개(68%)를 덮습니다.</b> 빠진 8개는 입력값 검증 20번, 주입(Injection) 77번, 민감정보 노출 200번, 접근 제어 284·639·862·863번, 자원 생애주기 관리 770번입니다.</li>
     </ul>
-    <p class="lead" id="keys-basis">기준: CWE <span class="curVer">5.0</span>(위 버전 선택을 따름). 목록: 매뉴얼 보안약점 44·매뉴얼 C 뷰(CWE-658)·언어별 시험 규칙(C: CWE-658, C++: CWE-659, Java: CWE-660 + 보안약점 44)·행안부 49·국내 다섯 목록·CWE Top 25(2025). 출처: <a href="data/cwe/version_summary.csv">data/cwe/version_summary.csv</a>의 <code>manual44_mois_*</code>·<code>c_rule_mois_*</code>·<code>cpp_rule_mois_*</code>·<code>java_rule_mois_*</code>·<code>c_mois_*</code>·<code>domestic_common_cwes</code>·<code>top25_*</code>·<code>view_union</code>·<code>views_mois_common</code> 열(버전을 견주는 마지막 줄은 두 버전을 줄 안에 적음). 수치 추적: docs/B_판정기록.md 수치 추적표(J28·J30 행 포함).</p>
+    <p class="lead" id="keys-basis">기준: CWE <span class="curVer">5.0</span>(위 버전 선택을 따름). 목록: 매뉴얼 보안약점 44·매뉴얼 C 뷰(CWE-658)·언어별 시험 규칙(C: CWE-658, C++: CWE-659, Java: CWE-660 + 보안약점 44)·행안부 49·국내 다섯 목록·CWE Top 25(2025). 출처: <a href="data/cwe/version_summary.csv">data/cwe/version_summary.csv</a>의 <code>manual44_mois_*</code>·<code>c_rule_mois_*</code>·<code>cpp_rule_mois_*</code>·<code>java_rule_mois_*</code>·<code>c_mois_*</code>·<code>domestic_common_cwes</code>·<code>top25_*</code>·<code>view_union</code>·<code>views_mois_common</code> 열(버전을 견주는 마지막 줄은 두 버전을 줄 안에 적음). Top 25에서 빠진 번호는 data/cwe/v&lt;버전&gt;/overlap_reference.csv의 Top 25 행 <code>missing_cwes</code>, 그 범주는 같은 폴더 overlap_matrix.csv의 <code>category_ko</code> 열. 수치 추적: docs/B_판정기록.md 수치 추적표(J28·J30 행 포함).</p>
   </section>
 
   <section aria-labelledby="t-scope">
@@ -327,7 +327,7 @@
     <div class="note" role="note"><strong>언어별 시험 규칙으로 읽을 때(기준 가이드라인 ws-cwe-guide 2.1, 커밋 f70e708):</strong>
       <ul>
         <li>매뉴얼은 취약점 점검을 "소프트웨어 취약점 점검(CWE-658/659/660) 및 보안약점 점검 목록"으로 적습니다(부록 7, 인쇄 7-10쪽). 세 뷰는 C/C++/Java용 목록이므로 이 페이지는 언어별 규칙을 '그 언어 뷰 + 보안약점 44'로 읽습니다(B의 해석). 그래서 행안부 49와는 뷰만이 아니라 이 묶음으로도 견줍니다(<a href="#t-key">한눈에 보기</a> 둘째 줄, 탐색).</li>
-        <li>보안약점 44 가운데 28개는 어느 언어 뷰에도 없습니다(CWE 4.20·5.0, 4.10은 29개). 가이드는 이 중 14개가(가이드 기준 CWE 5.0) 행안부·KISA 가이드의 보안기능(인증·인가·암호·비밀번호·권한 등)이라 언어 뷰 기준 정적 분석 규칙만으로는 놓치기 쉽다고 적습니다. 이 28개 중 23개가 행안부 49에도 있어(CWE 4.20·5.0, 4.10은 29개 중 24개, 탐색), 세 언어 뷰를 모두 합쳐 견줘도 매뉴얼 44 ∩ 행안부 49의 공통 33개 중 23개가 빠집니다. 언어 뷰 하나만 견주면 빠지는 수는 이보다 적지 않습니다.</li>
+        <li>보안약점 44 가운데 28개는 어느 언어 뷰에도 없습니다(CWE 4.20·5.0, 4.10은 29개). 가이드는 이 중 14개가(가이드 기준 CWE 5.0) 행안부·KISA 가이드의 보안기능(인증·인가·암호·비밀번호·권한 등)이라 언어 뷰 기준 정적 분석 규칙만으로는 놓치기 쉽다고 적습니다. 이 28개 중 23개가 행안부 49에도 있어(CWE 4.20·5.0, 4.10은 29개 중 24개, 탐색), 세 언어 뷰를 모두 합쳐 견줘도 매뉴얼 44 ∩ 행안부 49의 공통 33개 중 23개가 빠집니다.</li>
         <li>보안약점 44의 '중복 여부' 열 O 표시 25개(CWE 버전과 무관)는 "코딩규칙점검 및 취약점점검 항목과 중복되는 규칙으로 SW 신뢰성시험 수행 시 이를 고려하여 적용"하라는 뜻입니다(부록 7, 인쇄 7-11쪽).</li>
         <li>매뉴얼은 보안약점을 추가로 식별하면 해당 규칙을 더해 적용하게 합니다(부록 7, 인쇄 7-10쪽). 가이드는 이 원칙으로 행안부·KISA 가이드의 CWE-611·295를 보조 항목으로 넣었고, 두 번호는 C 시험 규칙에 없고 행안부 49에만 있는 27개에 듭니다(CWE 4.20·5.0, 탐색).</li>
         <li>세 언어 뷰의 합집합은 CWE 4.10에서 142개, 4.20·5.0에서 169개입니다. 사업이 어느 판을 기준으로 삼느냐에 따라 시험 규칙의 크기가 달라집니다(<a href="#t-ver">버전 간 비교</a>).</li>
@@ -383,7 +383,7 @@
     <p class="lead">MITRE는 CWE를 버전마다 고칩니다. 매뉴얼 시험확인서 예시 양식이 적은 CWE 4.10과 최신 버전을 같은 방법으로 계산해 나란히 놓았습니다.
       국내 목록 번호는 그대로이고, 언어별 뷰(658·659·660)의 구성이 바뀌면서 결과가 달라집니다.</p>
     <div class="table-wrap scope"><table id="verTable"></table></div>
-    <p class="lead">출처: <a href="data/cwe/version_summary.csv">data/cwe/version_summary.csv</a>의 버전별 행(C·C++·Java 시험 규칙 행은 <code>c_rule_mois_*</code>·<code>cpp_rule_mois_*</code>·<code>java_rule_mois_*</code>의 <code>common</code>·<code>jaccard</code>, C 뷰만 행은 <code>c_mois_common</code>·<code>c_mois_jaccard</code> 열). 수치 추적: docs/B_판정기록.md 수치 추적표.</p>
+    <p class="lead">출처: <a href="data/cwe/version_summary.csv">data/cwe/version_summary.csv</a>의 버전별 행(언어 뷰 크기 행은 <code>size_cwe658</code>·<code>size_cwe659</code>·<code>size_cwe660</code>, 국내 다섯 목록 합집합이 덮는 수 행은 <code>top25_covered</code>·<code>top25_size</code>·<code>cert_covered</code>·<code>cert_size</code>·<code>cisq_covered</code>·<code>cisq_size</code>, 언어별 뷰 합집합 ∩ 행안부 49 행은 <code>views_mois_common</code>, C·C++·Java 시험 규칙 행은 <code>c_rule_mois_*</code>·<code>cpp_rule_mois_*</code>·<code>java_rule_mois_*</code>의 <code>common</code>·<code>jaccard</code>, C 뷰만 행은 <code>c_mois_common</code>·<code>c_mois_jaccard</code> 열). 수치 추적: docs/B_판정기록.md 수치 추적표('언어별 뷰 658 / 659 / 660 크기', '해외 참고 사례를 국내 목록이 덮는 수', '언어별 뷰 합집합 ∩ 행안부 49', '(탐색, J28)'·'(탐색, J30)' 시험 규칙 행 등).</p>
     <h3 class="sub-h">목록별로 늘거나 빠진 CWE</h3>
     <div id="verDiff"></div>
     <div id="verDetail" aria-live="polite"></div>
@@ -1319,9 +1319,9 @@
       ["C 뷰만 ∩ 행안부 49 (Jaccard)", v => `${v.c_mois_common} (${(+v.c_mois_jaccard).toFixed(2)})`],
       ["매뉴얼 44 ∩ 행안부 49 (Jaccard)", v => `${v.manual44_mois_common} (${(+v.manual44_mois_jaccard).toFixed(2)})`],
       ["'중복' 표시 중 언어별 뷰에 없음", v => `${v.manual44_flagged_outside_views} / ${v.manual44_flagged}`],
-      ["Top 25를 덮는 수", v => `${v.top25_covered} / ${v.top25_size}`],
-      ["SEI CERT C·C++를 덮는 수", v => `${v.cert_covered} / ${v.cert_size}`],
-      ["CISQ를 덮는 수", v => `${v.cisq_covered} / ${v.cisq_size}`],
+      ["국내 다섯 목록 합집합이 덮는 Top 25 수", v => `${v.top25_covered} / ${v.top25_size}`],
+      ["국내 다섯 목록 합집합이 덮는 SEI CERT C·C++ 수", v => `${v.cert_covered} / ${v.cert_size}`],
+      ["국내 다섯 목록 합집합이 덮는 CISQ 수", v => `${v.cisq_covered} / ${v.cisq_size}`],
       ["성격별 범주(CWE-1400) 출처", v => {
         const u = userVersions[v.version];
         const src = u ? u.categorySource : versionRows.find(x => x.version === v.version).category_source;
