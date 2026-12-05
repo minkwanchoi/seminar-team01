@@ -1144,7 +1144,7 @@ RENDER.stakeholders = (sec) => {
     <text x="${(pad.l + W - pad.r) / 2}" y="${H - 12}" text-anchor="middle" class="lbl">제도가 바뀔 때 받는 영향 → 큼</text>
     <text x="18" y="${(pad.t + H - pad.b) / 2}" text-anchor="middle" class="lbl" transform="rotate(-90 18 ${(pad.t + H - pad.b) / 2})">제도를 바꿀 권한 → 큼</text>
     ${[1, 5].map(v => `<text x="${px(v)}" y="${H - pad.b + 16}" text-anchor="middle" style="font-size:11px">${v === 1 ? '작음' : '큼'}</text><text x="${pad.l - 10}" y="${py(v) + 4}" text-anchor="end" style="font-size:11px">${v === 1 ? '작음' : '큼'}</text>`).join('')}
-    ${pts.map(p => `<g data-tip="<b>${esc(p.name)}</b> (${esc(p.group)})<br>역할: ${esc(p.role)}<br>관심(추정): ${esc(p.interest)}">
+    ${pts.map(p => `<g data-tip="<b>${esc(p.name)}</b> (${esc(p.group)})<br>역할: ${esc(p.role)}<br>관심(${esc(p.interest_status || '추정')}): ${esc(p.interest)}">
       <circle cx="${p.x}" cy="${p.y}" r="16" class="hit"/>
       <circle cx="${p.x}" cy="${p.y}" r="9" fill="${GROUP_SERIES[p.group]}" stroke="var(--surface)" stroke-width="2"/>
       <text x="${p.x + (seen[p.impact + ',' + p.power] > 1 ? p.lx : 0)}" y="${p.y + p.ly}" text-anchor="middle" class="lbl" style="font-size:11.5px">${esc(p.name)}</text></g>`).join('')}
@@ -1157,10 +1157,11 @@ RENDER.stakeholders = (sec) => {
     <h3>영향 × 권한 지도 ${badge('추정', '위치는 추정')}</h3>
     <div class="legend-row" style="margin-bottom:6px">${Object.entries(GROUP_SERIES).map(([g, c]) => `<span><i class="sw" style="background:${c};border-radius:50%"></i>${esc(g)} — ${esc(S._meta.groups[g])}</span>`).join('')}</div>
     <figure>${scatter}<figcaption>그림 8. 가로는 제도가 바뀔 때 받는 영향, 세로는 제도를 바꿀 권한(각 1~5, 추정). 점에 마우스를 올리면 역할과 관심이 보입니다. 같은 자리의 점은 옆으로 조금 비켰습니다. 출처: briefing 6장 그림 2를 열 곳으로 넓힘</figcaption></figure>
+    <p class="tiny" style="margin-top:6px">${badge('추정')} 배치 기준: ${esc(S._meta.axis_rule || '')}</p>
   </div>
   <div class="card tbl-wrap" style="margin-top:16px">
     <table class="tbl"><thead><tr><th>주체</th><th>구분</th><th>제도에서 맡는 역할 ${badge('확인')}</th><th>상호인정에 대한 관심 ${badge('추정')}</th><th>관련 제도</th></tr></thead><tbody>
-      ${list.map(s => `<tr><td><b>${esc(s.name)}</b></td><td><span class="owner" style="--c:${GROUP_SERIES[s.group]}">${esc(s.group)}</span></td><td>${esc(s.role)}</td><td>${esc(s.interest)}</td><td>${s.institutions.map(id => { const i = DATA.inst.institutions.find(x => x.id === id); return i ? `<a href="#/institutions/${id}">${esc(i.short)}</a>` : ''; }).filter(Boolean).join(', ')}</td></tr>`).join('')}
+      ${list.map(s => `<tr><td><b>${esc(s.name)}</b></td><td><span class="owner" style="--c:${GROUP_SERIES[s.group]}">${esc(s.group)}</span></td><td>${esc(s.role)}<div class="tiny">근거: ${rich(s.role_basis || '')}</div></td><td>${esc(s.interest)} ${badge(s.interest_status || '추정', '관심 근거: ' + (s.interest_status || '추정'))}<div class="tiny">${esc(s.interest_basis || '')}</div></td><td>${s.institutions.map(id => { const i = DATA.inst.institutions.find(x => x.id === id); return i ? `<a href="#/institutions/${id}">${esc(i.short)}</a>` : ''; }).filter(Boolean).join(', ')}</td></tr>`).join('')}
     </tbody></table></div>
   <div class="note" style="margin-top:14px">제언 ②(시험 결과 상호인정)는 결정 기관 세 곳(국방부·방위사업청·행정안전부)이 함께 움직이고 분쟁 조정 주체를 정해야 합니다. 어느 기관이 조정을 맡을지는 이 연구에서 정하지 않았습니다.</div>`;
 };
@@ -1189,8 +1190,8 @@ RENDER.proposals = (sec, param) => {
   </div>`;
 
   sec.innerHTML = viewHead('6장 · 정책 제언', '정책 제언 평가판',
-    '앞의 분석(겹침 숫자, 인정 조항 지도, 해외 사례)에서 나온 제언 네 가지를 같은 기준 세 개로 평가하고 순서를 정했습니다. 순서는 2026-10-24에 팀원 A가 결정했습니다.',
-    '표의 색은 "하기 쉬운가"를 뜻합니다. 초록은 부처 안에서 문서만 고치면 되거나 한 기관이면 끝나는 것, 노랑은 규정을 새로 두거나 두 기관이 움직여야 하는 것, 주황은 세 기관과 분쟁 조정까지 필요한 것입니다. "효과 근거" 열의 <b>대기</b>는 B의 실증 결과가 나와야 채워진다는 뜻이고, 그 전에는 효과를 숫자로 말하지 않습니다. 행을 누르면 근거 전문이 아래에 펼쳐집니다.') + `
+    '앞의 분석(겹침 숫자, 정적 분석 실증, 인정 조항 지도, 해외 사례)에서 나온 제언 네 가지를 같은 기준 세 개로 평가하고 순서를 정했습니다. 순서는 2026-10-24에 팀원 A가 정했고, 2026-12-05 B의 실증 결과를 본 뒤에도 그대로 두었습니다.',
+    '표의 색은 "하기 쉬운가"를 뜻합니다. 초록은 부처 안에서 문서만 고치면 되거나 한 기관이면 끝나는 것, 노랑은 규정을 새로 두거나 두 기관이 움직여야 하는 것, 주황은 세 기관과 분쟁 조정까지 필요한 것입니다. "효과 근거" 열의 <b>확인</b>은 B의 겹침·실증 결과로 효과를 숫자로 뒷받침했다는 뜻입니다(CWE 5.0). 비용은 금액 자료가 없어 모두 추정입니다. 행을 누르면 근거 전문이 아래에 펼쳐집니다.') + `
   <div class="prio">
     ${order.map((p, i) => `<a class="prio-card" href="#/proposals/${p.id}"><div class="rank">${i + 1}순위</div><div class="pn">${esc(p.num)} ${esc(p.name)}</div><p>${esc(p.plain)}</p><div class="tiny">${lv('legal', p.legal.level)} ${lv('coord', p.coord.level)} ${badge(p.effect.evidence, '효과 근거 ' + p.effect.evidence)}</div></a>`).join('')}
   </div>
@@ -1198,7 +1199,7 @@ RENDER.proposals = (sec, param) => {
   <div class="card tbl-wrap" style="margin-top:16px">
     <div class="toolbar"><h3 style="margin:0">평가 표 <span class="sub">기준 세 개 · 제언평가_초안_2026-10-24</span></h3><span class="spacer"></span><button class="btn" id="propExport">내보내기(마크다운)</button></div>
     <table class="tbl prop-tbl"><thead><tr><th>순위</th><th>제언</th>${M.criteria.map(c => `<th data-tip="${esc(c.question)} — ${esc(c.plain)}">${esc(c.label)}</th>`).join('')}<th>관련 해외 사례</th></tr></thead><tbody>
-      ${order.map((p, i) => `<tr class="prow" data-id="${p.id}"><td class="num">${i + 1}</td><td><b>${esc(p.num)} ${esc(p.name)}</b><div class="tiny">${esc(p.content)}</div></td><td>${lv('legal', p.legal.level)}</td><td>${lv('coord', p.coord.level)}<div class="tiny">${esc(p.coord.agencies.join(' · '))}</div></td><td>${badge(p.effect.evidence, p.effect.evidence === '확인' ? '근거 확인' : 'B 결과 대기')}${p.numbers.common ? `<div class="tiny">공통 ${p.numbers.common}개 · Jaccard ${fmt(p.numbers.jaccard, 2)}</div>` : ''}${p.numbers.top25_missing ? `<div class="tiny">Top 25 미포함 ${p.numbers.top25_missing} · 뷰 합집합 ${p.numbers.union_410}→${p.numbers.union_420}</div>` : ''}${p.numbers.recognition_clauses ? `<div class="tiny">인정 조항 ${p.numbers.recognition_clauses}곳 중 결과 수준 ${p.numbers.result_level_clauses}</div>` : ''}</td><td>${p.case_link ? `<a href="#/cases">${esc(caseName(p.case_link))}</a>` : '—'}</td></tr>`).join('')}
+      ${order.map((p, i) => `<tr class="prow" data-id="${p.id}"><td class="num">${i + 1}</td><td><b>${esc(p.num)} ${esc(p.name)}</b><div class="tiny">${esc(p.content)}</div></td><td>${lv('legal', p.legal.level)}</td><td>${lv('coord', p.coord.level)}<div class="tiny">${esc(p.coord.agencies.join(' · '))}</div></td><td>${badge(p.effect.evidence, p.effect.evidence === '확인' ? '근거 확인' : 'B 결과 대기')}${p.numbers.common ? `<div class="tiny">공통 ${p.numbers.common}개 · Jaccard ${fmt(p.numbers.jaccard, 2)}</div>` : ''}${p.numbers.top25_missing ? `<div class="tiny">Top 25 미포함 ${p.numbers.top25_missing} · 뷰 합집합 ${p.numbers.union_410}→${p.numbers.union_420}</div>` : ''}${p.numbers.recognition_clauses ? `<div class="tiny">인정 조항 ${p.numbers.recognition_clauses}곳 중 결과 수준 ${p.numbers.result_level_clauses}</div>` : ''}${p.numbers.common_met ? `<div class="tiny">1회 분석으로 공통 CWE ${p.numbers.common_testable}개 중 ${p.numbers.common_met}개 탐지</div>` : ''}${p.numbers.fp_total ? `<div class="tiny">오탐으로 센 지적 ${fmt(p.numbers.fp_total)}건 중 ${p.numbers.fp_flawfinder}건이 한 도구</div>` : ''}</td><td>${p.case_link ? `<a href="#/cases">${esc(caseName(p.case_link))}</a>` : '—'}</td></tr>`).join('')}
     </tbody></table>
     <div class="legend-row" style="margin-top:10px"><span><i class="lv lv-good">초록</i> 문서 개정 수준 · 1개 기관</span><span><i class="lv lv-mid">노랑</i> 규정 신설(훈령·지시) · 2개 기관</span><span><i class="lv lv-bad">주황</i> 3개 기관 + 분쟁 조정</span><span>${badge('추정')} 네 제언 모두 "법률 개정 불필요"라는 판단은 추정</span></div>
   </div>
