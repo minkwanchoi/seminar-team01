@@ -3,7 +3,7 @@
 > 국방 소프트웨어에 적용되는 여러 보안·품질 시험 제도의 요구 항목을 하나의 기준(CWE)으로 맞춰 비교하고, 한 번의 시험 결과를 여러 제도에서 함께 인정받는 방안을 제안하는 팀 프로젝트입니다.
 
 - **제도·정책 대시보드(팀원 A)**: https://suyoungi.github.io/seminar-team01/dashboard.html — 제도 9개 카드, 표준 채택 매트릭스, 겹침 탐색기, 해외 사례, 제언 평가판, 용어 풀이, 데이터에 물어보기
-- **CWE 겹침 연구도구(팀원 B)**: https://minkwanchoi.github.io/seminar-team01/overlap.html
+- **CWE 겹침 연구도구(팀원 B)**: https://suyoungi.github.io/seminar-team01/overlap.html
 - 기획안 전문: [기획안.md](기획안.md)
 - 제도 분석 브리핑(팀원 A 초안): https://suyoungi.github.io/seminar-team01/briefing.html
 - 연구 배경·목적·필요성(출처 포함 초안): [docs/01_연구배경.md](docs/01_연구배경.md)
@@ -69,7 +69,7 @@ NIST SARD의 Juliet 시험용 C/C++ 코드 가운데 위 CWE에 해당하는 것
 | 도구 | 만든 사람 | 주소 | 무엇을 하나 |
 |---|---|---|---|
 | 제도·정책 대시보드 `dashboard.html` | 팀원 A | https://suyoungi.github.io/seminar-team01/dashboard.html | 제도 9개 카드와 상세, 표준 채택 매트릭스, 겹침 탐색기(B의 결과 파일을 읽음), 해외 사례, 이해관계자 지도, 제언 평가판, 출처·한계, 용어 풀이, 데이터에 물어보기, 인쇄 보기(보고서 PDF용) |
-| CWE 겹침 연구도구 `overlap.html` | 팀원 B | https://minkwanchoi.github.io/seminar-team01/overlap.html | 국내 목록 5개의 겹침 히트맵, 내 CWE 목록 비교, CWE 파일 불러오기, 정적 분석 실증 |
+| CWE 겹침 연구도구 `overlap.html` | 팀원 B | https://suyoungi.github.io/seminar-team01/overlap.html | 국내 목록 5개의 겹침 히트맵, 내 CWE 목록 비교, CWE 파일 불러오기, 정적 분석 실증 |
 
 ### 대시보드 화면
 
@@ -79,7 +79,7 @@ NIST SARD의 Juliet 시험용 C/C++ 코드 가운데 위 CWE에 해당하는 것
 | 제도 지도 | 1장 | 제도 9개 카드·상세 페이지·제·개정 연표, 내 제도 추가(CSV) |
 | 채택 매트릭스 | 2장 | 제도 × 국제표준 격자. 색은 "얼마나 그대로 가져왔나" |
 | 겹침 탐색기 | 3장 | 목록 5개의 Jaccard 히트맵, 두 목록 고르기, 해외 참고 목록을 덮는 비율 |
-| 실증 결과 | 4장 | B의 정적분석 결과. 검사 한 번으로 채운 제도별 항목 수, 도구별 탐지 비율, 거짓 경보가 많은 검사. 결과 파일은 B의 배포 페이지에서 읽음(임시) |
+| 실증 결과 | 4장 | B의 정적분석 결과. 검사 한 번으로 채운 제도별 항목 수, 도구별 탐지 비율, 거짓 경보가 많은 검사. 결과 파일은 팀 저장소의 `static-analysis/results/`에서 읽음(없으면 B의 배포 페이지) |
 | 해외 사례 · 이해관계자 | 5장 | CCRA·미국 RMF·DO-330이 무엇을 통일했나, 영향×권한 지도 |
 | 제언 평가판 | 6장 | 제언 4개(② → ① → ④ → ③)를 기준 3개로 평가 |
 | 출처·한계 · 용어 풀이 · 물어보기 | 7장·부록 | 자료 24건 상태, 확인 못 한 것 10건, 용어 20개, 준비된 질문 13개 |
@@ -99,7 +99,7 @@ python3 -m http.server 8000
 ### 데이터
 
 - `data/dashboard/`: 대시보드가 읽는 데이터 파일 9개와 설명(README.md). 내용은 `docs/`의 조사 문서에서 옮김
-- `data/cwe/v4.20/overlap_*.csv`: B의 겹침 계산 결과. 대시보드는 이 파일을 그대로 읽고 다시 계산하지 않음(팀 저장소에 없으면 B 포크의 배포 페이지에서 임시로 읽음)
+- `data/cwe/v5.0/overlap_*.csv`: B의 겹침 계산 결과(CWE 5.0). 대시보드는 이 파일을 그대로 읽고 다시 계산하지 않음(팀 저장소에서 읽지 못하면 B 포크의 배포 페이지에서 읽음). 다른 버전 결과는 `data/cwe/v4.10/`·`v4.20/`·`v4.21/`에 있음
 - `docs/`: A2 국내 제도 근거 법령, A3 인정 규정 지도, A4 해외 상호인정 사례, 자료목록
 
 ## 진행 단계

@@ -966,7 +966,7 @@ RENDER.overlap = (sec) => {
       <h3>목록 크기와 고유 항목 <span class="sub">그 목록에만 있는 항목 수</span></h3>
       ${SVG.hbar({ items: o.overlap_summary.map(r => ({ label: SET_SHORT[r.set], value: +r.size, color: 'var(--q300)', tip: `${r.set}: 전체 ${r.size}개, 이 목록에만 있는 것 ${r.unique}개` })), labelW: 150, width: 520, unit: '개' })}
       <figcaption>그림 6. CWE ${CWE_VER} 기준. Java 뷰는 ${sum[sets[2]].size}개 가운데 ${sum[sets[2]].unique}개가 Java에만 있는 항목이고, 매뉴얼 보안약점 44는 ${sum[sets[3]].unique}개만 고유합니다. 즉 44개 목록은 대부분 다른 목록과 겹치는 "공통 성격"의 목록입니다.</figcaption>
-      <div class="note" style="margin-top:12px">내 CWE 목록을 넣어 이 다섯 목록과 비교하려면 B의 연구도구 <a href="${B_PAGES}overlap.html" target="_blank" rel="noopener">overlap.html</a>을 쓰세요. 이 화면은 B의 결과 파일을 읽기만 합니다(${esc(DATA.overlapSource)}에서 읽음).</div>
+      <div class="note" style="margin-top:12px">내 CWE 목록을 넣어 이 다섯 목록과 비교하려면 B의 연구도구 <a href="overlap.html" target="_blank" rel="noopener">overlap.html</a>을 쓰세요. 이 화면은 B의 결과 파일을 읽기만 합니다(${esc(DATA.overlapSource)}에서 읽음).</div>
     </div>
   </div>`;
 
