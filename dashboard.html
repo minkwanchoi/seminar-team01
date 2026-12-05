@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>국방 SW 시험 제도 대시보드</title>
+<title>국방 SW 시험 기준 대시보드 · 팀 최종 합본</title>
 <meta name="description" content="국방 SW 보안·품질 시험 기준의 중복 분석과 상호인정 방안 — 팀원 A(정책) 분석 결과를 탐색하는 대시보드">
 <style>
 /* ---------- 색·글꼴 토큰 (dataviz 기본 팔레트, 검증본) ---------- */
@@ -80,6 +80,12 @@ main { padding: 28px 0 80px; }
 section.view { display: none; }
 section.view.on { display: block; }
 body.print-all section.view { display: block; margin-bottom: 48px; page-break-before: always; }
+body.print-all #v-tool { display: none; }
+/* B 연구도구: 같은 저장소의 overlap.html을 그대로 불러와 보여 줌 */
+.tool-bar { position: sticky; top: 60px; z-index: 10; padding: 8px 0; margin-bottom: 10px; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px); }
+.tool-bar .chip { cursor: pointer; text-decoration: none; }
+.tool-bar .chip.on { border-color: var(--ink-2); color: var(--ink); font-weight: 600; }
+.tool-frame { width: 100%; height: 1600px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: block; }
 .view-head { margin-bottom: 18px; }
 .view-head .eyebrow { font-size: .78rem; font-weight: 700; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; }
 .view-head h2 { font-size: 1.55rem; margin: 4px 0 6px; }
@@ -287,8 +293,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 <header class="top">
   <div class="wrap">
     <a class="logo" href="#/home">
-      <span class="mark">A</span>
-      <span class="t">국방 SW 시험 제도 대시보드<small>중복 분석과 상호인정 방안 · 팀원 A(정책 분석)</small></span>
+      <span class="mark">01</span>
+      <span class="t">국방 SW 시험 기준 대시보드<small>중복 분석과 상호인정 방안 · 팀 최종 합본(A 정책 분석, B 기술 분석)</small></span>
     </a>
     <nav class="tabs" id="tabs"></nav>
     <div class="hdr-tools">
@@ -308,6 +314,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; }
   <section class="view" data-view="adoption" id="v-adoption"></section>
   <section class="view" data-view="overlap" id="v-overlap"></section>
   <section class="view" data-view="evidence" id="v-evidence"></section>
+  <section class="view" data-view="tool" id="v-tool"></section>
   <section class="view" data-view="cases" id="v-cases"></section>
   <section class="view" data-view="stakeholders" id="v-stakeholders"></section>
   <section class="view" data-view="proposals" id="v-proposals"></section>
@@ -318,10 +325,10 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 
 <footer>
   <div class="wrap">
-    <span>seminar-team01 · 팀원 A 작업분</span>
+    <span>seminar-team01 · 팀 최종 합본: 정책 화면은 팀원 A, CWE 겹침과 정적 분석은 팀원 B</span>
     <span>데이터: <a href="data/dashboard/README.md">data/dashboard/</a> · 겹침 숫자: B의 <span id="ovSrc">data/cwe/v4.20</span></span>
-    <span>AI 활용 고지: 1차 작성 Claude Code, 원문 대조·검토 팀원 A</span>
-    <span><a href="https://github.com/suyoungi/seminar-team01">저장소</a> · <a href="briefing.html">브리핑(초안)</a> · <a href="https://minkwanchoi.github.io/seminar-team01/overlap.html">B의 겹침 연구도구</a></span>
+    <span>AI 활용 고지: 1차 작성 Claude Code, 원문 대조와 검토는 각 팀원</span>
+    <span><a href="https://github.com/suyoungi/seminar-team01">저장소</a> · <a href="briefing.html">브리핑(초안)</a> · <a href="#/tool">B의 겹침 연구도구</a> (<a href="overlap.html">따로 열기</a>)</span>
   </div>
 </footer>
 <div id="tip"></div>
@@ -346,6 +353,7 @@ const VIEWS = [
   { id: 'adoption',     tab: '채택 매트릭스', title: '표준 채택 매트릭스' },
   { id: 'overlap',      tab: '겹침 탐색기',   title: '겹침 탐색기' },
   { id: 'evidence',     tab: '실증 결과',     title: '정적분석 실증 결과' },
+  { id: 'tool',         tab: 'B 연구도구',    title: 'CWE 겹침 연구도구(팀원 B)' },
   { id: 'cases',        tab: '해외 사례',     title: '해외 상호인정 사례' },
   { id: 'stakeholders', tab: '이해관계자',    title: '이해관계자 지도' },
   { id: 'proposals',    tab: '제언 평가판',   title: '정책 제언 평가판' },
@@ -491,6 +499,7 @@ $('#btnTheme').addEventListener('click', () => {
   const r = document.documentElement; const dark = r.dataset.theme !== 'dark';
   r.dataset.theme = dark ? 'dark' : 'light'; $('#btnTheme').textContent = dark ? '밝게' : '어둡게';
   try { localStorage.setItem('dash-theme', r.dataset.theme); } catch (e) {}
+  syncToolTheme();
 });
 try { const t = localStorage.getItem('dash-theme'); if (t) { document.documentElement.dataset.theme = t; $('#btnTheme').textContent = t === 'dark' ? '밝게' : '어둡게'; } } catch (e) {}
 $('#btnPrint').addEventListener('click', () => {
@@ -567,7 +576,7 @@ RENDER.home = (sec) => {
     <a href="#/cases"><span class="k">5장</span><span class="t">해외 사례</span><span class="d">다른 나라는 어떻게 인정하나</span></a>
     <a href="#/proposals"><span class="k">6장</span><span class="t">제언 평가판</span><span class="d">무엇을 먼저 할 것인가</span></a>
   </div>
-  <p class="tiny" style="margin-top:8px">그 밖에 <a href="#/evidence">실증 결과</a>(B의 정적분석) · <a href="#/stakeholders">이해관계자</a> · <a href="#/sources">출처·한계</a> · <a href="#/glossary">용어 풀이</a></p>
+  <p class="tiny" style="margin-top:8px">그 밖에 <a href="#/evidence">실증 결과</a>(B의 정적분석) · <a href="#/tool">B 연구도구</a>(겹침 히트맵, 내 목록 비교, CWE 찾아보기) · <a href="#/stakeholders">이해관계자</a> · <a href="#/sources">출처·한계</a> · <a href="#/glossary">용어 풀이</a></p>
 
   <hr class="sep">
   <div class="ask-banner">
@@ -1319,6 +1328,58 @@ RENDER.ask = (sec) => {
   $('#askQ').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
   $('#askChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { $('#askQ').value = b.dataset.q; go(); } });
   const ex = $('#askExport'); if (ex) ex.addEventListener('click', () => download('물어보기_기록.md', askState.history.map(h => `## ${h.q}\n\n${h.a}\n\n근거: ${h.src}\n`).join('\n'), 'text/markdown'));
+};
+
+/* =========================================================
+   B 연구도구: overlap.html(팀원 B)을 고치지 않고 이 화면 안에 불러옴
+   ========================================================= */
+const TOOL_SECS = [
+  ['t-key', '한눈에 보기'], ['t-scope', '비교 대상'], ['t-size', '목록별 CWE 수'], ['t-hm', '겹침 히트맵'],
+  ['t-grp', '약점 성격'], ['t-ref', '해외 참고'], ['t-ver', '버전 비교'], ['t-mine', '내 목록 비교'],
+  ['t-load', 'CWE 파일 불러오기'], ['t-fig', '그림'], ['t-tbl', 'CWE 찾아보기'], ['t-sa', '정적 분석 실증'],
+  ['limits', '범위와 한계'], ['t-license', '출처·이용 조건'],
+];
+const TOOL_CSS = `.brandbar, .sidenav, header .toc, header .topbar, header h1 { display: none !important; }
+  main { display: block !important; max-width: none !important; padding: 12px 18px 32px !important; }
+  html, body { overflow: hidden !important; }`;
+let toolFrame = null;
+function toolDoc() { try { return toolFrame && toolFrame.contentDocument; } catch (e) { return null; } }
+function syncToolTheme() { const d = toolDoc(); if (d && d.documentElement) d.documentElement.dataset.theme = document.documentElement.dataset.theme || 'light'; }
+function fitTool() { const d = toolDoc(); if (d && d.body) toolFrame.style.height = Math.max(600, d.documentElement.scrollHeight) + 'px'; }
+function toolJump(id, smooth = true) {
+  const d = toolDoc(); const el = d && d.getElementById(id);
+  $$('#toolChips .chip').forEach(c => c.classList.toggle('on', c.dataset.id === id));
+  if (!el) return;
+  const y = toolFrame.getBoundingClientRect().top + window.scrollY + el.getBoundingClientRect().top - 120;
+  window.scrollTo({ top: Math.max(0, y), behavior: smooth ? 'smooth' : 'instant' });
+}
+RENDER.tool = (sec, param) => {
+  if (!toolFrame) {
+    sec.innerHTML = viewHead('기술 분석 · 팀원 B', 'CWE 겹침 연구도구',
+      '팀원 B가 만든 연구도구를 그대로 불러온 화면입니다. 목록 5개의 겹침, CWE 버전 비교, 내 CWE 목록 비교, 정적 분석 실증을 봅니다. 숫자와 판정은 B의 결과 파일(<code>data/cwe/</code>, <code>static-analysis/results/</code>)에서 읽습니다.',
+      '아래 단추를 누르면 그 절로 이동합니다. 화면 위쪽의 <b>CWE 버전</b> 선택은 이 화면 안의 수치에만 적용됩니다. 넓게 보려면 <a href="overlap.html" target="_blank" rel="noopener">새 창에서 열기</a>.')
+      + '<div class="tool-bar no-print"><div class="chips" id="toolChips">' + TOOL_SECS.map(([id, n]) => '<a class="chip" data-id="' + id + '" href="#/tool/' + id + '">' + esc(n) + '</a>').join('') + '</div></div>'
+      + '<iframe class="tool-frame" id="toolFrame" src="overlap.html" title="CWE 겹침 연구도구(팀원 B)"></iframe>';
+    toolFrame = $('#toolFrame');
+    toolFrame.addEventListener('load', () => {
+      const d = toolDoc(); if (!d) return;
+      const st = d.createElement('style'); st.textContent = TOOL_CSS; d.head.appendChild(st);
+      syncToolTheme();
+      // B 화면 안의 목차 링크(#t-…)는 바깥 창을 움직여 그 절로 보냄
+      d.addEventListener('click', e => {
+        const a = e.target.closest('a[href^="#"]'); if (!a) return;
+        const id = a.getAttribute('href').slice(1); if (!id || !d.getElementById(id)) return;
+        e.preventDefault(); location.hash = '#/tool/' + id;
+      });
+      fitTool();
+      try { new ResizeObserver(fitTool).observe(d.body); } catch (e) { setInterval(fitTool, 1000); }
+      const want = location.hash.split('/')[2];
+      if (want) setTimeout(() => toolJump(want, false), 300);
+    });
+    return;
+  }
+  if (param) requestAnimationFrame(() => requestAnimationFrame(() => toolJump(param)));
+  else $$('#toolChips .chip').forEach(c => c.classList.remove('on'));
 };
 
 /* =========================================================
