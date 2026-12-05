@@ -16,6 +16,7 @@ DATA_DIR = ROOT / "data"
 CWE_DIR = DATA_DIR / "cwe"
 FIXED = {"cwe_id", "cwe", "name", "abstraction", "pillar", "pillar_name", "category", "category_ko", "n_sets"}
 MANUAL44, MOIS, C_VIEW = "매뉴얼 보안약점 44", "행안부 49", "매뉴얼·C (CWE-658)"
+CPP_VIEW, JAVA_VIEW = "매뉴얼·C++ (CWE-659)", "매뉴얼·Java (CWE-660)"
 
 
 def versions() -> pd.DataFrame:
@@ -59,6 +60,15 @@ def summary_row(version: str, release: str) -> dict:
         "c_rule_mois_common": len((s[C_VIEW] | s[MANUAL44]) & s[MOIS]),
         "c_rule_mois_jaccard": jaccard(s[C_VIEW] | s[MANUAL44], s[MOIS]),
         "c_rule_mois_from_view_only": ";".join(map(str, sorted((s[C_VIEW] - s[MANUAL44]) & s[MOIS]))),
+        # C++·Java 시험 규칙도 같은 방식(그 언어 뷰 + 보안약점 44)으로 행안부 49와 견준다(탐색, 판정기록 J30)
+        "cpp_rule_size": len(s[CPP_VIEW] | s[MANUAL44]),
+        "cpp_rule_mois_common": len((s[CPP_VIEW] | s[MANUAL44]) & s[MOIS]),
+        "cpp_rule_mois_jaccard": jaccard(s[CPP_VIEW] | s[MANUAL44], s[MOIS]),
+        "cpp_rule_mois_from_view_only": ";".join(map(str, sorted((s[CPP_VIEW] - s[MANUAL44]) & s[MOIS]))),
+        "java_rule_size": len(s[JAVA_VIEW] | s[MANUAL44]),
+        "java_rule_mois_common": len((s[JAVA_VIEW] | s[MANUAL44]) & s[MOIS]),
+        "java_rule_mois_jaccard": jaccard(s[JAVA_VIEW] | s[MANUAL44], s[MOIS]),
+        "java_rule_mois_from_view_only": ";".join(map(str, sorted((s[JAVA_VIEW] - s[MANUAL44]) & s[MOIS]))),
         # C 뷰만 견준 값(시험 규칙의 일부만 본 것이라 겹침이 작게 나옴)
         "c_mois_common": len(s[C_VIEW] & s[MOIS]),
         "c_mois_jaccard": jaccard(s[C_VIEW], s[MOIS]),
