@@ -1,0 +1,1401 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>국방 SW 시험 기준 대시보드 · 팀 최종 합본</title>
+<meta name="description" content="국방 SW 보안·품질 시험 기준의 중복 분석과 상호인정 방안 — 팀원 A(정책) 분석 결과를 탐색하는 대시보드">
+<style>
+/* ---------- 색·글꼴 토큰 (dataviz 기본 팔레트, 검증본) ---------- */
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9; --surface: #ffffff; --surface-2: #f1f3f6; --line: #e3e6ea; --line-2: #cfd4da;
+  --ink: #0f172a; --ink-2: #475569; --ink-3: #7c8794;
+  --brand: #1e3a8a; --brand-soft: #e8eefb; --accent: #2a78d6;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
+  --q100:#cde2fb; --q150:#b7d3f6; --q200:#9ec5f4; --q250:#86b6ef; --q300:#6da7ec; --q350:#5598e7; --q400:#3987e5; --q450:#2a78d6; --q500:#256abf; --q550:#1c5cab; --q600:#184f95; --q650:#104281; --q700:#0d366b;
+  --good:#0ca30c; --warn:#fab219; --serious:#ec835a; --critical:#d03b3b;
+  --good-bg:#e4f6e4; --warn-bg:#fff3d6; --serious-bg:#fde7dd; --critical-bg:#fbe1e1; --neutral-bg:#eceff3; --neutral:#5b6572;
+  --shadow: 0 1px 2px rgba(15,23,42,.05), 0 4px 14px rgba(15,23,42,.05);
+  --radius: 14px;
+  --font: -apple-system, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg:#131416; --surface:#1a1b1e; --surface-2:#222327; --line:#2c2e33; --line-2:#3b3e45;
+    --ink:#f0efec; --ink-2:#c3c2b7; --ink-3:#8f948f;
+    --brand:#9fb6f0; --brand-soft:#1f2a44; --accent:#3987e5;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#008300; --s7:#9085e9; --s8:#e66767;
+    --good-bg:#15301a; --warn-bg:#3a2d0c; --serious-bg:#3c2217; --critical-bg:#3b1a1a; --neutral-bg:#2a2d33; --neutral:#aab2bd;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#131416; --surface:#1a1b1e; --surface-2:#222327; --line:#2c2e33; --line-2:#3b3e45;
+  --ink:#f0efec; --ink-2:#c3c2b7; --ink-3:#8f948f;
+  --brand:#9fb6f0; --brand-soft:#1f2a44; --accent:#3987e5;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#008300; --s7:#9085e9; --s8:#e66767;
+  --good-bg:#15301a; --warn-bg:#3a2d0c; --serious-bg:#3c2217; --critical-bg:#3b1a1a; --neutral-bg:#2a2d33; --neutral:#aab2bd;
+  --shadow: none;
+}
+
+/* ---------- 기본 ---------- */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.65; font-size: 15.5px; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3, h4 { line-height: 1.3; margin: 0; letter-spacing: -.01em; }
+p { margin: 0; }
+button { font: inherit; cursor: pointer; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+.muted { color: var(--ink-2); }
+.small { font-size: .88rem; }
+.tiny { font-size: .8rem; color: var(--ink-3); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- 머리 ---------- */
+header.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; gap: 14px; min-height: 60px; }
+.logo { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.logo .mark { width: 32px; height: 32px; border-radius: 9px; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: .9rem; letter-spacing: .02em; }
+.logo .t { font-weight: 700; font-size: 1.02rem; }
+.logo .t small { display: block; font-weight: 400; font-size: .74rem; color: var(--ink-3); line-height: 1.2; }
+nav.tabs { display: flex; gap: 2px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+nav.tabs::-webkit-scrollbar { display: none; }
+nav.tabs a { padding: 7px 11px; border-radius: 9px; color: var(--ink-2); font-size: .9rem; white-space: nowrap; }
+nav.tabs a:hover { background: var(--surface-2); text-decoration: none; }
+nav.tabs a.on { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+.hdr-tools { display: flex; gap: 6px; align-items: center; }
+.hdr-tools .asof { font-size: .78rem; color: var(--ink-3); white-space: nowrap; }
+.iconbtn { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 9px; padding: 6px 10px; font-size: .82rem; white-space: nowrap; }
+.iconbtn:hover { background: var(--surface-2); }
+@media (max-width: 1100px) { .hdr-tools .asof { display: none; } }
+@media (max-width: 760px) { .logo .t small { display: none; } header.top .wrap { gap: 8px; } }
+
+/* ---------- 본문 공통 ---------- */
+main { padding: 28px 0 80px; }
+section.view { display: none; }
+section.view.on { display: block; }
+body.print-all section.view { display: block; margin-bottom: 48px; page-break-before: always; }
+body.print-all #v-tool { display: none; }
+/* B 연구도구: 같은 저장소의 overlap.html을 그대로 불러와 보여 줌 */
+.tool-bar { position: sticky; top: 60px; z-index: 10; padding: 8px 0; margin-bottom: 10px; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px); }
+.tool-bar .chip { cursor: pointer; text-decoration: none; }
+.tool-bar .chip.on { border-color: var(--ink-2); color: var(--ink); font-weight: 600; }
+.tool-frame { width: 100%; height: 1600px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: block; }
+.view-head { margin-bottom: 18px; }
+.view-head .eyebrow { font-size: .78rem; font-weight: 700; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; }
+.view-head h2 { font-size: 1.55rem; margin: 4px 0 6px; }
+.view-head .lead { color: var(--ink-2); max-width: 820px; }
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+@media (max-width: 960px) { .g4 { grid-template-columns: repeat(2,1fr); } .g3 { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 640px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } body { font-size: 15px; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); }
+.card h3 { font-size: 1.02rem; margin-bottom: 10px; }
+.card h3 .sub { font-weight: 400; color: var(--ink-3); font-size: .85rem; margin-left: 6px; }
+.kpi .label { font-size: .84rem; color: var(--ink-2); }
+.kpi .value { font-size: 2.1rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; margin: 4px 0 2px; }
+.kpi .unit { font-size: 1rem; font-weight: 600; color: var(--ink-2); margin-left: 2px; }
+.kpi .plain { font-size: .86rem; color: var(--ink-2); margin-top: 6px; }
+.kpi .src { margin-top: 10px; }
+.howto { border-left: 4px solid var(--accent); background: var(--brand-soft); border-radius: 10px; padding: 12px 16px; margin: 14px 0 0; display: flex; gap: 12px; align-items: flex-start; }
+.howto b { color: var(--brand); white-space: nowrap; }
+.howto p { color: var(--ink); }
+.note { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; font-size: .9rem; color: var(--ink-2); }
+.stack > * + * { margin-top: 16px; }
+hr.sep { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+
+/* 배지: 상태색 + 글자. 색만으로 뜻을 전하지 않음 */
+.badge { display: inline-flex; align-items: center; gap: 4px; font-size: .72rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; vertical-align: 1px; white-space: nowrap; line-height: 1.5; }
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge.ok { background: var(--good-bg); color: var(--good); }
+.badge.sec { background: var(--warn-bg); color: #8a5a00; }
+.badge.guess { background: var(--serious-bg); color: #a7431e; }
+.badge.todo { background: var(--critical-bg); color: var(--critical); }
+.badge.plan { background: var(--neutral-bg); color: var(--neutral); }
+.badge.info { background: var(--brand-soft); color: var(--brand); }
+.badge.mine { background: var(--brand-soft); color: var(--brand); }
+:root[data-theme="dark"] .badge.sec, :root:not([data-theme="light"]) .badge.sec { color: #f3c45a; }
+:root[data-theme="dark"] .badge.guess, :root:not([data-theme="light"]) .badge.guess { color: #f2a07e; }
+.badge.lg { font-size: .8rem; padding: 3px 10px; }
+
+/* 표 */
+table.tbl { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.tbl th, .tbl td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl th { font-size: .78rem; color: var(--ink-3); font-weight: 700; letter-spacing: .03em; background: var(--surface-2); }
+.tbl tr:hover td { background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
+.tbl-wrap { overflow-x: auto; }
+
+/* 버튼·칩 */
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 8px 14px; font-size: .9rem; font-weight: 600; }
+.btn:hover { background: var(--surface-2); text-decoration: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { filter: brightness(1.05); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 4px 11px; font-size: .84rem; }
+.chip.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 14px; }
+.toolbar .spacer { flex: 1; }
+
+/* 툴팁 */
+#tip { position: fixed; z-index: 50; pointer-events: none; background: var(--ink); color: var(--bg); font-size: .82rem; padding: 7px 10px; border-radius: 8px; max-width: 320px; box-shadow: 0 6px 20px rgba(0,0,0,.2); opacity: 0; transition: opacity .08s; line-height: 1.45; }
+#tip.on { opacity: 1; }
+
+/* 그래프 공통 */
+svg.chart { width: 100%; height: auto; display: block; font-family: var(--font); }
+svg.chart text { fill: var(--ink-2); font-size: 12px; }
+svg.chart .axis { stroke: var(--line-2); stroke-width: 1; }
+svg.chart .grid { stroke: var(--line); stroke-width: 1; }
+svg.chart .lbl { fill: var(--ink); font-weight: 600; }
+svg.chart .hit { fill: transparent; }
+figure { margin: 0; }
+figcaption { font-size: .82rem; color: var(--ink-3); margin-top: 8px; }
+
+/* 홈 */
+.hero { background: linear-gradient(135deg, var(--brand) 0%, #27489f 55%, #2a78d6 100%); color: #fff; border-radius: 18px; padding: 34px 36px; position: relative; overflow: hidden; }
+.hero h1 { font-size: 1.75rem; font-weight: 800; max-width: 760px; letter-spacing: -.02em; }
+.hero p { margin-top: 10px; max-width: 760px; opacity: .92; font-size: 1.02rem; }
+.hero .meta { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+.hero .meta span { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 4px 11px; font-size: .8rem; }
+.steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-top: 16px; }
+@media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+.step .n { width: 26px; height: 26px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); font-weight: 800; display: grid; place-items: center; font-size: .85rem; margin-bottom: 8px; }
+.step b { display: block; margin-bottom: 4px; }
+.step p { font-size: .9rem; color: var(--ink-2); }
+.order { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; }
+@media (max-width: 960px) { .order { grid-template-columns: repeat(3,1fr); } }
+@media (max-width: 640px) { .order { grid-template-columns: 1fr 1fr; } }
+.order a { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; color: var(--ink); }
+.order a:hover { border-color: var(--accent); text-decoration: none; }
+.order a .k { font-size: .74rem; color: var(--ink-3); font-weight: 700; }
+.order a .t { font-weight: 700; display: block; margin: 2px 0; }
+.order a .d { font-size: .82rem; color: var(--ink-2); }
+.ask-banner { display: flex; align-items: center; gap: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 24px; }
+.ask-banner .txt { flex: 1; }
+.ask-banner b { font-size: 1.05rem; }
+.ask-banner p { color: var(--ink-2); font-size: .92rem; margin-top: 3px; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: .86rem; color: var(--ink-2); }
+.legend-row span { display: inline-flex; gap: 6px; align-items: center; }
+
+/* 제도 지도 */
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.inst-card { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--c, var(--line-2)); border-radius: 12px; padding: 16px 18px; color: var(--ink); box-shadow: var(--shadow); transition: transform .12s, border-color .12s; }
+.inst-card:hover { text-decoration: none; transform: translateY(-2px); border-color: var(--c); }
+.inst-card .top { display: flex; justify-content: space-between; align-items: center; }
+.inst-card .no { width: 24px; height: 24px; border-radius: 50%; background: var(--c); color: #fff; display: grid; place-items: center; font-size: .78rem; font-weight: 800; }
+.inst-card h4 { font-size: 1rem; overflow-wrap: anywhere; }
+.inst-card .plain { font-size: .88rem; color: var(--ink-2); flex: 1; }
+.inst-card .facts { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.inst-card .more { font-size: .82rem; color: var(--accent); font-weight: 600; }
+.owner { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--ink-2); }
+.owner::before { content: ""; width: 9px; height: 9px; border-radius: 3px; background: var(--c); }
+.detail-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; margin-top: 16px; }
+@media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
+.field { display: grid; grid-template-columns: 120px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.field:last-child { border-bottom: 0; }
+.field .fk { font-size: .82rem; font-weight: 700; color: var(--ink-3); padding-top: 2px; }
+.field .fv { font-size: .92rem; }
+@media (max-width: 600px) { .field { grid-template-columns: 1fr; gap: 2px; } }
+ul.tl { list-style: none; padding: 0; margin: 0; }
+ul.tl li { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+ul.tl li:last-child { border-bottom: 0; }
+ul.tl .d { color: var(--ink-3); font-size: .8rem; min-width: 64px; }
+
+/* 채택 매트릭스 */
+table.mx { border-collapse: separate; border-spacing: 3px; width: 100%; font-size: .8rem; }
+.mx th { font-weight: 700; color: var(--ink-2); font-size: .76rem; padding: 4px 6px; vertical-align: bottom; text-align: center; }
+.mx thead th span { display: inline-block; max-width: 92px; line-height: 1.25; }
+.mx .mx-rowh { text-align: right; white-space: nowrap; color: var(--ink); padding-right: 10px; }
+.mx-cell { height: 46px; border-radius: 7px; text-align: center; cursor: pointer; transition: transform .1s; line-height: 1.2; vertical-align: middle; }
+.mx-cell.empty { background: var(--surface-2); cursor: default; opacity: .55; }
+.mx-cell:not(.empty):hover { transform: scale(1.04); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.mx-cell .f { display: block; font-weight: 700; }
+.mx-cell .c { display: block; font-size: .68rem; opacity: .85; }
+.legend-row .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+ul.bul { margin: 0; padding-left: 18px; font-size: .9rem; }
+ul.bul li { margin: 6px 0; }
+
+/* 겹침 탐색기 */
+select.sel { font: inherit; font-size: .9rem; padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--surface); color: var(--ink); }
+.hm rect { transition: filter .1s; }
+.hm:hover rect { filter: brightness(1.08); stroke: var(--ink); stroke-width: 1.5; }
+
+/* 해외 사례 */
+table.cmx .mx-cell { cursor: default; font-size: .82rem; font-weight: 700; height: 44px; }
+table.cmx .mx-cell.yes { background: var(--q550); color: #fff; }
+table.cmx .mx-cell.no { background: var(--surface-2); color: var(--ink-2); font-weight: 500; }
+table.cmx .mx-cell.rule { background: var(--s6); color: #fff; }
+table.cmx .mx-cell.none { background: var(--critical-bg); color: var(--critical); }
+table.cmx thead th { text-align: center; }
+.case .eyebrow { font-size: .72rem; color: var(--ink-3); font-weight: 600; }
+.case .plain-box { background: var(--brand-soft); color: var(--brand); border-radius: 9px; padding: 8px 12px; font-size: .9rem; margin: 8px 0 4px; }
+.case .field { grid-template-columns: 96px 1fr; }
+.case .field .fv { font-size: .88rem; }
+
+/* 제언 평가판 */
+.prio { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 960px) { .prio { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .prio { grid-template-columns: 1fr; } }
+.prio-card { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; color: var(--ink); box-shadow: var(--shadow); }
+.prio-card:hover { text-decoration: none; border-color: var(--accent); }
+.prio-card .rank { font-size: .74rem; font-weight: 800; color: var(--accent); letter-spacing: .05em; }
+.prio-card .pn { font-weight: 700; margin: 4px 0; }
+.prio-card p { font-size: .86rem; color: var(--ink-2); margin-bottom: 8px; }
+.lv { display: inline-block; font-size: .76rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; font-style: normal; }
+.lv-good { background: var(--good-bg); color: var(--good); }
+.lv-mid { background: var(--warn-bg); color: #8a5a00; }
+.lv-bad { background: var(--serious-bg); color: #a7431e; }
+:root[data-theme="dark"] .lv-mid, :root:not([data-theme="light"]) .lv-mid { color: #f3c45a; }
+:root[data-theme="dark"] .lv-bad, :root:not([data-theme="light"]) .lv-bad { color: #f2a07e; }
+.prop-tbl tr.prow { cursor: pointer; }
+
+/* 출처·한계 */
+.band { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 2px; background: var(--surface-2); }
+
+/* 용어 풀이 */
+.gloss h3 .sub { display: block; margin: 2px 0 0; }
+.gloss .analogy { background: var(--brand-soft); border-radius: 8px; padding: 6px 10px; margin: 6px 0; }
+
+/* 물어보기 */
+.ask-box { border-color: var(--accent); }
+.ans { margin-bottom: 12px; }
+.ans.best { border-color: var(--accent); border-width: 2px; }
+.ans h3 { margin-bottom: 8px; }
+
+/* 빈 화면 안내 */
+.placeholder { border: 1px dashed var(--line-2); border-radius: var(--radius); padding: 36px; text-align: center; color: var(--ink-3); }
+.err { border: 1px solid var(--critical); background: var(--critical-bg); color: var(--critical); border-radius: 12px; padding: 14px 16px; }
+.err code { background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 4px; }
+
+footer { border-top: 1px solid var(--line); padding: 22px 0; font-size: .82rem; color: var(--ink-3); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+
+@media print {
+  header.top, .hdr-tools, .toolbar, .ask-banner, #tip, .no-print { display: none !important; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  section.view { display: block !important; page-break-before: always; }
+  section.view:first-of-type { page-break-before: auto; }
+  .card { box-shadow: none; break-inside: avoid; }
+  .hero { color: #000; background: #eef2fb; }
+  a { color: inherit; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#/home">
+      <span class="mark">01</span>
+      <span class="t">국방 SW 시험 기준 대시보드<small>중복 분석과 상호인정 방안 · 팀 최종 합본(A 정책 분석, B 기술 분석)</small></span>
+    </a>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="hdr-tools">
+      <span class="asof" id="asof">데이터 기준 2026-10-24</span>
+      <button class="iconbtn" id="btnPrint" title="모든 화면을 한 페이지로 펼쳐 인쇄(보고서 PDF)">인쇄 보기</button>
+      <button class="iconbtn" id="btnTheme" title="밝게/어둡게">어둡게</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <div id="loadErr"></div>
+
+  <!-- ===== 홈 ===== -->
+  <section class="view" data-view="home" id="v-home"></section>
+  <section class="view" data-view="institutions" id="v-institutions"></section>
+  <section class="view" data-view="adoption" id="v-adoption"></section>
+  <section class="view" data-view="overlap" id="v-overlap"></section>
+  <section class="view" data-view="evidence" id="v-evidence"></section>
+  <section class="view" data-view="tool" id="v-tool"></section>
+  <section class="view" data-view="cases" id="v-cases"></section>
+  <section class="view" data-view="stakeholders" id="v-stakeholders"></section>
+  <section class="view" data-view="proposals" id="v-proposals"></section>
+  <section class="view" data-view="sources" id="v-sources"></section>
+  <section class="view" data-view="glossary" id="v-glossary"></section>
+  <section class="view" data-view="ask" id="v-ask"></section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>seminar-team01 · 팀 최종 합본: 정책 화면은 팀원 A, CWE 겹침과 정적 분석은 팀원 B</span>
+    <span>데이터: <a href="data/dashboard/README.md">data/dashboard/</a> · 겹침 숫자: B의 <span id="ovSrc">data/cwe/v5.0</span></span>
+    <span>AI 활용 고지: 1차 작성 Claude Code, 원문 대조와 검토는 각 팀원</span>
+    <span><a href="https://github.com/suyoungi/seminar-team01">저장소</a> · <a href="briefing.html">브리핑(초안)</a> · <a href="#/tool">B의 겹침 연구도구</a> (<a href="overlap.html">따로 열기</a>)</span>
+  </div>
+</footer>
+<div id="tip"></div>
+
+<script>
+/* =========================================================
+   공통: 데이터 읽기 · 라우팅 · 부품
+   ========================================================= */
+const DATA = {};
+const B_PAGES = 'https://minkwanchoi.github.io/seminar-team01/';
+const OV_DIR = 'data/cwe/v5.0/';                       // B의 겹침 결과 폴더
+const CWE_VER = OV_DIR.match(/v([\d.]+)/)[1];           // 화면에 적는 CWE 버전은 폴더 이름에서
+const EV_DIR = 'static-analysis/results/';              // B의 정적분석 실증 결과 폴더
+const EV_FILES = ['regime_coverage.csv', 'detection_by_cwe.csv', 'fp_by_rule.csv'];
+const OVERLAP_FILES = ['overlap_summary.csv', 'overlap_pairs.csv', 'overlap_common.csv', 'overlap_reference.csv', 'overlap_matrix.csv'];
+const DOMESTIC_SETS = ['매뉴얼·C (CWE-658)', '매뉴얼·C++ (CWE-659)', '매뉴얼·Java (CWE-660)', '매뉴얼 보안약점 44', '행안부 49'];
+const SET_SHORT = { '매뉴얼·C (CWE-658)': '매뉴얼 C 뷰', '매뉴얼·C++ (CWE-659)': '매뉴얼 C++ 뷰', '매뉴얼·Java (CWE-660)': '매뉴얼 Java 뷰', '매뉴얼 보안약점 44': '매뉴얼 보안약점 44', '행안부 49': '행안부 49', 'CWE Top 25 (2025)': 'CWE Top 25 (2025)', 'SEI CERT C·C++': 'SEI CERT C·C++', 'CISQ 품질 측정': 'CISQ 품질 측정' };
+const SET_PLAIN = { '매뉴얼·C (CWE-658)': '매뉴얼이 C 언어 코드에 적용하는 CWE 뷰(언어별 약점 목록)', '매뉴얼·C++ (CWE-659)': '매뉴얼이 C++ 코드에 적용하는 CWE 뷰', '매뉴얼·Java (CWE-660)': '매뉴얼이 Java 코드에 적용하는 CWE 뷰', '매뉴얼 보안약점 44': '매뉴얼 부록 7-10~7-11의 보안약점 점검 목록 44개', '행안부 49': '행안부 개발보안 가이드 구현단계 49개 항목을 CWE로 푼 61개' };
+const VIEWS = [
+  { id: 'home',         tab: '홈',           title: '문제 한 장' },
+  { id: 'institutions', tab: '제도 지도',     title: '제도 9개 지도' },
+  { id: 'adoption',     tab: '채택 매트릭스', title: '표준 채택 매트릭스' },
+  { id: 'overlap',      tab: '겹침 탐색기',   title: '겹침 탐색기' },
+  { id: 'evidence',     tab: '실증 결과',     title: '정적분석 실증 결과' },
+  { id: 'tool',         tab: 'B 연구도구',    title: 'CWE 겹침 연구도구(팀원 B)' },
+  { id: 'cases',        tab: '해외 사례',     title: '해외 상호인정 사례' },
+  { id: 'stakeholders', tab: '이해관계자',    title: '이해관계자 지도' },
+  { id: 'proposals',    tab: '제언 평가판',   title: '정책 제언 평가판' },
+  { id: 'sources',      tab: '출처·한계',     title: '출처와 한계' },
+  { id: 'glossary',     tab: '용어 풀이',     title: '용어 풀이' },
+  { id: 'ask',          tab: '물어보기',      title: '데이터에 물어보기' },
+];
+const RENDER = {}; // 화면별 그리기 함수. 뒤의 PR에서 하나씩 채움
+
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n, d=0) => Number(n).toLocaleString('ko-KR', { maximumFractionDigits: d, minimumFractionDigits: d });
+
+/* 표기 → 배지. 본문 안의 [확인] 같은 글자를 배지로 바꿈 */
+const BADGE = {
+  '확인': 'ok', '확인 원문': 'ok', '확인 조문': 'ok', '2차': 'sec', '추정': 'guess', '확인 필요': 'todo', '기획안': 'plan', '해석': 'guess', '대기': 'sec', '내 입력': 'mine', '확인 못 함': 'todo'
+};
+/* 상태가 '확인 + 추정'처럼 섞여 있으면 근거가 약한 쪽으로 보여 줌 */
+function statusKind(status) {
+  const s = String(status || '');
+  for (const k of ['확인 못 함', '확인 필요', '추정', '2차', '대기']) if (s.includes(k)) return k;
+  return s.split(/[ (]/)[0];
+}
+function badge(kind, text) {
+  const cls = BADGE[kind] || 'plan';
+  return `<span class="badge ${cls}">${esc(text || kind)}</span>`;
+}
+function rich(text) {
+  return esc(text).replace(/\[(확인 원문|확인 조문|확인 필요|확인 못 함|확인|2차|추정|기획안|해석|대기)(?::[^\]]*)?\]/g, (m, k) => badge(k, m.slice(1, -1)));
+}
+
+/* CSV 읽기(따옴표 처리) */
+function parseCSV(text) {
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else if (c !== '\r') cell += c;
+  }
+  if (cell.length || row.length) { row.push(cell); rows.push(row); }
+  const head = rows.shift();
+  return rows.filter(r => r.length > 1 || (r[0] && r[0].trim())).map(r => Object.fromEntries(head.map((h, i) => [h.trim(), (r[i] ?? '').trim()])));
+}
+function csvHead(text) { const l = text.split(/\r?\n/)[0]; return Object.keys(parseCSV(l + '\n' + l)[0] || {}); }
+async function getText(url) { const r = await fetch(url); if (!r.ok) throw new Error(r.status + ' ' + url); return r.text(); }
+async function getJSON(url) { return JSON.parse(await getText(url)); }
+
+async function loadAll() {
+  const base = 'data/dashboard/';
+  const [inst, rules, cases, sth, props, limits, gloss, qa, adoptionCsv] = await Promise.all([
+    getJSON(base + 'institutions.json'), getJSON(base + 'adoption_rules.json'), getJSON(base + 'cases.json'),
+    getJSON(base + 'stakeholders.json'), getJSON(base + 'proposals.json'), getJSON(base + 'limits.json'),
+    getJSON(base + 'glossary.json'), getJSON(base + 'qa.json'), getText(base + 'adoption.csv'),
+  ]);
+  Object.assign(DATA, { inst, rules, cases, sth, props, limits, gloss, qa, adoption: parseCSV(adoptionCsv), userRows: [] });
+  // B의 겹침 CSV: 팀 저장소 → 없으면 B의 배포 페이지
+  DATA.overlap = {}; DATA.overlapSource = null;
+  for (const src of [OV_DIR, B_PAGES + OV_DIR]) {
+    try {
+      const texts = await Promise.all(OVERLAP_FILES.map(f => getText(src + f)));
+      OVERLAP_FILES.forEach((f, i) => DATA.overlap[f.replace('.csv', '')] = parseCSV(texts[i]));
+      DATA.overlapSource = src.startsWith('http') ? 'B 포크(임시)' : '팀 저장소';
+      break;
+    } catch (e) { /* 다음 후보 */ }
+  }
+  $('#ovSrc').textContent = DATA.overlapSource ? `${OV_DIR} (${DATA.overlapSource}에서 읽음)` : `${OV_DIR} (읽지 못함)`;
+  DATA.ov = summarizeOverlap();
+  // B의 실증 결과 CSV: 팀 저장소 → 없으면 B의 배포 페이지
+  DATA.ev = null; DATA.evSource = null;
+  for (const src of [EV_DIR, B_PAGES + EV_DIR]) {
+    try {
+      const texts = await Promise.all(EV_FILES.map(f => getText(src + f)));
+      DATA.ev = {}; EV_FILES.forEach((f, i) => DATA.ev[f.replace('.csv', '')] = parseCSV(texts[i]));
+      DATA.evSource = src.startsWith('http') ? 'B 포크(임시)' : '팀 저장소';
+      break;
+    } catch (e) { DATA.ev = null; }
+  }
+}
+
+/* 홈·물어보기·제언이 함께 쓰는 겹침 요약 숫자. B의 CSV에서 계산 */
+function summarizeOverlap() {
+  const o = DATA.overlap; if (!o.overlap_pairs) return null;
+  const pair = o.overlap_pairs.find(r => r.set_a === '매뉴얼 보안약점 44' && r.set_b === '행안부 49');
+  const top = o.overlap_reference.find(r => r.reference.startsWith('CWE Top 25'));
+  const five = o.overlap_common.filter(r => r.n_sets === '5');
+  return {
+    common: +pair.intersection, union: +pair.union, jaccard: +pair.jaccard, size44: +pair.size_a, size49: +pair.size_b,
+    pct44: Math.round(+pair.intersection / +pair.size_a * 100), pct49: Math.round(+pair.intersection / +pair.size_b * 100),
+    top25: { size: +top.size, covered: +top.covered_domestic, pct: +top.pct_domestic, missing: top.missing_cwes.split(';').filter(Boolean) },
+    five: five.map(r => r.cwe_id),
+  };
+}
+
+/* 툴팁 */
+const tip = $('#tip');
+document.addEventListener('mousemove', e => {
+  const t = e.target.closest('[data-tip]');
+  if (!t) { tip.classList.remove('on'); return; }
+  tip.innerHTML = t.dataset.tip; tip.classList.add('on');
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 10), y = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 10);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+});
+document.addEventListener('mouseleave', () => tip.classList.remove('on'));
+
+/* 내보내기 */
+function download(name, text, mime='text/plain') {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + text], { type: mime + ';charset=utf-8' })); a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+function toCSV(rows, cols) {
+  const safe = s => /^[=+\-@\t\r]/.test(s) && !/^[+\-]?\d+(\.\d+)?$/.test(s) ? "'" + s : s;   // 숫자는 그대로
+  const q = v => '"' + safe(String(v ?? '')).replace(/"/g, '""') + '"';
+  return [cols.map(q).join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\n');
+}
+
+/* 화면 머리 + 읽는 법 */
+function viewHead(eyebrow, title, lead, howto) {
+  return `<div class="view-head"><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2>${lead ? `<p class="lead">${lead}</p>` : ''}${howto ? `<div class="howto"><b>읽는 법</b><p>${howto}</p></div>` : ''}</div>`;
+}
+function placeholder(text) { return `<div class="placeholder">${esc(text)}</div>`; }
+
+/* 라우팅: #/view 또는 #/view/id */
+function route() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [vid, ...rest] = h.split('/');
+  const view = VIEWS.find(v => v.id === vid) ? vid : 'home';
+  const param = rest.join('/') || null;
+  $$('section.view').forEach(s => s.classList.toggle('on', s.dataset.view === view));
+  $$('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.view === view));
+  const sec = $('#v-' + view);
+  if (RENDER[view]) { try { RENDER[view](sec, param); } catch (e) { sec.innerHTML = `<div class="err">화면을 그리지 못했습니다: ${esc(e.message)}</div>`; console.error(e); } }
+  else sec.innerHTML = viewHead('준비 중', VIEWS.find(v => v.id === view).title) + placeholder('이 화면은 다음 PR에서 채웁니다.');
+  if (!document.body.classList.contains('print-all')) requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+}
+function renderAllForPrint() { VIEWS.forEach(v => { const sec = $('#v-' + v.id); if (RENDER[v.id]) RENDER[v.id](sec, null); }); }
+
+/* 머리 부품 */
+$('#tabs').innerHTML = VIEWS.map(v => `<a href="#/${v.id}" data-view="${v.id}">${v.tab}</a>`).join('');
+$('#btnTheme').addEventListener('click', () => {
+  const r = document.documentElement; const dark = r.dataset.theme !== 'dark';
+  r.dataset.theme = dark ? 'dark' : 'light'; $('#btnTheme').textContent = dark ? '밝게' : '어둡게';
+  try { localStorage.setItem('dash-theme', r.dataset.theme); } catch (e) {}
+  syncToolTheme();
+});
+try { const t = localStorage.getItem('dash-theme'); if (t) { document.documentElement.dataset.theme = t; $('#btnTheme').textContent = t === 'dark' ? '밝게' : '어둡게'; } } catch (e) {}
+$('#btnPrint').addEventListener('click', () => {
+  const on = document.body.classList.toggle('print-all');
+  $('#btnPrint').textContent = on ? '화면 보기' : '인쇄 보기';
+  if (on) { renderAllForPrint(); window.scrollTo({ top: 0 }); } else route();
+});
+
+/* =========================================================
+   SVG 그래프 부품 (외부 라이브러리 없음)
+   ========================================================= */
+const SVG = {
+  /* 가로 막대. items: [{label, value, tip, sub}] */
+  hbar({ items, max, width = 640, barH = 22, gap = 8, color = 'var(--s1)', labelW = 150, valueFmt = v => fmt(v), unit = '' }) {
+    const m = max ?? Math.max(...items.map(i => i.value), 1);
+    const h = items.length * (barH + gap) + 6, plotW = width - labelW - 70;
+    const bars = items.map((it, i) => {
+      const y = i * (barH + gap) + 3, w = Math.max(0, it.value / m * plotW);
+      return `<g data-tip="${esc(it.tip || (it.label + ': ' + valueFmt(it.value) + unit))}">
+        <rect class="hit" x="0" y="${y - gap / 2}" width="${width}" height="${barH + gap}"/>
+        <text x="${labelW - 10}" y="${y + barH / 2 + 4}" text-anchor="end" class="lbl">${esc(it.label)}</text>
+        <rect x="${labelW}" y="${y}" width="${w}" height="${barH}" rx="4" fill="${it.color || color}"/>
+        <text x="${labelW + w + 8}" y="${y + barH / 2 + 4}" class="num">${valueFmt(it.value)}${unit}</text></g>`;
+    }).join('');
+    return `<svg class="chart" viewBox="0 0 ${width} ${h}" role="img"><line class="axis" x1="${labelW}" y1="0" x2="${labelW}" y2="${h}"/>${bars}</svg>`;
+  },
+};
+
+/* =========================================================
+   홈: 문제 한 장
+   ========================================================= */
+RENDER.home = (sec) => {
+  const ov = DATA.ov;
+  const kpi = (label, value, unit, plain, src, badgeKind='확인') => `<div class="card kpi">
+    <div class="label">${esc(label)}</div><div class="value">${value}<span class="unit">${esc(unit)}</span></div>
+    <div class="plain">${esc(plain)}</div><div class="src tiny">${badge(badgeKind)} ${esc(src)}</div></div>`;
+  const tiles = ov ? [
+    kpi('두 목록의 공통 약점', fmt(ov.common), '개', `매뉴얼 44개 항목과 행안부 49개 항목(CWE로 ${ov.size49}개)을 같은 번호(CWE)로 맞췄을 때 양쪽에 다 있는 것. 매뉴얼 기준 ${ov.pct44}%`, `B의 겹침 계산(CWE ${CWE_VER}), ${DATA.overlapSource}`),
+    kpi('두 목록의 닮은 정도', fmt(ov.jaccard, 2), '', `0이면 전혀 안 겹치고 1이면 완전히 같음(Jaccard). 이 값 ${fmt(ov.jaccard, 2)}은 매뉴얼 보안약점 44와 행안부 49를 비교한 것`, `overlap_pairs.csv(CWE ${CWE_VER})`),
+    kpi('최신 위협 목록에서 빠진 것', fmt(ov.top25.missing.length), `개 / ${ov.top25.size}`, `2025년 CWE Top 25 가운데 국내 다섯 목록 어디에도 없는 항목. 덮는 비율 ${fmt(ov.top25.pct)}%`, `overlap_reference.csv(CWE ${CWE_VER})`),
+    kpi('결과를 인정해 주는 조항', '0', `곳 / 17`, '국내 규정에 "다른 제도의 것을 인정한다"는 조항이 17곳 있지만, 모두 인증서·도구 수준이고 시험 결과를 인정하는 조항은 없음', 'docs/A3 인정규정 지도'),
+  ].join('') : `<div class="card note">겹침 숫자를 읽지 못했습니다. 팀 저장소의 <code>${OV_DIR}</code> 또는 B의 배포 페이지에 접속할 수 있어야 합니다.</div>`;
+
+  sec.innerHTML = `
+  <div class="hero">
+    <h1>같은 소스코드를 제도마다 따로 시험한다.<br>한 번의 결과를 서로 인정받는 길을 찾는다.</h1>
+    <p>국방 소프트웨어는 납품 전에 여러 제도의 검사를 받습니다. 제도마다 참조하는 목록이 다르고, 한 제도의 결과를 다른 제도가 받아 주는 규정이 없어 같은 코드를 여러 번 시험하고 소명합니다. 이 대시보드는 그 겹침을 숫자로 보이고, 해외 사례를 바탕으로 "서로 인정하는 규정"을 어떻게 만들지 제안합니다.</p>
+    <div class="meta"><span>신흥기술영향평가세미나 2026-2 팀과제</span><span>팀원 A: 정책·제도 분석</span><span>팀원 B: CWE 겹침 계산·정적분석 실증</span><span>데이터 기준 2026-10-24</span></div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="n">1</div><b>제도 9개를 같은 틀로 조사</b><p>근거 법령, 소관 기관, 적용 대상, 시험 항목, 참조 표준을 카드 하나씩으로. 모든 칸에 원문 확인 여부를 표시</p></div>
+    <div class="step"><div class="n">2</div><b>두 제도의 목록을 같은 자로 재기</b><p>방사청 매뉴얼 44개와 행안부 49개 항목을 국제 약점 번호(CWE)로 바꿔 얼마나 겹치는지 계산(팀원 B)</p></div>
+    <div class="step"><div class="n">3</div><b>해외 사례로 "인정 규정" 설계</b><p>CCRA·미국 RMF·DO-330에서 "같은 기준만으로는 인정이 생기지 않는다"를 확인하고 제언 4개를 평가</p></div>
+  </div>
+
+  <hr class="sep">
+  <h3 style="margin-bottom:12px">핵심 숫자 네 개</h3>
+  <div class="grid g4">${tiles}</div>
+  <div class="howto"><b>읽는 법</b><p>왼쪽 두 숫자는 "두 제도가 꽤 많이 겹친다"를, 셋째는 "그런데 최신 위협은 둘 다 놓치는 게 있다"를, 넷째는 "겹치는데도 서로 결과를 인정하지 않는다"를 말합니다. 이 세 가지가 제언의 출발점입니다. 각 숫자의 출처는 타일 아래에 있고, 자세한 계산은 <a href="#/overlap">겹침 탐색기</a>에서 볼 수 있습니다.</p></div>
+
+  <hr class="sep">
+  <div class="card">
+    <h3>지금의 구조 <span class="sub">개념도</span></h3>
+    <figure>${conceptDiagram()}<figcaption>그림 1. 개발업체가 만든 소스코드 1벌이 제도별로 다른 목록·절차로 검사되고, 결과는 서로 인정되지 않는 현재 모습. 제도 ③~⑥의 결과 인정 여부는 docs/A3에서 확인(인정 조항 없음)</figcaption></figure>
+  </div>
+
+  <hr class="sep">
+  <h3 style="margin-bottom:12px">보는 순서</h3>
+  <div class="order">
+    <a href="#/institutions"><span class="k">1장</span><span class="t">제도 지도</span><span class="d">어떤 제도가 있고 누가 운영하나</span></a>
+    <a href="#/adoption"><span class="k">2장</span><span class="t">채택 매트릭스</span><span class="d">국제표준을 어떻게 가져왔나</span></a>
+    <a href="#/overlap"><span class="k">3장</span><span class="t">겹침 탐색기</span><span class="d">두 목록이 얼마나 겹치나</span></a>
+    <a href="#/cases"><span class="k">5장</span><span class="t">해외 사례</span><span class="d">다른 나라는 어떻게 인정하나</span></a>
+    <a href="#/proposals"><span class="k">6장</span><span class="t">제언 평가판</span><span class="d">무엇을 먼저 할 것인가</span></a>
+  </div>
+  <p class="tiny" style="margin-top:8px">그 밖에 <a href="#/evidence">실증 결과</a>(B의 정적분석) · <a href="#/tool">B 연구도구</a>(겹침 히트맵, 내 목록 비교, CWE 찾아보기) · <a href="#/stakeholders">이해관계자</a> · <a href="#/sources">출처·한계</a> · <a href="#/glossary">용어 풀이</a></p>
+
+  <hr class="sep">
+  <div class="ask-banner">
+    <div class="txt"><b>데이터에 직접 물어보세요</b><p>"두 제도는 얼마나 겹치나요?"처럼 물으면 준비된 답과 데이터 계산으로 근거·한계까지 답합니다. AI는 쓰지 않습니다.</p></div>
+    <a class="btn primary" href="#/ask">질문 시작하기</a>
+  </div>
+
+  <hr class="sep">
+  <div class="legend-row"><b class="muted">표기</b>
+    ${DATA.limits.legend.map(l => `<span>${badge(l.key)} ${esc(l.plain)}</span>`).join('')}
+  </div>`;
+};
+
+/* 개념도: 코드 1벌 → 제도 갈래 → 시험 n번 */
+function conceptDiagram() {
+  const lanes = [
+    { t: '① 방사청 매뉴얼 신뢰성시험', s: '보안약점 44개 + CWE 세 뷰 · 코딩규칙 · 메트릭' },
+    { t: '② 행안부 SW 개발보안', s: '보안약점 49개 (CWE로 61개)' },
+    { t: '③~⑥ K-RMF · KCMVP · CC · 보안기능확인서', s: '제도마다 별도 절차와 결과서' },
+  ];
+  const W = 920, H = 270, lx = 20, ly = 95, lw = 170, lh = 80, bx = 330, bw = 300, bh = 56, rx = 720, rw = 180;
+  const ys = [16, 107, 198];
+  const boxes = lanes.map((l, i) => `
+    <rect x="${bx}" y="${ys[i]}" width="${bw}" height="${bh}" rx="10" fill="var(--brand-soft)" stroke="var(--s1)" stroke-width="1.5"/>
+    <text x="${bx + bw / 2}" y="${ys[i] + 23}" text-anchor="middle" class="lbl" style="font-size:13px">${esc(l.t)}</text>
+    <text x="${bx + bw / 2}" y="${ys[i] + 42}" text-anchor="middle" style="font-size:11.5px">${esc(l.s)}</text>`).join('');
+  const links = ys.map(y => `<path d="M${lx + lw} ${ly + lh / 2} C ${(lx + lw + bx) / 2} ${ly + lh / 2}, ${(lx + lw + bx) / 2} ${y + bh / 2}, ${bx} ${y + bh / 2}"/>`).join('');
+  const links2 = ys.map(y => `<path d="M${bx + bw} ${y + bh / 2} C ${(bx + bw + rx) / 2} ${y + bh / 2}, ${(bx + bw + rx) / 2} ${ly + lh / 2}, ${rx} ${ly + lh / 2}"/>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="하나의 소스코드를 여러 제도가 각각 다른 목록으로 검사하는 모습">
+    <g fill="none" stroke="var(--line-2)" stroke-width="2">${links}${links2}</g>
+    <rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="12" fill="var(--brand)"/>
+    <text x="${lx + lw / 2}" y="${ly + 33}" text-anchor="middle" style="fill:#fff;font-size:15px;font-weight:700">개발업체</text>
+    <text x="${lx + lw / 2}" y="${ly + 56}" text-anchor="middle" style="fill:#fff;font-size:12.5px">같은 소스코드 1벌</text>
+    ${boxes}
+    <rect x="${rx}" y="${ly}" width="${rw}" height="${lh}" rx="12" fill="var(--serious-bg)" stroke="var(--serious)" stroke-width="1.5"/>
+    <text x="${rx + rw / 2}" y="${ly + 32}" text-anchor="middle" class="lbl" style="font-size:14px">시험 n번 · 소명 n번</text>
+    <text x="${rx + rw / 2}" y="${ly + 54}" text-anchor="middle" style="font-size:12px">결과는 서로 인정 안 됨</text>
+  </svg>`;
+}
+
+/* =========================================================
+   제도 지도: 카드 격자 · 연표 · 상세 페이지 · 내 제도 추가
+   ========================================================= */
+const GROUP_COLOR = { '국방': 'var(--s1)', '행정·공공': 'var(--s2)', '정보보안': 'var(--s3)', '품질': 'var(--s4)', '항공': 'var(--s5)', '내 입력': 'var(--s7)' };
+const instState = { group: '전체', role: '전체' };
+
+function allInstitutions() {
+  const mine = DATA.userRows.map((r, i) => ({ id: 'user' + i, no: '+', name: r.name, short: r.name, plain: r.plain, role: r.role, owner: r.owner, owner_group: '내 입력', quant: r.role === '정량 비교', basis: r.basis, standards: r.standard_detail, adoption: r.form + ' [' + r.confidence + ']', agency: r.owner, target: '', items: '', recognition: '', validity: '', timeline: [], mine: true }));
+  return [...DATA.inst.institutions, ...mine];
+}
+function ownerChip(inst) {
+  return `<span class="owner" style="--c:${GROUP_COLOR[inst.owner_group] || 'var(--ink-3)'}">${esc(inst.owner)}</span>`;
+}
+
+RENDER.institutions = (sec, param) => {
+  if (param) return renderInstitutionDetail(sec, param);
+  const all = allInstitutions();
+  const groups = ['전체', ...new Set(all.map(i => i.owner_group))];
+  const roles = ['전체', '정량 비교', '제도 소개', '병행 사례'];
+  const list = all.filter(i => (instState.group === '전체' || i.owner_group === instState.group) && (instState.role === '전체' || i.role === instState.role));
+  const owners = new Set(DATA.inst.institutions.map(i => i.owner.split(' · ')[0]));
+
+  sec.innerHTML = viewHead('1장 · 제도 현황', '제도 9개 지도',
+    '국방 소프트웨어가 받는 보안·품질 시험·인증 제도를 같은 틀(근거·소관·대상·시험 항목·참조 표준·채택 형태·상호인정)로 정리했습니다. 앞의 두 제도만 약점 목록을 숫자로 비교하고, 나머지는 제도 소개와 채택 형태 분류까지 합니다.',
+    '카드를 누르면 일곱 항목이 모두 적힌 상세 페이지가 열립니다. 카드 색 띠는 소관 기관의 분야이고, 배지는 이 연구에서의 역할입니다. 모든 문장 뒤에는 원문을 직접 확인했는지(확인), 기사로만 봤는지(2차), 자료 없이 판단했는지(추정)가 붙어 있습니다.') + `
+  <div class="grid g4" style="margin-bottom:18px">
+    <div class="card kpi"><div class="label">조사한 제도</div><div class="value">${DATA.inst.institutions.length}<span class="unit">개</span></div><div class="plain">정량 비교 2 · 제도 소개 6 · 병행 사례 1</div></div>
+    <div class="card kpi"><div class="label">소관 기관</div><div class="value">${owners.size}<span class="unit">곳</span></div><div class="plain">${esc([...owners].join(', '))}</div></div>
+    <div class="card kpi"><div class="label">결과 유효기간이 조문에 있는 제도</div><div class="value">${DATA.inst.institutions.filter(i => /년/.test(i.validity) && !/2차/.test(i.validity)).length}<span class="unit">개</span></div><div class="plain">K-RMF(인가 1~5년), 보안기능확인서(5년·2년), DQ마크(4년 이내). 나머지는 조문 없음 또는 2차 자료</div></div>
+    <div class="card kpi"><div class="label">다른 제도 결과를 인정하는 조항</div><div class="value">17<span class="unit">곳</span></div><div class="plain">인증서·도구·심사 생략 수준. 시험 결과 수준은 0곳</div><div class="src tiny">${badge('확인')} docs/A3</div></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="chips" id="instGroups">${groups.map(g => `<button class="chip ${instState.group === g ? 'on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
+    <span class="tiny">|</span>
+    <div class="chips" id="instRoles">${roles.map(r => `<button class="chip ${instState.role === r ? 'on' : ''}" data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+    <span class="spacer"></span>
+    <button class="btn" id="instAdd">내 제도 추가</button>
+    <button class="btn" id="instExport">내보내기 CSV</button>
+  </div>
+  <div id="instInput" class="card" style="display:none;margin-bottom:16px">
+    <h3>내 제도 추가 <span class="sub">붙여넣기 또는 파일 선택 · 브라우저 안에서만 유지되고 저장소는 바뀌지 않음</span></h3>
+    <p class="small muted">형식은 <a href="data/dashboard/examples/내_제도_입력_예시.csv">예시 입력 CSV</a>와 같습니다(머리글 10개: name, owner, role, plain, standard_family, standard_detail, form, confidence, domestic_addition, basis). 채택 형태(form)와 표준 계열(standard_family)은 <a href="data/dashboard/adoption_rules.json">기준 파일</a>에 있는 값만 받습니다.</p>
+    <textarea id="instCsv" rows="5" style="width:100%;margin:10px 0;font:13px/1.5 ui-monospace,monospace;border:1px solid var(--line-2);border-radius:8px;padding:8px;background:var(--surface-2);color:var(--ink)" placeholder="name,owner,role,plain,standard_family,standard_detail,form,confidence,domestic_addition,basis&#10;..."></textarea>
+    <div class="toolbar"><input type="file" id="instFile" accept=".csv,text/csv"><button class="btn primary" id="instApply">추가</button><button class="btn" id="instClear">입력 비우기</button><span id="instMsg" class="small muted"></span></div>
+  </div>
+
+  <div class="cards-grid" id="instCards">${list.map(instCard).join('') || placeholder('조건에 맞는 제도가 없습니다.')}</div>
+
+  <hr class="sep">
+  <div class="card">
+    <h3>제·개정 연표 <span class="sub">제도마다 근거 규정이 언제 생기고 바뀌었나</span></h3>
+    <figure>${timelineChart(DATA.inst.institutions)}<figcaption>그림 2. 점 하나가 제정·개정·시행 한 건. 색은 소관 기관의 분야. 채워진 점은 원문으로 확인한 날짜, 테두리만 있는 점은 2차 자료. 점에 마우스를 올리면 내용이 보입니다. 2024~2026년에 변경이 몰려 있는 것은 자료로 확인한 사실이고, 그 이유는 이 연구에서 다루지 않습니다.</figcaption></figure>
+  </div>`;
+
+  $('#instGroups').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { instState.group = b.dataset.g; RENDER.institutions(sec); } });
+  $('#instRoles').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { instState.role = b.dataset.r; RENDER.institutions(sec); } });
+  $('#instAdd').addEventListener('click', () => { const d = $('#instInput'); d.style.display = d.style.display === 'none' ? 'block' : 'none'; });
+  $('#instFile').addEventListener('change', async e => { const f = e.target.files[0]; if (f) $('#instCsv').value = await f.text(); });
+  $('#instApply').addEventListener('click', () => { const msg = applyUserRows($('#instCsv').value); RENDER.institutions(sec); $('#instInput').style.display = 'block'; $('#instMsg').textContent = msg; });
+  $('#instClear').addEventListener('click', () => { DATA.userRows = []; RENDER.institutions(sec); });
+  $('#instExport').addEventListener('click', () => {
+    const cols = ['no', 'name', 'owner', 'owner_group', 'role', 'plain', 'validity', 'basis', 'agency', 'target', 'items', 'standards', 'adoption', 'recognition'];
+    download('제도_카드.csv', toCSV(allInstitutions(), cols), 'text/csv');
+  });
+};
+
+function instCard(i) {
+  const roleBadge = i.mine ? badge('내 입력') : badge(i.quant ? '확인' : '기획안', i.role);
+  return `<a class="inst-card" href="#/institutions/${esc(i.id)}" style="--c:${GROUP_COLOR[i.owner_group] || 'var(--ink-3)'}">
+    <div class="top"><span class="no">${esc(i.no)}</span>${roleBadge}</div>
+    <h4>${esc(i.name)}</h4>
+    <p class="plain">${esc(i.plain)}</p>
+    <div class="facts"><span>${ownerChip(i)}</span><span class="tiny">유효기간: ${i.validity ? rich(i.validity) : '입력 없음'}</span></div>
+    <span class="more">자세히 →</span></a>`;
+}
+
+function applyUserRows(text) {
+  text = text.replace(/^\uFEFF/, '');
+  if (!text.trim()) return '입력이 비어 있습니다.';
+  const head = csvHead(text);
+  const missing = ['name', 'standard_family', 'form'].filter(h => !head.includes(h));
+  if (missing.length) return `추가하지 못했습니다. 첫 줄 머리글에 빠진 것: ${missing.join(', ')}. 예시 입력 CSV의 머리글을 그대로 써 주세요.`;
+  const rows = parseCSV(text);
+  const forms = new Set(DATA.rules.forms.map(f => f.key)), fams = new Set(DATA.rules.standard_families.map(s => s.key));
+  const norm = s => String(s || '').trim().toLowerCase();
+  const cut = s => s.length > 40 ? s.slice(0, 40) + '…' : s;
+  const taken = new Set([
+    ...DATA.inst.institutions.flatMap(i => [i.name, i.short]),
+    ...DATA.adoption.map(r => r.institution_label),
+    ...DATA.userRows.map(r => r.name),
+  ].filter(Boolean).map(norm));
+  const ok = [], bad = [];
+  rows.forEach((r, idx) => {
+    const line = idx + 2;
+    if (!r.name) bad.push(`${line}번째 줄: 제도 이름(name)이 비어 있음`);
+    else if (taken.has(norm(r.name))) bad.push(`${cut(r.name)}: 이미 있는 제도 이름`);
+    else if (!forms.has(r.form)) bad.push(`${cut(r.name)}: 기준에 없는 채택 형태 "${cut(r.form || '')}"`);
+    else if (!fams.has(r.standard_family)) bad.push(`${cut(r.name)}: 기준에 없는 표준 계열 "${cut(r.standard_family || '')}"`);
+    else { ok.push(r); taken.add(norm(r.name)); }
+  });
+  DATA.userRows = [...DATA.userRows, ...ok];
+  return `${ok.length}건 추가` + (bad.length ? ` · 건너뜀 ${bad.length}건 — ${bad.join(' / ')}` : '');
+}
+
+/* 연표: 가로 축 연도, 세로 줄 제도 */
+function timelineChart(insts) {
+  const events = insts.flatMap(i => i.timeline.map(t => ({ ...t, inst: i })));
+  const years = events.map(e => +String(e.date).slice(0, 4));
+  const y0 = Math.min(...years) - 1, y1 = Math.max(...years) + 1;
+  const W = 960, labelW = 190, rowH = 30, top = 28, plotW = W - labelW - 30, H = top + insts.length * rowH + 20;
+  const x = d => { const [y, m] = String(d).split('-'); return labelW + ((+y + ((+m || 6) - 1) / 12 - y0) / (y1 - y0)) * plotW; };
+  const ticks = []; for (let y = y0 + 1; y < y1; y += (y1 - y0 > 12 ? 2 : 1)) ticks.push(y);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="제도별 제·개정 연표">
+    ${ticks.map(y => `<line class="grid" x1="${x(y + '-01')}" y1="${top - 8}" x2="${x(y + '-01')}" y2="${H - 16}"/><text x="${x(y + '-01')}" y="${top - 12}" text-anchor="middle" style="font-size:11px">${y}</text>`).join('')}
+    ${insts.map((i, r) => { const cy = top + r * rowH + rowH / 2; return `
+      <line class="axis" x1="${labelW}" y1="${cy}" x2="${W - 30}" y2="${cy}" style="stroke:var(--line)"/>
+      <text x="${labelW - 10}" y="${cy + 4}" text-anchor="end" class="lbl" style="font-size:12px">${esc(i.short)}</text>
+      ${i.timeline.map(t => `<circle cx="${x(t.date)}" cy="${cy}" r="6" fill="${t.status === '확인' ? GROUP_COLOR[i.owner_group] : 'var(--surface)'}" stroke="${GROUP_COLOR[i.owner_group]}" stroke-width="2" data-tip="<b>${esc(i.short)} · ${esc(t.date)}</b><br>${esc(t.label)} (${esc(t.status)})"/>`).join('')}`; }).join('')}
+  </svg>`;
+}
+
+function renderInstitutionDetail(sec, id) {
+  const all = allInstitutions(); const idx = all.findIndex(i => i.id === id); const i = all[idx];
+  if (!i) { sec.innerHTML = viewHead('1장', '제도를 찾을 수 없습니다') + `<a class="btn" href="#/institutions">← 제도 지도로</a>`; return; }
+  const F = DATA.inst._meta.field_labels;
+  const adoptionRows = i.mine ? [] : DATA.adoption.filter(r => r.institution_id === i.id);
+  const related = DATA.sth.stakeholders.filter(s => s.institutions.includes(i.id));
+  const prev = all[idx - 1], next = all[idx + 1];
+  sec.innerHTML = `
+  <div class="toolbar no-print"><a class="btn" href="#/institutions">← 제도 지도</a><span class="spacer"></span>${prev ? `<a class="btn" href="#/institutions/${prev.id}">← ${esc(prev.short)}</a>` : ''}${next ? `<a class="btn" href="#/institutions/${next.id}">${esc(next.short)} →</a>` : ''}</div>
+  <div class="view-head"><div class="eyebrow">제도 카드 ${esc(i.no)}</div><h2>${esc(i.name)}</h2>
+    <p class="lead">${esc(i.plain)}</p>
+    <div class="chips" style="margin-top:10px">${ownerChip(i)} ${i.mine ? badge('내 입력') : badge(i.quant ? '확인' : '기획안', i.role)} <span class="chip">유효기간: ${esc(i.validity || '입력 없음')}</span></div>
+  </div>
+  <div class="howto"><b>읽는 법</b><p>일곱 칸은 모든 제도에 같은 순서로 있습니다. "근거"는 어느 법·고시가 이 시험을 요구하는지, "채택 형태"는 국제표준을 어떻게 가져왔는지, "다른 제도 결과 인정"은 이 제도가 다른 제도의 결과를 받아 주는지(또는 받는지)입니다. 문장 끝 배지가 ${badge('추정')}이면 자료 없이 세운 판단이니 사실로 읽지 마세요.</p></div>
+  <div class="detail-grid">
+    <div class="card stack">
+      ${DATA.inst._meta.fields.map(f => `<div class="field"><div class="fk">${esc(F[f])}</div><div class="fv">${i[f] ? rich(i[f]) : '<span class="muted">입력 없음</span>'}</div></div>`).join('')}
+    </div>
+    <div class="stack">
+      <div class="card"><h3>이 제도의 연표</h3>${i.timeline.length ? `<ul class="tl">${i.timeline.map(t => `<li><span class="d num">${esc(t.date)}</span><span>${esc(t.label)}</span> ${badge(t.status)}</li>`).join('')}</ul>` : '<p class="muted small">입력 없음</p>'}</div>
+      <div class="card"><h3>표준 채택 <span class="sub">매트릭스의 이 제도 행</span></h3>${adoptionRows.length ? `<table class="tbl"><tbody>${adoptionRows.map(r => `<tr><td>${esc(r.standard_family)}</td><td><b>${esc(r.form)}</b> ${badge(r.confidence)}</td></tr>`).join('')}</tbody></table><p class="tiny" style="margin-top:8px"><a href="#/adoption">매트릭스 전체 보기 →</a></p>` : (i.mine ? `<p class="small">${esc(i.standards)} → <b>${esc(DATA.userRows[+i.id.slice(4)].form)}</b></p>` : '<p class="muted small">해당 없음</p>')}</div>
+      <div class="card"><h3>관련 이해관계자</h3>${related.length ? `<div class="chips">${related.map(s => `<a class="chip" href="#/stakeholders" data-tip="${esc(s.role)}">${esc(s.name)}</a>`).join('')}</div>` : '<p class="muted small">입력 없음</p>'}</div>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   표준 채택 매트릭스: 제도 × 표준 격자 · 분포 · 표 보기
+   ========================================================= */
+/* 채택 형태 → 색. "얼마나 그대로 가져왔나"의 등급이라 한 가지 색(파랑)의 진하기로, 국내 기준은 주황 */
+const FORM_STYLE = {
+  '동일 채택':            { bg: 'var(--q600)', ink: '#fff', short: '동일' },
+  '동일 채택 + 국내 추가': { bg: 'var(--q550)', ink: '#fff', short: '동일+추가' },
+  '수정 채택':            { bg: 'var(--q450)', ink: '#fff', short: '수정' },
+  '부분 채택':            { bg: 'var(--q350)', ink: '#fff', short: '부분' },
+  '참조':                 { bg: 'var(--q200)', ink: 'var(--ink)', short: '참조' },
+  '국내 추가':            { bg: 'var(--s2)', ink: '#fff', short: '국내 추가' },
+  '국내 고유':            { bg: 'var(--s2)', ink: '#fff', short: '국내 고유' },
+  '미채택':               { bg: 'var(--surface-2)', ink: 'var(--ink-3)', short: '—' },
+};
+const adoptState = { table: false, sel: null };
+
+function adoptionRows() {
+  const mine = DATA.userRows.map((r, i) => ({ institution_id: 'user' + i, institution_label: r.name, standard_family: r.standard_family, standard_detail: r.standard_detail, form: r.form, confidence: r.confidence, domestic_addition: r.domestic_addition, basis: r.basis, mine: true }));
+  return [...DATA.adoption, ...mine];
+}
+
+RENDER.adoption = (sec) => {
+  const rows = adoptionRows();
+  const fams = DATA.rules.standard_families.map(s => s.key);
+  const labels = [...new Set(rows.map(r => r.institution_label))];
+  const byForm = {}; rows.forEach(r => byForm[r.form] = (byForm[r.form] || 0) + 1);
+  const confirmed = rows.filter(r => r.confidence === '확인').length;
+  const intl = rows.filter(r => /동일|수정|부분/.test(r.form)).length;
+  const domestic = rows.filter(r => /국내/.test(r.form)).length;
+  const famPlain = Object.fromEntries(DATA.rules.standard_families.map(s => [s.key, s.plain]));
+
+  const cell = (lab, fam) => {
+    const r = rows.find(x => x.institution_label === lab && x.standard_family === fam);
+    if (!r) return `<td class="mx-cell empty"></td>`;
+    const st = FORM_STYLE[r.form] || FORM_STYLE['미채택'];
+    const tipHtml = `<b>${esc(lab)}</b> × ${esc(fam)}<br>${esc(r.standard_detail)}<br><b>${esc(r.form)}</b> (${esc(r.confidence)})${r.domestic_addition ? '<br>국내 추가: ' + esc(r.domestic_addition) : ''}`;
+    return `<td class="mx-cell" style="background:${st.bg};color:${st.ink}" data-tip="${esc(tipHtml)}" data-lab="${esc(lab)}" data-fam="${esc(fam)}"><span class="f">${esc(st.short)}</span><span class="c">${esc(r.confidence)}</span></td>`;
+  };
+
+  sec.innerHTML = viewHead('2장 · 채택 형태', '표준 채택 매트릭스',
+    '제도마다 국제·해외 표준을 어떤 방식으로 가져왔는지를 한 표로 놓았습니다. 가로는 참조 표준의 계열, 세로는 제도(또는 제도 안의 시험 갈래)입니다.',
+    '칸의 파란색이 진할수록 국제표준을 그대로 가져온 것이고, 연할수록 이름만 참조한 것입니다. 주황색은 참조 표준 없이 국내에서 만든 기준입니다. 칸 아래 작은 글자는 그 판정을 원문으로 확인했는지(확인), 자료 없이 판단했는지(추정)입니다. 칸을 누르면 근거가 아래에 펼쳐집니다.') + `
+  <div class="grid g4" style="margin-bottom:18px">
+    <div class="card kpi"><div class="label">판정한 칸</div><div class="value">${rows.length}<span class="unit">개</span></div><div class="plain">제도 9개를 시험 갈래까지 나누면 ${labels.length}행</div></div>
+    <div class="card kpi"><div class="label">원문으로 확인한 판정</div><div class="value">${Math.round(confirmed / rows.length * 100)}<span class="unit">%</span></div><div class="plain">${confirmed}/${rows.length}칸. 나머지는 추정 또는 기획안</div></div>
+    <div class="card kpi"><div class="label">국제·해외 표준을 가져온 칸</div><div class="value">${intl}<span class="unit">개</span></div><div class="plain">동일·수정·부분 채택. 방식이 제도마다 다름</div></div>
+    <div class="card kpi"><div class="label">국내에서 만든 기준</div><div class="value">${domestic}<span class="unit">개</span></div><div class="plain">국내 추가·국내 고유. 외국과 바로 맞춰 볼 수 없는 부분</div></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="legend-row" id="formLegend">${DATA.rules.forms.filter(f => f.key !== '미채택').map(f => { const st = FORM_STYLE[f.key]; return `<span data-tip="${esc(f.plain)}"><i class="sw" style="background:${st.bg}"></i>${esc(f.key)}</span>`; }).join('')}</div>
+    <span class="spacer"></span>
+    <button class="btn" id="adoptToggle">${adoptState.table ? '격자 보기' : '표 보기'}</button>
+    <button class="btn" id="adoptExport">내보내기 CSV</button>
+  </div>
+
+  ${adoptState.table ? `
+  <div class="card tbl-wrap"><table class="tbl"><thead><tr><th>제도</th><th>표준 계열</th><th>표준 세부</th><th>채택 형태</th><th>확인</th><th>국내 추가 항목</th><th>근거</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td>${esc(r.institution_label)}${r.mine ? ' ' + badge('내 입력') : ''}</td><td>${esc(r.standard_family)}</td><td>${esc(r.standard_detail)}</td><td><b>${esc(r.form)}</b></td><td>${badge(r.confidence)}</td><td>${esc(r.domestic_addition || '—')}</td><td class="small">${esc(r.basis)}</td></tr>`).join('')}</tbody></table></div>`
+  : `
+  <div class="card tbl-wrap" style="padding:12px">
+    <table class="mx"><thead><tr><th class="mx-rowh"></th>${fams.map(f => `<th data-tip="${esc(famPlain[f])}"><span>${esc(f)}</span></th>`).join('')}</tr></thead>
+    <tbody>${labels.map(lab => `<tr><th class="mx-rowh">${esc(lab)}${rows.find(r => r.institution_label === lab)?.mine ? ' ' + badge('내 입력') : ''}</th>${fams.map(f => cell(lab, f)).join('')}</tr>`).join('')}</tbody></table>
+    <p class="tiny" style="margin-top:8px">표준 계열 이름에 마우스를 올리면 그 표준이 무엇인지 보입니다. 빈 칸은 그 제도가 그 계열을 쓰지 않는다는 뜻이 아니라, 이 연구에서 판정하지 않았다는 뜻입니다.</p>
+  </div>
+  <div id="adoptDetail" class="card" style="display:none;margin-top:14px"></div>`}
+
+  <hr class="sep">
+  <div class="grid g2">
+    <div class="card"><h3>채택 형태별 개수 <span class="sub">판정 ${rows.length}칸</span></h3>
+      ${SVG.hbar({ items: DATA.rules.forms.filter(f => byForm[f.key]).map(f => ({ label: f.key, value: byForm[f.key], color: FORM_STYLE[f.key].bg, tip: `${f.key}: ${byForm[f.key]}칸 — ${f.plain}` })), labelW: 160, width: 560, unit: '칸' })}
+      <figcaption>그림 3. 국제표준을 그대로 쓰는 제도(동일 채택)는 암호모듈·CC처럼 국제 통용이 목적인 제도이고, 국방 신뢰성시험은 코딩규칙·CWE를 '부분 채택'하면서 44개 목록과 동적시험 등급표를 국내에서 따로 정했습니다.</figcaption></div>
+    <div class="card"><h3>이 표에서 보려는 것</h3>
+      <ul class="bul">
+        <li>같은 CWE를 참조하는 제도(①②)가 서로 다른 선정 목록을 쓴다는 점. 겹침 크기는 <a href="#/overlap">겹침 탐색기</a>에서 확인 ${badge('확인')}</li>
+        <li>국제표준을 그대로 채택해도 상호인정 협정이 없으면 결과가 인정되지 않는다는 점. KCMVP(④)는 미국·캐나다 CMVP와 같은 ISO/IEC 19790·24759를 쓰지만 상호인정 협정은 확인되지 않음 ${badge('확인 필요')}</li>
+        <li>CC(⑤)는 국제용 인증만 CCRA로 가입국에서 통용되고, 국내용 인증은 국내에서만 효력이 있다는 점 ${badge('확인')} 고시 별표 2 · 국내용 효력은 ${badge('2차')}</li>
+        <li>국내 추가 항목이 많은 제도(①)는 인정 통로 자체가 없다는 점 ${badge('추정')} 해외 사례의 "인정 규정이 따로 있어야 함"과 이어짐</li>
+        <li>제도 사이에 결과·도구를 인정하는 조항이 이미 17곳 있지만, 신뢰성시험의 정적분석 결과를 다른 제도가 인정하는 조항은 없음 ${badge('확인')} docs/A3</li>
+      </ul></div>
+  </div>`;
+
+  $('#adoptToggle').addEventListener('click', () => { adoptState.table = !adoptState.table; RENDER.adoption(sec); });
+  $('#adoptExport').addEventListener('click', () => download('표준_채택_매트릭스.csv', toCSV(rows, ['institution_label', 'standard_family', 'standard_detail', 'form', 'confidence', 'domestic_addition', 'basis']), 'text/csv'));
+  $$('.mx-cell[data-lab]', sec).forEach(td => td.addEventListener('click', () => {
+    const r = rows.find(x => x.institution_label === td.dataset.lab && x.standard_family === td.dataset.fam);
+    const d = $('#adoptDetail'); d.style.display = 'block';
+    const f = DATA.rules.forms.find(x => x.key === r.form);
+    d.innerHTML = `<h3>${esc(r.institution_label)} × ${esc(r.standard_family)} <span class="sub">${badge(r.confidence)}</span></h3>
+      <div class="field"><div class="fk">참조 표준</div><div class="fv">${esc(r.standard_detail)}</div></div>
+      <div class="field"><div class="fk">채택 형태</div><div class="fv"><b>${esc(r.form)}</b> — ${esc(f ? f.plain : '')}</div></div>
+      <div class="field"><div class="fk">국내 추가 항목</div><div class="fv">${esc(r.domestic_addition || '—')}</div></div>
+      <div class="field"><div class="fk">근거</div><div class="fv">${esc(r.basis)}</div></div>
+      ${r.mine ? '' : `<p class="tiny" style="margin-top:8px"><a href="#/institutions/${esc(r.institution_id)}">이 제도의 카드 보기 →</a></p>`}`;
+    d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }));
+};
+
+/* =========================================================
+   겹침 탐색기: 히트맵 · 두 목록 고르기 · 참고 기준 덮는 비율 · 공통 항목 종류
+   ========================================================= */
+const ovState = { a: '매뉴얼 보안약점 44', b: '행안부 49' };
+function pairRow(a, b) {
+  const p = DATA.overlap.overlap_pairs;
+  return p.find(r => r.set_a === a && r.set_b === b) || (() => { const r = p.find(x => x.set_a === b && x.set_b === a); return r && { ...r, set_a: a, set_b: b, size_a: r.size_b, size_b: r.size_a, only_a: r.only_b, only_b: r.only_a }; })();
+}
+function cweInfo(id) { return (DATA.overlap.overlap_matrix || []).find(r => r.cwe_id === String(id)); }
+function seqColor(v) { // 0~1 → 파랑 순차 램프
+  const steps = ['--q100', '--q150', '--q200', '--q250', '--q300', '--q350', '--q400', '--q450', '--q500', '--q550', '--q600', '--q650', '--q700'];
+  return `var(${steps[Math.min(steps.length - 1, Math.round(v * (steps.length - 1)))]})`;
+}
+
+RENDER.overlap = (sec) => {
+  const o = DATA.overlap, ov = DATA.ov;
+  if (!ov) { sec.innerHTML = viewHead('3장 · 겹침 분석', '겹침 탐색기') + `<div class="err">B의 겹침 CSV(${OV_DIR}overlap_*.csv)를 읽지 못했습니다. 팀 저장소에 파일이 들어오거나 B의 배포 페이지에 접속할 수 있어야 합니다.</div>`; return; }
+  const sets = DOMESTIC_SETS;
+  const sizes = Object.fromEntries(o.overlap_summary.map(r => [r.set, +r.size]));
+  const same = ovState.a === ovState.b;
+  const pr = same ? null : pairRow(ovState.a, ovState.b);
+  const shared = pr ? pr.shared_cwes.split(';').filter(Boolean) : [];
+  const J = (a, b) => fmt(+pairRow(a, b).jaccard, 2);
+  const views = sets.slice(0, 3), viewJ = views.map(v => +pairRow(v, '행안부 49').jaccard), viewN = views.map(v => +pairRow(v, '행안부 49').intersection);
+  const sum = Object.fromEntries(o.overlap_summary.map(r => [r.set, r]));
+  const cat = {}; shared.forEach(id => { const c = cweInfo(id); const k = c ? c.category_ko : '(분류 없음)'; cat[k] = (cat[k] || 0) + 1; });
+  const catItems = Object.entries(cat).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v }));
+  const refs = o.overlap_reference;
+
+  // 히트맵 5×5
+  const N = sets.length, cw = 118, ch = 56, lw = 150, th = 60, W = lw + N * cw + 10, H = th + N * ch + 10;
+  const heat = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="국내 목록 5개 쌍별 Jaccard 유사도 히트맵">
+    ${sets.map((s, j) => `<text x="${lw + j * cw + cw / 2}" y="${th - 30}" text-anchor="middle" style="font-size:11.5px" class="lbl">${esc(SET_SHORT[s].replace('매뉴얼 ', ''))}</text><text x="${lw + j * cw + cw / 2}" y="${th - 14}" text-anchor="middle" style="font-size:10.5px">${sizes[s]}개</text>`).join('')}
+    ${sets.map((a, i) => `<text x="${lw - 10}" y="${th + i * ch + ch / 2 + 4}" text-anchor="end" style="font-size:11.5px" class="lbl">${esc(SET_SHORT[a])}</text>` + sets.map((b, j) => {
+      if (i === j) return `<rect x="${lw + j * cw + 2}" y="${th + i * ch + 2}" width="${cw - 4}" height="${ch - 4}" rx="6" fill="var(--surface-2)"/><text x="${lw + j * cw + cw / 2}" y="${th + i * ch + ch / 2 + 4}" text-anchor="middle" style="font-size:11px">같은 목록</text>`;
+      const r = pairRow(a, b), v = +r.jaccard, dark = v > 0.35;
+      return `<g class="hm" data-a="${esc(a)}" data-b="${esc(b)}" data-tip="<b>${esc(SET_SHORT[a])} × ${esc(SET_SHORT[b])}</b><br>공통 ${r.intersection}개 / 합집합 ${r.union}개<br>Jaccard ${fmt(v, 2)} · ${esc(SET_SHORT[a])}에만 ${r.only_a}개, ${esc(SET_SHORT[b])}에만 ${r.only_b}개<br>누르면 아래에서 자세히">
+        <rect x="${lw + j * cw + 2}" y="${th + i * ch + 2}" width="${cw - 4}" height="${ch - 4}" rx="6" fill="${seqColor(v)}" style="cursor:pointer"/>
+        <text x="${lw + j * cw + cw / 2}" y="${th + i * ch + ch / 2 - 2}" text-anchor="middle" style="font-size:14px;font-weight:700;fill:${dark ? '#fff' : 'var(--ink)'}">${fmt(v, 2)}</text>
+        <text x="${lw + j * cw + cw / 2}" y="${th + i * ch + ch / 2 + 14}" text-anchor="middle" style="font-size:10.5px;fill:${dark ? '#fff' : 'var(--ink-2)'}">공통 ${r.intersection}</text></g>`;
+    }).join('')).join('')}
+  </svg>`;
+
+  sec.innerHTML = viewHead('3장 · 겹침 분석', '겹침 탐색기',
+    '제도마다 다른 말로 적힌 약점 목록을 국제 약점 번호(CWE)로 바꿔 같은 자로 쟀습니다. 계산은 팀원 B가 했고(이슈 #12), 이 화면은 그 결과 파일을 그대로 읽습니다. 기준 버전은 CWE ' + CWE_VER + '입니다.',
+    '숫자 ' + fmt(ov.jaccard, 2) + '처럼 보이는 값은 Jaccard 유사도로, 두 목록을 합친 전체 가운데 양쪽에 다 있는 것의 비율입니다. 0이면 전혀 안 겹치고 1이면 똑같은 목록입니다. 히트맵의 칸이 진할수록 많이 겹칩니다. 아래 "두 목록 고르기"에서 어떤 항목이 공통인지 하나씩 볼 수 있습니다.') + `
+  <div class="grid g4" style="margin-bottom:18px">
+    <div class="card kpi"><div class="label">매뉴얼 44 ↔ 행안부 49 공통</div><div class="value">${ov.common}<span class="unit">개</span></div><div class="plain">매뉴얼 44개의 ${ov.pct44}%, 행안부 CWE ${ov.size49}개의 ${ov.pct49}%</div><div class="src tiny">${badge('확인')} overlap_pairs.csv</div></div>
+    <div class="card kpi"><div class="label">두 목록의 Jaccard</div><div class="value">${fmt(ov.jaccard, 2)}</div><div class="plain">합집합 ${ov.union}개 가운데 ${ov.common}개가 양쪽에 있음</div><div class="src tiny">${badge('확인')} overlap_pairs.csv</div></div>
+    <div class="card kpi"><div class="label">다섯 목록 모두에 있는 약점</div><div class="value">${ov.five.length}<span class="unit">개</span></div><div class="plain">CWE-${ov.five.join(', ')} — 언어 뷰까지 합치면 공통은 이 셋뿐</div><div class="src tiny">${badge('확인')} overlap_common.csv</div></div>
+    <div class="card kpi"><div class="label">Top 25 가운데 국내 목록에 없는 것</div><div class="value">${ov.top25.missing.length}<span class="unit">개 / ${ov.top25.size}</span></div><div class="plain">국내 다섯 목록이 덮는 비율 ${fmt(ov.top25.pct)}%</div><div class="src tiny">${badge('확인')} overlap_reference.csv</div></div>
+  </div>
+
+  <div class="card">
+    <h3>국내 목록 5개의 쌍별 닮은 정도 <span class="sub">Jaccard 유사도 · 칸을 누르면 아래에서 자세히</span></h3>
+    <figure>${heat}<figcaption>그림 4. CWE ${CWE_VER} 기준. 매뉴얼의 C 뷰와 C++ 뷰의 Jaccard는 ${J(sets[0], sets[1])}, 매뉴얼 보안약점 44와 행안부 49는 ${fmt(ov.jaccard, 2)}입니다. 언어 뷰와 행안부 49는 ${fmt(Math.min(...viewJ), 2)}~${fmt(Math.max(...viewJ), 2)}로 낮습니다. Jaccard 기준으로는 "두 제도가 겹친다"는 말이 44 ↔ 49 사이에서 성립합니다. 공통 개수만 보면 언어 뷰와 행안부 49도 뷰마다 ${Math.min(...viewN)}~${Math.max(...viewN)}개가 겹칩니다.</figcaption></figure>
+  </div>
+
+  <hr class="sep">
+  <div class="card">
+    <h3>두 목록 고르기 <span class="sub">공통 항목과 한쪽에만 있는 항목</span></h3>
+    <div class="toolbar">
+      <select id="ovA" class="sel">${sets.map(s => `<option ${s === ovState.a ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+      <span class="muted">와</span>
+      <select id="ovB" class="sel">${sets.map(s => `<option ${s === ovState.b ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+      <span class="spacer"></span>
+      <button class="btn" id="ovExport">공통 항목 CSV</button>
+    </div>
+    <p class="small muted">${esc(SET_PLAIN[ovState.a])} · ${esc(SET_PLAIN[ovState.b])}</p>
+    ${same ? '<p class="note" style="margin-top:10px">같은 목록을 골랐습니다. 다른 목록을 고르세요.</p>' : `
+    <div class="grid g2" style="margin-top:12px">
+      <div>
+        ${SVG.hbar({ items: [
+          { label: SET_SHORT[ovState.a] + '에만', value: +pr.only_a, color: 'var(--q300)' },
+          { label: '양쪽 모두(공통)', value: +pr.intersection, color: 'var(--q600)' },
+          { label: SET_SHORT[ovState.b] + '에만', value: +pr.only_b, color: 'var(--q300)' },
+        ], labelW: 170, width: 520, unit: '개' })}
+        <p class="small muted" style="margin-top:6px">합집합 ${pr.union}개 · Jaccard ${fmt(+pr.jaccard, 3)} · ${esc(SET_SHORT[ovState.a])} ${pr.size_a}개, ${esc(SET_SHORT[ovState.b])} ${pr.size_b}개</p>
+      </div>
+      <div>
+        <h4 class="small" style="margin-bottom:6px">공통 항목은 어떤 종류의 약점인가 <span class="tiny">CWE 범주(category_ko) 기준</span></h4>
+        ${catItems.length ? SVG.hbar({ items: catItems.slice(0, 8), labelW: 150, width: 520, barH: 18, gap: 6, unit: '개' }) : '<p class="muted small">공통 항목이 없습니다.</p>'}
+        ${catItems.length > 8 ? `<p class="tiny">그 밖에 ${catItems.slice(8).map(c => `${c.label} ${c.value}`).join(', ')}</p>` : ''}
+      </div>
+    </div>
+    <details style="margin-top:12px"><summary class="small" style="cursor:pointer;color:var(--accent);font-weight:600">공통 ${shared.length}개 항목 목록 펼치기</summary>
+      <div class="tbl-wrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>CWE</th><th>이름(영문, MITRE)</th><th>범주</th><th>들어 있는 국내 목록 수</th></tr></thead><tbody>
+      ${shared.map(id => { const c = cweInfo(id); return `<tr><td class="num">CWE-${esc(id)}</td><td>${esc(c ? c.name : '')}</td><td>${esc(c ? c.category_ko : '')}</td><td class="num">${c ? DOMESTIC_SETS.filter(s => c[s] === '1').length : ''}</td></tr>`; }).join('')}
+      </tbody></table></div></details>`}
+  </div>
+
+  <hr class="sep">
+  <div class="grid g2">
+    <div class="card">
+      <h3>해외 참고 목록을 국내 목록이 덮는 비율 <span class="sub">겹침 계산에는 넣지 않고 참고로만</span></h3>
+      ${SVG.hbar({ items: refs.map(r => ({ label: SET_SHORT[r.reference] || r.reference, value: +r.pct_domestic, tip: `${r.reference} ${r.size}개 가운데 국내 다섯 목록 어디에라도 있는 것 ${r.covered_domestic}개(${r.pct_domestic}%). 매뉴얼만 ${r.pct_manual}%, 행안부만 ${r.pct_mois}%` })), max: 100, labelW: 150, width: 520, unit: '%' })}
+      <figcaption>그림 5. CWE ${CWE_VER} 기준으로 국내 다섯 목록이 덮는 비율은 ${refs.map(r => `${esc(SET_SHORT[r.reference] || r.reference)} ${fmt(+r.pct_domestic)}%`).join(', ')}입니다. 빠진 항목은 "국내 목록이 놓치는 것"의 후보이며, 제언 ③(현행화 주기)의 근거입니다. 막대에 마우스를 올리면 매뉴얼·행안부 각각의 비율이 보입니다.</figcaption>
+      <p class="small" style="margin-top:8px"><b>Top 25에서 빠진 ${ov.top25.missing.length}개:</b> ${ov.top25.missing.map(id => { const c = cweInfo(id); return `<span data-tip="${esc(c ? c.name : '')}">CWE-${id}</span>`; }).join(', ')}</p>
+    </div>
+    <div class="card">
+      <h3>목록 크기와 고유 항목 <span class="sub">그 목록에만 있는 항목 수</span></h3>
+      ${SVG.hbar({ items: o.overlap_summary.map(r => ({ label: SET_SHORT[r.set], value: +r.size, color: 'var(--q300)', tip: `${r.set}: 전체 ${r.size}개, 이 목록에만 있는 것 ${r.unique}개` })), labelW: 150, width: 520, unit: '개' })}
+      <figcaption>그림 6. CWE ${CWE_VER} 기준. Java 뷰는 ${sum[sets[2]].size}개 가운데 ${sum[sets[2]].unique}개가 Java에만 있는 항목이고, 매뉴얼 보안약점 44는 ${sum[sets[3]].unique}개만 고유합니다. 즉 44개 목록은 대부분 다른 목록과 겹치는 "공통 성격"의 목록입니다.</figcaption>
+      <div class="note" style="margin-top:12px">내 CWE 목록을 넣어 이 다섯 목록과 비교하려면 B의 연구도구 <a href="${B_PAGES}overlap.html" target="_blank" rel="noopener">overlap.html</a>을 쓰세요. 이 화면은 B의 결과 파일을 읽기만 합니다(${esc(DATA.overlapSource)}에서 읽음).</div>
+    </div>
+  </div>`;
+
+  $('#ovA').addEventListener('change', e => { ovState.a = e.target.value; RENDER.overlap(sec); });
+  $('#ovB').addEventListener('change', e => { ovState.b = e.target.value; RENDER.overlap(sec); });
+  $$('.hm', sec).forEach(g => g.addEventListener('click', () => { ovState.a = g.dataset.a; ovState.b = g.dataset.b; RENDER.overlap(sec); $('#ovA').scrollIntoView({ behavior: 'smooth', block: 'center' }); }));
+  $('#ovExport').addEventListener('click', () => download(`공통항목_${SET_SHORT[ovState.a]}_${SET_SHORT[ovState.b]}.csv`, toCSV(shared.map(id => { const c = cweInfo(id) || {}; return { cwe: 'CWE-' + id, name: c.name, category_ko: c.category_ko }; }), ['cwe', 'name', 'category_ko']), 'text/csv'));
+};
+
+/* =========================================================
+   실증 결과: B의 정적분석 결과 CSV를 읽어 그림 (숫자는 모두 CSV에서 계산)
+   ========================================================= */
+const EV_ALL = '세 도구 합집합';
+const EV_TOOLS = ['cppcheck', 'clang-tidy', 'flawfinder'];
+const EV_REGIMES = [
+  { key: '매뉴얼 보안약점 44', short: '매뉴얼 44', what: '방위사업청 매뉴얼의 보안약점 항목' },
+  { key: '행안부 49', short: '행안부 49', what: '행정안전부 가이드의 보안약점 항목' },
+  { key: '두 제도 공통', short: '두 제도 공통', what: '두 목록에 함께 들어 있는 약점 번호' },
+];
+
+/* CSV에서 화면에 쓸 숫자를 계산 */
+function summarizeEvidence() {
+  const E = DATA.ev, n = v => +v || 0;
+  const cov = (regime, tool) => E.regime_coverage.find(r => r.regime === regime && r.tool === tool);
+  const det = (tool, match) => {
+    const rows = E.detection_by_cwe.filter(r => r.tool === tool && r.match === match);
+    const sum = k => rows.reduce((a, r) => a + n(r[k]), 0);
+    return { cases: sum('cases'), analyzable: sum('analyzable'), detected: sum('detected') };
+  };
+  const fpTool = {}; E.fp_by_rule.forEach(r => fpTool[r.tool] = (fpTool[r.tool] || 0) + n(r.false_positives));
+  // 두 제도 공통 약점 가운데 탐지가 나온 번호: 겹침 표와 맞춰 보고, 개수가 결과 파일과 같을 때만 씀
+  let commonMet = [];
+  const mx = DATA.overlap && DATA.overlap.overlap_matrix;
+  if (mx) {
+    const common = new Set(mx.filter(r => r['매뉴얼 보안약점 44'] === '1' && r['행안부 49'] === '1').map(r => r.cwe_id));
+    commonMet = E.detection_by_cwe.filter(r => r.tool === EV_ALL && r.match === '정확' && n(r.detected) > 0 && common.has(r.cwe_id)).map(r => r.cwe_id);
+    const c = cov('두 제도 공통', EV_ALL);
+    if (!c || commonMet.length !== n(c.met_exact_any)) commonMet = [];
+  }
+  return { cov, det, fpTool, fpTotal: Object.values(fpTool).reduce((a, b) => a + b, 0), commonMet };
+}
+
+RENDER.evidence = (sec) => {
+  const lead = '컴퓨터 프로그램의 글인 소스코드를 자동으로 읽어 보안약점을 찾아 주는 검사 도구가 있습니다. 이 검사를 한 번 돌린 결과가 여러 제도의 요구를 함께 채울 수 있는지(연구질문 RQ3)를 팀원 B가 실험했습니다. 약점이 일부러 들어 있는 공개 시험 코드(NIST Juliet C/C++ 1.3)를 무료 검사 도구 세 개로 검사했습니다.';
+  if (!DATA.ev) {
+    sec.innerHTML = viewHead('4장 · 정적분석 실증', '정적분석 실증 결과', lead) +
+      `<div class="note">실증 결과 파일(<code>${EV_DIR}</code>)을 읽지 못했습니다. 팀 저장소와 B의 배포 페이지 두 곳을 모두 확인했습니다. 인터넷 연결을 확인하고 새로 고치세요. 숫자를 추정으로 채우지 않았습니다.</div>`;
+    return;
+  }
+  const S = summarizeEvidence(), n = v => +v || 0, pct = (a, b) => b ? a / b * 100 : 0;
+  const all = EV_REGIMES.map(g => ({ ...g, c: S.cov(g.key, EV_ALL) }));
+  const [m44, m49, both] = all.map(g => g.c);
+  const exAll = S.det(EV_ALL, '정확'), subAll = S.det(EV_ALL, '하위');
+  const totalCases = exAll.cases + subAll.cases;
+  const ct = { ex: S.det('clang-tidy', '정확'), sub: S.det('clang-tidy', '하위') };
+  const ctSkipped = (ct.ex.cases - ct.ex.analyzable) + (ct.sub.cases - ct.sub.analyzable);
+  const topFp = [...DATA.ev.fp_by_rule].sort((a, b) => n(b.false_positives) - n(a.false_positives)).slice(0, 8);
+  const fpTop = EV_TOOLS.map(t => ({ t, v: S.fpTool[t] || 0 })).sort((a, b) => b.v - a.v)[0];
+  const TOOL_COLOR = { cppcheck: 'var(--q300)', 'clang-tidy': 'var(--q600)', flawfinder: 'var(--s1)' };
+
+  const kpi = (label, c, plain) => `<div class="card kpi"><div class="label">${esc(label)}</div>
+    <div class="value">${n(c.met_exact_any)}<span class="unit">/ ${n(c.testable_exact)}개</span></div>
+    <div class="plain">${plain}</div></div>`;
+
+  const covBars = all.map(g => `<div style="margin-bottom:14px">
+      <h4 class="small" style="margin-bottom:4px">${esc(g.short)} <span class="tiny">${esc(g.what)} ${n(g.c.items)}개</span></h4>
+      ${SVG.hbar({ items: [
+        { label: '시험할 수 있었던 것', value: n(g.c.testable_exact), color: 'var(--q300)', tip: `${g.short}: 전체 ${n(g.c.items)}개 가운데 번호가 같은 시험 코드가 있어 시험할 수 있었던 것 ${n(g.c.testable_exact)}개` },
+        { label: '한 건이라도 찾음', value: n(g.c.met_exact_any), color: 'var(--q600)', tip: `${g.short}: 번호가 같은 시험 코드에서 세 도구 가운데 하나라도 약점을 한 건 이상 찾은 것 ${n(g.c.met_exact_any)}개` },
+        { label: '절반 이상 찾음', value: n(g.c.met_exact_half), color: 'var(--s1)', tip: `${g.short}: 번호가 같은 시험 코드의 절반 이상에서 약점을 찾은 것 ${n(g.c.met_exact_half)}개` },
+      ], max: Math.max(...all.map(x => n(x.c.testable_exact))), labelW: 150, width: 520, barH: 18, gap: 6, unit: '개' })}
+      <p class="tiny">시험 코드가 없어 시험하지 못한 것 ${n(g.c.items) - n(g.c.testable)}개</p></div>`).join('');
+
+  const detRow = t => { const e = S.det(t, '정확'), s = S.det(t, '하위'); return { t, e, s }; };
+  const detRows = [...EV_TOOLS, EV_ALL].map(detRow);
+
+  sec.innerHTML = viewHead('4장 · 정적분석 실증', '정적분석 실증 결과', lead,
+    `분모는 목록 전체가 아니라 <b>시험할 수 있었던 항목 수</b>입니다. 약점 번호가 같은 시험 코드가 있어야 시험할 수 있습니다. 매뉴얼은 ${n(m44.items)}개 가운데 ${n(m44.testable_exact)}개, 행안부는 ${n(m49.items)}개 가운데 ${n(m49.testable_exact)}개가 그런 항목입니다. 이 화면의 숫자는 검사 도구의 성능 점수가 아니라 "검사 한 번의 결과가 두 제도에 함께 쓰일 수 있는가"를 보여 주는 예시입니다.`) + `
+  <div class="grid g3" style="margin-bottom:18px">
+    ${kpi('두 제도가 함께 요구하는 약점', both, `두 목록에 함께 들어 있는 약점 번호 ${n(both.items)}개 가운데 ${n(both.testable_exact)}개를 시험할 수 있었고, 그중 ${n(both.met_exact_any)}개는 검사 한 번의 결과에서 약점을 찾았습니다. 이 결과 하나를 두 제도에 함께 낼 수 있습니다.${S.commonMet.length ? ` <span class="tiny">CWE-${S.commonMet.join(', CWE-')}</span>` : ''}`)}
+    ${kpi('매뉴얼 보안약점 44', m44, `${n(m44.items)}개 항목 가운데 시험할 수 있었던 ${n(m44.testable_exact)}개 중 ${n(m44.met_exact_any)}개에서 약점을 한 건 이상 찾았습니다.`)}
+    ${kpi('행안부 49', m49, `${n(m49.items)}개 항목 가운데 시험할 수 있었던 ${n(m49.testable_exact)}개 중 ${n(m49.met_exact_any)}개에서 약점을 한 건 이상 찾았습니다.`)}
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>검사 한 번으로 채운 항목 수 <span class="sub">세 도구의 결과를 합침</span></h3>
+      ${covBars}
+      <div class="note">"채웠다"의 기준을 바꾸면 숫자가 달라집니다. 두 제도 공통 약점은 한 건이라도 찾으면 ${n(both.met_exact_any)}개, 절반 이상 찾아야 하면 ${n(both.met_exact_half)}개입니다. 제도끼리 시험 결과를 인정하려면 이 기준부터 정해야 합니다.</div>
+      <p class="tiny" style="margin-top:8px">(탐색) 번호가 같지 않아도 그 약점에 속하는 더 좁은 약점의 시험 코드까지 넣어 세면 매뉴얼 ${n(m44.met_any)}/${n(m44.testable)}개, 행안부 ${n(m49.met_any)}/${n(m49.testable)}개, 두 제도 공통 ${n(both.met_any)}/${n(both.testable)}개입니다. 대표 숫자로 쓰지 않습니다.</p>
+    </div>
+    <div class="card">
+      <h3>도구마다 채운 항목 수 <span class="sub">한 건이라도 찾은 항목</span></h3>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>검사 도구</th>${all.map(g => `<th class="num">${esc(g.short)}</th>`).join('')}</tr></thead><tbody>
+        ${[...EV_TOOLS, EV_ALL].map(t => `<tr><td>${t === EV_ALL ? '<b>세 도구를 합치면</b>' : esc(t)}</td>${EV_REGIMES.map(g => { const c = S.cov(g.key, t); return `<td class="num">${t === EV_ALL ? '<b>' : ''}${n(c.met_exact_any)} / ${n(c.testable_exact)}${t === EV_ALL ? '</b>' : ''}</td>`; }).join('')}</tr>`).join('')}
+      </tbody></table></div>
+      <p class="small muted" style="margin-top:8px">도구 하나로는 세 도구를 합친 숫자에 못 미칩니다. 도구마다 찾는 약점이 다르기 때문입니다. clang-tidy는 분석하지 못한 시험 코드가 있어 분모가 작습니다.</p>
+
+      <h3 style="margin-top:18px">약점이 든 시험 코드에서 찾은 비율 <span class="sub">번호가 같은 시험 코드 ${fmt(exAll.cases)}개</span></h3>
+      ${SVG.hbar({ items: detRows.map(r => ({ label: r.t === EV_ALL ? '세 도구를 합치면' : r.t, value: pct(r.e.detected, r.e.analyzable), color: r.t === EV_ALL ? 'var(--q600)' : 'var(--q300)', tip: `${r.t}: 분석한 시험 코드 ${fmt(r.e.analyzable)}개 가운데 ${fmt(r.e.detected)}개에서 약점을 찾음` })), max: 100, labelW: 150, width: 520, barH: 18, gap: 6, valueFmt: v => fmt(v, 1), unit: '%' })}
+      <p class="tiny" style="margin-top:6px">막대에 마우스를 올리면 개수가 보입니다. (탐색) 더 좁은 약점의 시험 코드 ${fmt(subAll.cases)}개에서는 ${detRows.map(r => `${r.t === EV_ALL ? '합치면' : r.t} ${fmt(pct(r.s.detected, r.s.analyzable), 1)}%`).join(', ')}입니다.</p>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3>거짓 경보가 많이 나온 검사 <span class="sub">오탐 ${fmt(S.fpTotal)}건 가운데 위 ${topFp.length}개</span></h3>
+      ${SVG.hbar({ items: topFp.map(r => ({ label: r.rule.length > 26 ? '…' + r.rule.slice(-25) : r.rule, value: n(r.false_positives), color: TOOL_COLOR[r.tool], tip: `${r.tool} · ${r.rule}: 거짓 경보 ${fmt(n(r.false_positives))}건` })), labelW: 210, width: 560, barH: 18, gap: 6, unit: '건' })}
+      <p class="tiny" style="margin-top:6px">${EV_TOOLS.map(t => `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${TOOL_COLOR[t]};margin-right:4px"></span>${esc(t)} ${fmt(S.fpTool[t] || 0)}건`).join(' &nbsp; ')}</p>
+      <p class="small muted" style="margin-top:8px">시험 코드에는 약점을 고친 부분이 함께 들어 있습니다. 고친 부분에 그 약점과 관련된 경고가 나오면 거짓 경보(오탐)로 셌습니다. ${fmt(S.fpTotal)}건 가운데 ${fmt(fpTop.v)}건(${fmt(pct(fpTop.v, S.fpTotal))}%)이 ${esc(fpTop.t)}에서 나왔습니다. 이 숫자는 제언 ④(오탐 사유서 표준화)의 근거로 씁니다.</p>
+    </div>
+    <div class="card">
+      <h3>이 숫자를 읽을 때 알아 둘 것</h3>
+      <ul class="bul">
+        <li><b>도구 성능 평가가 아닙니다.</b> "복수 제도 충족도 예시"로만 해석합니다(기획안 8장 위험 표). 일부러 만든 시험 코드의 결과이므로 실제 무기체계 소프트웨어에 그대로 옮길 수 없습니다.</li>
+        <li><b>시험 범위는 C/C++입니다.</b> 시험 코드는 모두 ${fmt(totalCases)}개이고, 무료 도구 cppcheck 2.13.0, clang-tidy 18.1.3, flawfinder 2.0.19를 썼습니다. 상용 도구는 시험하지 않았습니다.</li>
+        <li><b>clang-tidy는 시험 코드 ${fmt(ctSkipped)}개를 분석하지 못했습니다.</b> 그 코드는 clang-tidy의 분모에서 뺐습니다.</li>
+        <li><b>거짓 경보의 유형 분류는 '검증 안 됨'으로 마감했습니다.</b> 표본 16건을 판정자끼리 따로 판정해 맞춰 봤습니다. 유형이 같은 건은 1/16이었고, 새 표본에서는 6/16이었습니다. B가 미리 정한 기준인 12/16 이상에 못 미쳤습니다(B 정적분석_결과 5.3절). 그래서 이 화면에는 유형 비율을 싣지 않습니다.</li>
+        <li><b>약점 번호의 판정 기준은 CWE 5.0입니다.</b> 겹침 탐색기도 CWE ${CWE_VER} 기준입니다.</li>
+      </ul>
+      <div class="note" style="margin-top:12px">숫자는 B의 결과 파일 <code>${EV_DIR}</code>의 <code>regime_coverage.csv</code>, <code>detection_by_cwe.csv</code>, <code>fp_by_rule.csv</code>에서 계산했습니다(${esc(DATA.evSource)}에서 읽음). 판정 규칙과 한계는 B의 <a href="https://github.com/minkwanchoi/seminar-team01/blob/b5-juliet/docs/정적분석_결과.md" target="_blank" rel="noopener">정적분석 결과 문서</a>에 있습니다.</div>
+    </div>
+  </div>`;
+};
+
+/* =========================================================
+   해외 사례: 통일한 것 격자 · 사례 카드 · 규정 전후 비교 · 국내로 옮길 것
+   ========================================================= */
+RENDER.cases = (sec) => {
+  const C = DATA.cases, axes = C._meta.axes;
+  const axisKeys = ['criteria', 'method', 'tool'];
+  const grid = `<table class="mx cmx"><thead><tr><th class="mx-rowh"></th>${axisKeys.map(k => `<th>${esc(axes[k])}</th>`).join('')}<th>${esc(axes.rule)}</th></tr></thead><tbody>
+    ${C.cases.map(c => `<tr><th class="mx-rowh">${esc(c.name)}</th>${axisKeys.map(k => `<td class="mx-cell ${c.unified[k] ? 'yes' : 'no'}" data-tip="<b>${esc(c.name)} · ${esc(axes[k])}</b><br>${esc(c.unified_detail[k])}">${c.unified[k] ? '통일함' : '통일 대상 아님'}</td>`).join('')}<td class="mx-cell rule" data-tip="${esc(c.rule)}">있음</td></tr>`).join('')}
+    <tr><th class="mx-rowh">국내 제도 사이(현재)</th><td class="mx-cell no" data-tip="①②가 모두 CWE를 참조하지만 선정 목록이 다름">일부(CWE 참조)</td><td class="mx-cell no">제도별 절차</td><td class="mx-cell no" data-tip="행안부 지침 제53조④가 CC 인증 등 도구를 인정. 매뉴얼은 CC 인증 도구를 보안성 시험 도구로 씀">도구 인정 조항만</td><td class="mx-cell none" data-tip="인증서·도구·심사 생략 조항 17곳. 시험 결과 수준은 0곳(docs/A3)">결과 수준 없음</td></tr>
+  </tbody></table>`;
+
+  sec.innerHTML = viewHead('5장 · 해외 사례', '해외 상호인정 사례',
+    '한 번 받은 시험·인증 결과를 다른 나라나 다른 제도가 그대로 인정하는 세 가지 방식을 견줬습니다. 세 사례 모두 원문(약정문·훈령·규제기관 문서)을 읽고 확인한 것이며, 원문을 못 본 부분은 2차 자료로 표시했습니다.',
+    '먼저 아래 격자를 보세요. 세 사례가 "기준·방법·도구 가운데 무엇을 먼저 통일했나"와 "결과를 인정한다고 적은 별도 규정이 있나"를 표시한 것입니다. 핵심은 마지막 열입니다. 같은 기준을 쓰는 것만으로는 인정이 생기지 않았고, 별도 규정이 생긴 뒤에야 결과가 인정되었습니다. 맨 아래 행이 우리나라의 현재 상태입니다.') + `
+  <div class="card"><h3>세 사례가 무엇을 먼저 통일했나 <span class="sub">칸에 마우스를 올리면 근거</span></h3>
+    <div class="tbl-wrap">${grid}</div>
+    <figcaption>그림 7. CCRA는 기준(목록)을, 미국 RMF는 기준과 절차를, DO-330은 도구까지 통일했습니다. 그러나 셋 모두 그 위에 "무엇을 어디까지 인정하고 거부하려면 어떻게 하는가"를 적은 규정을 따로 두었습니다. 출처: docs/A4 4.1절 ${badge('확인')}</figcaption></div>
+
+  <div class="grid g3" style="margin-top:16px">
+    ${C.cases.map(c => `<div class="card case" id="case-${c.id}">
+      <div class="eyebrow">${esc(c.full)}</div><h3>${esc(c.name)}</h3>
+      <p class="plain-box">${esc(c.plain)}</p>
+      <div class="field"><div class="fk">무엇을 인정하나</div><div class="fv">${esc(c.recognizes)}</div></div>
+      <div class="field"><div class="fk">어떻게 작동하나</div><div class="fv">${esc(c.how)}</div></div>
+      <div class="field"><div class="fk">예외 조항</div><div class="fv">${esc(c.exception)}</div></div>
+      <div class="field"><div class="fk">우리에게 주는 뜻</div><div class="fv"><b>${esc(c.lesson)}</b></div></div>
+      <p class="tiny" style="margin-top:10px">${badge(c.status)} ${rich(c.sources)}</p>
+      ${c.proposal_link ? `<p class="tiny">→ 제언 ${esc(c.proposal_link)}의 근거. <a href="#/proposals">제언 평가판</a></p>` : ''}
+    </div>`).join('')}
+  </div>
+
+  <hr class="sep">
+  <div class="card"><h3>"인정 규정이 따로 있어야 결과가 인정된다"는 명제의 확인 <span class="sub">docs/A4 4.2절</span></h3>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>사례</th><th>공통 기준만 있을 때</th><th>인정 규정이 있을 때</th></tr></thead><tbody>
+      ${C.cases.map(c => `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.without_rule)}</td><td>${esc(c.with_rule)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="howto" style="margin-top:12px"><b>공통점</b><p>${esc(C.common.text)} ${badge(C.common.status)}<br>국내 선례와 견주면: ${esc(C.common.domestic_gap)} 그래서 제언 ②는 <b>${C.common.three_elements.map(esc).join(' · ')}</b> 세 요소를 한 문서에 담는 것으로 좁혀 씁니다.</p></div>
+  </div>
+
+  <div class="card" style="margin-top:16px"><h3>국내 제도 설계에 바로 옮길 수 있는 것 <span class="sub">docs/A4 4.3절 · 해석</span></h3>
+    <ol class="bul">${C.transfer.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
+    <p class="tiny" style="margin-top:8px">${badge('해석')} 원문 확인 결과를 국내 제도에 적용한 해석이며, 실제 제도 설계는 해당 기관의 판단입니다.</p></div>`;
+};
+
+/* =========================================================
+   이해관계자: 영향 × 권한 2축 지도 · 표
+   ========================================================= */
+const GROUP_SERIES = { '결정 기관': 'var(--s1)', '시험·인증 기관': 'var(--s2)', '수요자': 'var(--s3)' };
+RENDER.stakeholders = (sec) => {
+  const S = DATA.sth, list = S.stakeholders;
+  const W = 760, H = 420, pad = { l: 70, r: 30, t: 20, b: 50 };
+  const px = v => pad.l + (v - 0.5) / 5 * (W - pad.l - pad.r), py = v => H - pad.b - (v - 0.5) / 5 * (H - pad.t - pad.b);
+  // 같은 좌표 겹침 피하기: 같은 (impact, power)를 가진 점을 조금씩 어긋나게
+  const seen = {};
+  const pts = list.map(s => { const k = s.impact + ',' + s.power; const n = (seen[k] = (seen[k] || 0) + 1); return { ...s, x: px(s.impact) + (n - 1) * 30, y: py(s.power), ly: n === 1 ? -14 : 24, lx: n === 1 ? -20 : 20 }; });
+  const scatter = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="이해관계자를 영향과 권한 두 축에 놓은 지도(추정)">
+    ${[1, 2, 3, 4, 5].map(v => `<line class="grid" x1="${px(v)}" y1="${pad.t}" x2="${px(v)}" y2="${H - pad.b}"/><line class="grid" x1="${pad.l}" y1="${py(v)}" x2="${W - pad.r}" y2="${py(v)}"/>`).join('')}
+    <line class="axis" x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}"/><line class="axis" x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}"/>
+    <text x="${(pad.l + W - pad.r) / 2}" y="${H - 12}" text-anchor="middle" class="lbl">제도가 바뀔 때 받는 영향 → 큼</text>
+    <text x="18" y="${(pad.t + H - pad.b) / 2}" text-anchor="middle" class="lbl" transform="rotate(-90 18 ${(pad.t + H - pad.b) / 2})">제도를 바꿀 권한 → 큼</text>
+    ${[1, 5].map(v => `<text x="${px(v)}" y="${H - pad.b + 16}" text-anchor="middle" style="font-size:11px">${v === 1 ? '작음' : '큼'}</text><text x="${pad.l - 10}" y="${py(v) + 4}" text-anchor="end" style="font-size:11px">${v === 1 ? '작음' : '큼'}</text>`).join('')}
+    ${pts.map(p => `<g data-tip="<b>${esc(p.name)}</b> (${esc(p.group)})<br>역할: ${esc(p.role)}<br>관심(${esc(p.interest_status || '추정')}): ${esc(p.interest)}">
+      <circle cx="${p.x}" cy="${p.y}" r="16" class="hit"/>
+      <circle cx="${p.x}" cy="${p.y}" r="9" fill="${GROUP_SERIES[p.group]}" stroke="var(--surface)" stroke-width="2"/>
+      <text x="${p.x + (seen[p.impact + ',' + p.power] > 1 ? p.lx : 0)}" y="${p.y + p.ly}" text-anchor="middle" class="lbl" style="font-size:11.5px">${esc(p.name)}</text></g>`).join('')}
+  </svg>`;
+
+  sec.innerHTML = viewHead('5장 · 이해관계자', '이해관계자 지도',
+    '제도를 바꾸려면 누가 결정하고 누가 영향을 받는지 알아야 합니다. 열 곳을 역할(규정을 만드는 곳 · 시험하고 인증하는 곳 · 시험을 받는 쪽)로 나눴습니다.',
+    '각 기관이 "무슨 일을 맡는지"(역할)는 조문과 문서로 확인한 사실입니다. 반면 지도 위의 위치(영향·권한)와 "상호인정에 어떤 관심을 가질지"는 자료 없이 세운 <b>추정</b>이며, 면담이나 공식 입장 자료로 확인하기 전까지는 사실로 읽으면 안 됩니다. 오른쪽 아래(영향 큼·권한 작음)에 몰린 업체들이 상호인정의 수요자이고, 왼쪽 위(권한 큼)의 부처가 규정을 고칠 수 있는 곳입니다.') + `
+  <div class="card">
+    <h3>영향 × 권한 지도 ${badge('추정', '위치는 추정')}</h3>
+    <div class="legend-row" style="margin-bottom:6px">${Object.entries(GROUP_SERIES).map(([g, c]) => `<span><i class="sw" style="background:${c};border-radius:50%"></i>${esc(g)} — ${esc(S._meta.groups[g])}</span>`).join('')}</div>
+    <figure>${scatter}<figcaption>그림 8. 가로는 제도가 바뀔 때 받는 영향, 세로는 제도를 바꿀 권한(각 1~5, 추정). 점에 마우스를 올리면 역할과 관심이 보입니다. 같은 자리의 점은 옆으로 조금 비켰습니다. 출처: briefing 6장 그림 2를 열 곳으로 넓힘</figcaption></figure>
+    <p class="tiny" style="margin-top:6px">${badge('추정')} 배치 기준: ${esc(S._meta.axis_rule || '')}</p>
+  </div>
+  <div class="card tbl-wrap" style="margin-top:16px">
+    <table class="tbl"><thead><tr><th>주체</th><th>구분</th><th>제도에서 맡는 역할 ${badge('확인')}</th><th>상호인정에 대한 관심 ${badge('추정')}</th><th>관련 제도</th></tr></thead><tbody>
+      ${list.map(s => `<tr><td><b>${esc(s.name)}</b></td><td><span class="owner" style="--c:${GROUP_SERIES[s.group]}">${esc(s.group)}</span></td><td>${esc(s.role)}<div class="tiny">근거: ${rich(s.role_basis || '')}</div></td><td>${esc(s.interest)} ${badge(s.interest_status || '추정', '관심 근거: ' + (s.interest_status || '추정'))}<div class="tiny">${esc(s.interest_basis || '')}</div></td><td>${s.institutions.map(id => { const i = DATA.inst.institutions.find(x => x.id === id); return i ? `<a href="#/institutions/${id}">${esc(i.short)}</a>` : ''; }).filter(Boolean).join(', ')}</td></tr>`).join('')}
+    </tbody></table></div>
+  <div class="note" style="margin-top:14px">제언 ②(시험 결과 상호인정)는 결정 기관 세 곳(국방부·방위사업청·행정안전부)이 함께 움직이고 분쟁 조정 주체를 정해야 합니다. 어느 기관이 조정을 맡을지는 이 연구에서 정하지 않았습니다.</div>`;
+};
+
+/* =========================================================
+   제언 평가판: 우선순위 · 신호등 표 · 제언별 상세
+   ========================================================= */
+const LEVEL_CSS = { good: 'lv-good', mid: 'lv-mid', bad: 'lv-bad' };
+const propState = { open: null };
+RENDER.proposals = (sec, param) => {
+  const P = DATA.props, M = P._meta, ov = DATA.ov;
+  const order = M.priority_order.map(id => P.proposals.find(p => p.id === id));
+  if (param) propState.open = param;
+  const lv = (kind, level) => { const css = LEVEL_CSS[(M.levels[kind] || {})[level]] || ''; return `<span class="lv ${css}">${esc(level)}</span>`; };
+  const caseName = id => id ? (DATA.cases.cases.find(c => c.id === id) || {}).name : '—';
+  const detail = p => `<div class="card" style="margin-top:12px">
+    <h3>${esc(p.num)} ${esc(p.name)} <span class="sub">상세</span></h3>
+    <p class="plain-box" style="background:var(--brand-soft);color:var(--brand);border-radius:9px;padding:8px 12px;font-size:.92rem;margin-bottom:8px">${esc(p.plain)}</p>
+    <div class="field"><div class="fk">내용</div><div class="fv">${esc(p.content)}</div></div>
+    <div class="field"><div class="fk">법적 근거</div><div class="fv">${lv('legal', p.legal.level)} ${rich(p.legal.text)}</div></div>
+    <div class="field"><div class="fk">조정 기관</div><div class="fv">${lv('coord', p.coord.level)} ${esc(p.coord.agencies.join(' · '))} — ${esc(p.coord.text)}</div></div>
+    <div class="field"><div class="fk">비용 대비 효과</div><div class="fv">${badge(p.effect.evidence, '효과 근거: ' + p.effect.evidence)} ${rich(p.effect.text)}</div></div>
+    <div class="field"><div class="fk">근거 자료</div><div class="fv">${esc(p.evidence)}</div></div>
+    <div class="field"><div class="fk">이 순서에 둔 이유</div><div class="fv">${rich(p.why_rank)}</div></div>
+    ${p.case_link ? `<p class="tiny" style="margin-top:8px">관련 해외 사례: <a href="#/cases">${esc(caseName(p.case_link))}</a></p>` : ''}
+  </div>`;
+
+  sec.innerHTML = viewHead('6장 · 정책 제언', '정책 제언 평가판',
+    '앞의 분석(겹침 숫자, 정적 분석 실증, 인정 조항 지도, 해외 사례)에서 나온 제언 네 가지를 같은 기준 세 개로 평가하고 순서를 정했습니다. 순서는 2026-10-24에 팀원 A가 정했고, 2026-12-05 B의 실증 결과를 본 뒤에도 그대로 두었습니다.',
+    '표의 색은 "하기 쉬운가"를 뜻합니다. 초록은 부처 안에서 문서만 고치면 되거나 한 기관이면 끝나는 것, 노랑은 규정을 새로 두거나 두 기관이 움직여야 하는 것, 주황은 세 기관 이상이 움직여야 하는 것입니다. "효과 근거" 열의 <b>확인</b>은 B의 겹침·실증 결과로 효과를 숫자로 뒷받침했다는 뜻입니다(CWE 5.0). 비용은 금액 자료가 없어 모두 추정입니다. 행을 누르면 근거 전문이 아래에 펼쳐집니다.') + `
+  <div class="prio">
+    ${order.map((p, i) => `<a class="prio-card" href="#/proposals/${p.id}"><div class="rank">${i + 1}순위</div><div class="pn">${esc(p.num)} ${esc(p.name)}</div><p>${esc(p.plain)}</p><div class="tiny">${lv('legal', p.legal.level)} ${lv('coord', p.coord.level)} ${badge(p.effect.evidence, '효과 근거 ' + p.effect.evidence)}</div></a>`).join('')}
+  </div>
+
+  <div class="card tbl-wrap" style="margin-top:16px">
+    <div class="toolbar"><h3 style="margin:0">평가 표 <span class="sub">기준 세 개 · 제언평가_초안_2026-10-24</span></h3><span class="spacer"></span><button class="btn" id="propExport">내보내기(마크다운)</button></div>
+    <table class="tbl prop-tbl"><thead><tr><th>순위</th><th>제언</th>${M.criteria.map(c => `<th data-tip="${esc(c.question)} — ${esc(c.plain)}">${esc(c.label)}</th>`).join('')}<th>관련 해외 사례</th></tr></thead><tbody>
+      ${order.map((p, i) => `<tr class="prow" data-id="${p.id}"><td class="num">${i + 1}</td><td><b>${esc(p.num)} ${esc(p.name)}</b><div class="tiny">${esc(p.content)}</div></td><td>${lv('legal', p.legal.level)}</td><td>${lv('coord', p.coord.level)}<div class="tiny">${esc(p.coord.agencies.join(' · '))}</div></td><td>${badge(p.effect.evidence, p.effect.evidence === '확인' ? '근거 확인' : 'B 결과 대기')}${p.numbers.common ? `<div class="tiny">공통 ${p.numbers.common}개 · Jaccard ${fmt(p.numbers.jaccard, 2)}</div>` : ''}${p.numbers.top25_missing ? `<div class="tiny">Top 25 미포함 ${p.numbers.top25_missing} · 뷰 합집합 ${p.numbers.union_410}→${p.numbers.union_420}</div>` : ''}${p.numbers.recognition_clauses ? `<div class="tiny">인정 조항 ${p.numbers.recognition_clauses}곳 중 결과 수준 ${p.numbers.result_level_clauses}</div>` : ''}${p.numbers.common_met ? `<div class="tiny">1회 분석으로 공통 CWE ${p.numbers.common_testable}개 중 ${p.numbers.common_met}개 탐지</div>` : ''}${p.numbers.fp_total ? `<div class="tiny">오탐으로 센 지적 ${fmt(p.numbers.fp_total)}건 중 ${p.numbers.fp_flawfinder}건이 한 도구</div>` : ''}</td><td>${p.case_link ? `<a href="#/cases">${esc(caseName(p.case_link))}</a>` : '—'}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="legend-row" style="margin-top:10px"><span><i class="lv lv-good">초록</i> 문서 개정 수준 · 1개 기관</span><span><i class="lv lv-mid">노랑</i> 규정 신설(훈령·지시) · 2개 기관</span><span><i class="lv lv-bad">주황</i> 3개 기관 이상(분쟁 조정 포함)</span><span>${badge('추정')} 네 제언 모두 "법률 개정 불필요"라는 판단은 추정</span></div>
+  </div>
+  <div id="propDetail">${propState.open ? detail(P.proposals.find(p => p.id === propState.open) || order[0]) : ''}</div>
+
+  <hr class="sep">
+  <div class="grid g3">
+    ${M.criteria.map(c => `<div class="card"><h3>${esc(c.label)}</h3><p class="small"><b>묻는 것:</b> ${esc(c.question)}</p><p class="small muted" style="margin-top:6px">${esc(c.plain)}</p></div>`).join('')}
+  </div>
+  <div class="note" style="margin-top:14px">금액 단위의 비용·효과는 자료가 없어 추정하지 않았습니다. "효과"는 B의 겹침 숫자와 실증 충족률로, "비용"은 고쳐야 할 문서 수와 운영 장치(저장소·목록 관리)로만 적습니다.</div>`;
+
+  $$('.prow', sec).forEach(tr => tr.addEventListener('click', () => { propState.open = tr.dataset.id; $('#propDetail').innerHTML = detail(P.proposals.find(p => p.id === tr.dataset.id)); $('#propDetail').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }));
+  $('#propExport').addEventListener('click', () => {
+    const md = ['| 순위 | 제언 | 법적 근거 | 조정 기관 | 효과 근거 | 관련 사례 |', '|---|---|---|---|---|---|', ...order.map((p, i) => `| ${i + 1} | ${p.num} ${p.name} | ${p.legal.level} | ${p.coord.level}(${p.coord.agencies.join('·')}) | ${p.effect.evidence} | ${caseName(p.case_link) || '—'} |`), '', `우선순위 결정: ${M.priority_decided}. 출처: ${M.source}`].join('\n');
+    download('제언_평가표.md', md, 'text/markdown');
+  });
+};
+
+/* =========================================================
+   출처·한계: 표기 규칙 · 자료 목록(docs/자료목록.md 2절) · 확인 못 한 것
+   ========================================================= */
+let SOURCES_CACHE = null;
+async function loadSources() {
+  if (SOURCES_CACHE) return SOURCES_CACHE;
+  try {
+    const md = await getText(encodeURI('docs/자료목록.md'));
+    const lines = md.split('\n'); const start = lines.findIndex(l => /^## 2\./.test(l));
+    const rows = []; let head = null;
+    for (let i = start + 1; i < lines.length; i++) {
+      const l = lines[i]; if (/^## /.test(l)) break; if (!l.startsWith('|')) continue;
+      const cells = l.split('|').slice(1, -1).map(c => c.trim()); if (/^-+$/.test(cells[0].replace(/\s/g, ''))) continue;
+      if (!head) { head = cells; continue; } rows.push(Object.fromEntries(head.map((h, k) => [h, cells[k] || ''])));
+    }
+    SOURCES_CACHE = rows;
+  } catch (e) { SOURCES_CACHE = []; }
+  return SOURCES_CACHE;
+}
+RENDER.sources = (sec) => {
+  const L = DATA.limits;
+  sec.innerHTML = viewHead('7장 · 출처와 한계', '출처와 한계',
+    '이 대시보드의 모든 문장에는 표기가 붙어 있습니다. 어디까지가 원문으로 확인한 사실이고 어디부터가 판단인지 구분하기 위해서입니다. 아래에 쓴 자료 전체와 확인하지 못한 것을 적었습니다.',
+    '먼저 표기 규칙을 보고, 자료 목록에서 각 자료의 상태(확인·2차·미확보)를 확인하세요. "확인하지 못한 것" 표는 보고서에 한계로 그대로 적을 항목입니다. 빈 칸을 추정으로 채우지 않은 것이 이 연구의 원칙입니다.') + `
+  <div class="card"><h3>표기 규칙</h3><div class="grid g3" style="gap:10px">${L.legend.map(l => `<div class="note">${badge(l.key)}<div class="small" style="margin-top:4px">${esc(l.plain)}</div></div>`).join('')}</div></div>
+  <div class="card" style="margin-top:16px"><h3>자료 목록 <span class="sub">docs/자료목록.md 2절을 그대로 읽음</span></h3><div id="srcBand"></div><div id="srcTable" class="tbl-wrap"><p class="muted small">읽는 중…</p></div></div>
+  <div class="card" style="margin-top:16px"><h3>확인하지 못한 것 <span class="sub">보고서에 한계로 적을 항목</span></h3>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>항목</th><th>왜 못 했나</th><th>영향</th><th>처리</th><th>상태</th></tr></thead><tbody>
+      ${L.limits.map(l => `<tr><td class="num">${l.id}</td><td><b>${esc(l.item)}</b></td><td>${esc(l.why)}</td><td>${esc(l.effect)}</td><td>${esc(l.handling)}</td><td>${badge(l.status)}</td></tr>`).join('')}
+    </tbody></table></div></div>
+  <div class="card" style="margin-top:16px"><h3>범위와 해석의 한계</h3><ul class="bul">${L.scope_notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>
+  <p class="tiny" style="margin-top:12px">원문: <a href="docs/A2_국내제도_근거법령.md">docs/A2</a> · <a href="docs/A3_인정규정_지도.md">docs/A3</a> · <a href="docs/A4_해외상호인정사례.md">docs/A4</a> · <a href="docs/자료목록.md">docs/자료목록</a> · <a href="data/dashboard/README.md">data/dashboard/README</a></p>`;
+  loadSources().then(rows => {
+    const tbl = $('#srcTable'); if (!tbl) return;
+    if (!rows.length) { tbl.innerHTML = '<p class="muted small">docs/자료목록.md를 읽지 못했습니다.</p>'; return; }
+    const st = { '확인': 0, '2차': 0, '미확보': 0 }; rows.forEach(r => { const m = (r['상태'] || '').match(/\[(확인|2차|미확보)\]/); if (m) st[m[1]]++; });
+    const tot = rows.length, bandColor = { '확인': 'var(--good)', '2차': 'var(--warn)', '미확보': 'var(--critical)' };
+    $('#srcBand').innerHTML = `<div class="band">${Object.entries(st).map(([k, v]) => `<div style="flex:${v};background:${bandColor[k]}" data-tip="${k} ${v}건"></div>`).join('')}</div><div class="legend-row small" style="margin:6px 0 12px">${Object.entries(st).map(([k, v]) => `<span><i class="sw" style="background:${bandColor[k]}"></i>${k} ${v}건 (${Math.round(v / tot * 100)}%)</span>`).join('')}<span class="tiny">자료 ${tot}건</span></div>`;
+    const cols = Object.keys(rows[0]);
+    tbl.innerHTML = `<table class="tbl"><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(c => `<td class="small">${rich(r[c].replace(/\*\*/g, '')).replace(/(https?:\/\/[^\s)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  });
+};
+
+/* =========================================================
+   용어 풀이
+   ========================================================= */
+const glossState = { q: '' };
+RENDER.glossary = (sec) => {
+  const terms = DATA.gloss.terms.filter(t => !glossState.q || (t.term + t.full + t.plain + t.analogy + t.where).toLowerCase().includes(glossState.q.toLowerCase()));
+  sec.innerHTML = viewHead('부록 · 용어 풀이', '용어 풀이',
+    '이 연구를 처음 보는 사람을 위해 전문용어를 일상어로 풀었습니다. "정의"는 공식 문서의 뜻이고, "쉽게 말하면"은 이 연구 맥락의 비유입니다.',
+    '모르는 말이 나오면 여기서 찾으세요. 각 항목 끝의 "어디서 쓰이나"가 그 용어가 대시보드의 어느 화면과 이어지는지 알려 줍니다.') + `
+  <div class="toolbar"><input id="glossQ" class="sel" style="min-width:260px" placeholder="용어 검색 (예: Jaccard, 간주, 오탐)" value="${esc(glossState.q)}"><span class="tiny">${terms.length}개</span></div>
+  <div class="cards-grid">${terms.map(t => `<div class="card gloss"><h3>${esc(t.term)}<span class="sub">${esc(t.full)}</span></h3><p class="small"><b>정의</b> ${esc(t.plain)}</p><p class="small analogy"><b>쉽게 말하면</b> ${esc(t.analogy)}</p><p class="tiny"><b>어디서 쓰이나</b> ${esc(t.where)}</p></div>`).join('') || placeholder('맞는 용어가 없습니다.')}</div>`;
+  const inp = $('#glossQ'); inp.addEventListener('input', () => { glossState.q = inp.value; const pos = inp.selectionStart; RENDER.glossary(sec); const n = $('#glossQ'); n.focus(); n.setSelectionRange(pos, pos); });
+};
+
+/* =========================================================
+   데이터에 물어보기 (AI 없음): 낱말 맞춤 + 숫자 자리 채우기
+   ========================================================= */
+const askState = { q: '', history: [] };
+function fillAnswer(text) {
+  const ov = DATA.ov; if (!ov) return text.replace(/\{[a-z0-9_]+\}/g, '(숫자 읽지 못함)');
+  const v = { common_44_49: ov.common, union_44_49: ov.union, jaccard_44_49: fmt(ov.jaccard, 2), pct_44: ov.pct44, pct_49: ov.pct49, top25_covered: ov.top25.covered, top25_pct: fmt(ov.top25.pct), top25_missing: ov.top25.missing.length, top25_missing_list: ov.top25.missing.map(i => 'CWE-' + i).join(', '), five_common: ov.five.join(', ') };
+  return text.replace(/\{([a-z0-9_]+)\}/g, (m, k) => v[k] ?? m);
+}
+function matchQuestions(q) {
+  const s = q.toLowerCase().replace(/\s+/g, ' ').trim(); if (!s) return [];
+  return DATA.qa.questions.map(item => {
+    let score = 0; item.keywords.forEach(k => { if (s.includes(k.toLowerCase())) score += k.length >= 3 ? 2 : 1; });
+    if (s.includes(item.q.toLowerCase().slice(0, 8))) score += 3;
+    return { item, score };
+  }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
+}
+function answerCard(item, rank) {
+  return `<div class="card ans ${rank === 0 ? 'best' : ''}">
+    <div class="tiny">${rank === 0 ? '가장 가까운 답' : `다른 후보 ${rank}`}</div>
+    <h3>${esc(item.q)}</h3>
+    <p>${esc(fillAnswer(item.answer))}</p>
+    ${item.caveat ? `<div class="note" style="margin-top:10px"><b>주의</b> ${esc(item.caveat)}</div>` : ''}
+    <div class="tiny" style="margin-top:10px">${badge(statusKind(item.status), item.status)} 근거: ${esc(item.source)}${item.goto ? ` · <a href="#/${item.goto}">관련 화면 보기 →</a>` : ''}</div>
+  </div>`;
+}
+RENDER.ask = (sec) => {
+  const Q = DATA.qa;
+  const results = matchQuestions(askState.q);
+  sec.innerHTML = viewHead('물어보기', '데이터에 물어보기',
+    '궁금한 것을 한국어 문장으로 적으면, 미리 준비한 질문·답 가운데 낱말이 가장 많이 겹치는 답을 보여 주고 숫자 자리는 B의 겹침 데이터에서 계산해 채웁니다. 답마다 근거 문서와 확인 수준, 주의할 점이 붙습니다.',
+    `이 기능은 <b>AI가 아닙니다</b>. AI와 API 키, 서버 없이 준비된 답 ${Q.questions.length}개 안에서만 답합니다. 목록에 없는 질문에는 "답이 없다"고 말합니다. 답이 "추정"이면 자료 없이 세운 판단이니 원문을 확인하세요.`) + `
+  <div class="card ask-box">
+    <div class="toolbar" style="margin:0"><input id="askQ" class="sel" style="flex:1;min-width:240px;font-size:1rem;padding:11px 14px" placeholder="예: 두 제도는 얼마나 겹치나요?" value="${esc(askState.q)}"><button class="btn primary" id="askGo">질문하기</button>${askState.history.length ? `<button class="btn" id="askExport">답 내보내기(md)</button>` : ''}</div>
+    <div class="chips" style="margin-top:12px" id="askChips">${Q.questions.map(q => `<button class="chip" data-q="${esc(q.q)}">${esc(q.q)}</button>`).join('')}</div>
+  </div>
+  <div id="askOut" style="margin-top:16px">
+    ${askState.q ? (results.length ? results.map((r, i) => answerCard(r.item, i)).join('') : `<div class="card"><p>${esc(Q._meta.fallback)}</p></div>`) : ''}
+  </div>`;
+  const go = () => { askState.q = $('#askQ').value; const m = matchQuestions(askState.q); if (askState.q.trim()) askState.history.push({ q: askState.q, a: m.length ? fillAnswer(m[0].item.answer) : Q._meta.fallback, src: m.length ? m[0].item.source : '' }); RENDER.ask(sec); $('#askOut').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  $('#askGo').addEventListener('click', go);
+  $('#askQ').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  $('#askChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { $('#askQ').value = b.dataset.q; go(); } });
+  const ex = $('#askExport'); if (ex) ex.addEventListener('click', () => download('물어보기_기록.md', askState.history.map(h => `## ${h.q}\n\n${h.a}\n\n근거: ${h.src}\n`).join('\n'), 'text/markdown'));
+};
+
+/* =========================================================
+   B 연구도구: overlap.html(팀원 B)을 고치지 않고 이 화면 안에 불러옴
+   ========================================================= */
+const TOOL_SECS = [
+  ['t-key', '한눈에 보기'], ['t-scope', '비교 대상'], ['t-size', '목록별 CWE 수'], ['t-hm', '겹침 히트맵'],
+  ['t-grp', '약점 성격'], ['t-ref', '해외 참고'], ['t-ver', '버전 비교'], ['t-mine', '내 목록 비교'],
+  ['t-load', 'CWE 파일 불러오기'], ['t-fig', '그림'], ['t-tbl', 'CWE 찾아보기'], ['t-sa', '정적 분석 실증'],
+  ['limits', '범위와 한계'], ['t-license', '출처·이용 조건'],
+];
+const TOOL_CSS = `.brandbar, .sidenav, header .toc, header .topbar, header h1 { display: none !important; }
+  main { display: block !important; max-width: none !important; padding: 12px 18px 32px !important; }
+  html, body { overflow: hidden !important; }`;
+let toolFrame = null;
+function toolDoc() { try { return toolFrame && toolFrame.contentDocument; } catch (e) { return null; } }
+function syncToolTheme() { const d = toolDoc(); if (d && d.documentElement) d.documentElement.dataset.theme = document.documentElement.dataset.theme || 'light'; }
+function fitTool() { const d = toolDoc(); if (d && d.body) toolFrame.style.height = Math.max(600, d.documentElement.scrollHeight) + 'px'; }
+function toolJump(id, smooth = true) {
+  const d = toolDoc(); const el = d && d.getElementById(id);
+  $$('#toolChips .chip').forEach(c => c.classList.toggle('on', c.dataset.id === id));
+  if (!el) return;
+  const y = toolFrame.getBoundingClientRect().top + window.scrollY + el.getBoundingClientRect().top - 120;
+  window.scrollTo({ top: Math.max(0, y), behavior: smooth ? 'smooth' : 'instant' });
+}
+RENDER.tool = (sec, param) => {
+  if (!toolFrame) {
+    sec.innerHTML = viewHead('기술 분석 · 팀원 B', 'CWE 겹침 연구도구',
+      '팀원 B가 만든 연구도구를 그대로 불러온 화면입니다. 목록 5개의 겹침, CWE 버전 비교, 내 CWE 목록 비교, 정적 분석 실증을 봅니다. 숫자와 판정은 B의 결과 파일(<code>data/cwe/</code>, <code>static-analysis/results/</code>)에서 읽습니다.',
+      '아래 단추를 누르면 그 절로 이동합니다. 화면 위쪽의 <b>CWE 버전</b> 선택은 이 화면 안의 수치에만 적용됩니다. 넓게 보려면 <a href="overlap.html" target="_blank" rel="noopener">새 창에서 열기</a>.')
+      + '<div class="tool-bar no-print"><div class="chips" id="toolChips">' + TOOL_SECS.map(([id, n]) => '<a class="chip" data-id="' + id + '" href="#/tool/' + id + '">' + esc(n) + '</a>').join('') + '</div></div>'
+      + '<iframe class="tool-frame" id="toolFrame" src="overlap.html" title="CWE 겹침 연구도구(팀원 B)"></iframe>';
+    toolFrame = $('#toolFrame');
+    toolFrame.addEventListener('load', () => {
+      const d = toolDoc(); if (!d) return;
+      const st = d.createElement('style'); st.textContent = TOOL_CSS; d.head.appendChild(st);
+      syncToolTheme();
+      // B 화면 안의 목차 링크(#t-…)는 바깥 창을 움직여 그 절로 보냄
+      d.addEventListener('click', e => {
+        const a = e.target.closest('a[href^="#"]'); if (!a) return;
+        const id = a.getAttribute('href').slice(1); if (!id || !d.getElementById(id)) return;
+        e.preventDefault(); location.hash = '#/tool/' + id;
+      });
+      fitTool();
+      try { new ResizeObserver(fitTool).observe(d.body); } catch (e) { setInterval(fitTool, 1000); }
+      const want = location.hash.split('/')[2];
+      if (want) setTimeout(() => toolJump(want, false), 300);
+    });
+    return;
+  }
+  if (param) requestAnimationFrame(() => requestAnimationFrame(() => toolJump(param)));
+  else $$('#toolChips .chip').forEach(c => c.classList.remove('on'));
+};
+
+/* =========================================================
+   시작
+   ========================================================= */
+(async () => {
+  try { await loadAll(); }
+  catch (e) {
+    $('#loadErr').innerHTML = `<div class="err"><b>데이터 파일을 읽지 못했습니다.</b> ${esc(e.message)}<br>
+      이 페이지는 <code>data/dashboard/*.json</code>을 읽어야 하므로 파일을 더블클릭해서 열면 동작하지 않습니다.
+      GitHub Pages 주소로 열거나, 저장소 폴더에서 <code>python3 -m http.server 8000</code>을 실행한 뒤 <code>http://localhost:8000/dashboard.html</code>로 여세요.</div>`;
+    return;
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>
